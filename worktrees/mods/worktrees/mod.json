@@ -1,7 +1,7 @@
 {
   "place": "none",
   "title": "Worktrees",
-  "overlay": { "kind": "dialog", "width": 480, "height": 260 },
+  "overlay": { "kind": "dialog", "width": 540, "height": 360 },
   "palette": [
     {
       "title": "New Worktree…",

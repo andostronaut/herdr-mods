@@ -11,13 +11,13 @@ Each folder is one mod as [herdr.dev/mods](https://herdr.dev/mods) lists it:
 
 | Mod | What it does | Add it |
 |---|---|---|
-| [worktrees](worktrees) | New worktree with three ways to name it: Random (a sea creature, as Orca does: `pollock`, `stingray`…), Prefixed (`you/<name>`) or Manual, like Herdr's dialog. Plus status chips: the worktree you're in, its branch, ↑ ↓, changed, staged and stashes | [herdr.dev/mods/andostronaut/worktrees](https://herdr.dev/mods/andostronaut/worktrees) |
+| [worktrees](worktrees) | New worktree four ways: Random (a sea creature, as Orca does: `pollock`, `stingray`…), Prefixed (`you/<name>`), Manual (like Herdr's dialog), or Branch, picked from the repo's local and remote branches. Plus status chips: the worktree you're in, its branch, ↑ ↓, changed, staged and stashes | [herdr.dev/mods/andostronaut/worktrees](https://herdr.dev/mods/andostronaut/worktrees) |
 
 ## A closer look
 
 [![worktrees](docs/screenshots/worktrees.png)](worktrees)
 
-The screenshots use made-up projects: the status chips, then the dialog's three modes.
+The screenshots use made-up projects: the status chips, then the dialog's four modes.
 
 ## Install
 
