@@ -1,0 +1,14 @@
+{
+  "place": "none",
+  "title": "Worktrees",
+  "overlay": { "kind": "dialog", "width": 480, "height": 260 },
+  "palette": [
+    {
+      "title": "New Worktree…",
+      "command": "mod.open",
+      "args": { "name": "worktrees" },
+      "group": "Git",
+      "words": "worktree branch orca random prefix space checkout"
+    }
+  ]
+}
