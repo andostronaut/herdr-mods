@@ -47,7 +47,8 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
     Artifacts (herdshelf: the worktree's notes, images, pages, tables and PDFs, newest first),
     Crews (herdcrew: each crew's members and their status, the messages waiting for your OK, its
     talk and its latest notes),
-    Search (project-search), PRs (branch-pr), Issues (branch-issue), Automations. 8px margin on
+    Search (project-search), PRs (branch-pr), Issues (branch-issue), Automations, each drawn flat
+    like Artifacts: no frame of its own, and a 32px header with no line under it. 8px margin on
     the right.
   - The status row (28px): herdline's chips (the focused checkout's folder, branch, ↑ ↓,
     changed, staged, conflicts, stashes).
@@ -115,8 +116,9 @@ The tree (`root`, a row): `sidebar` (column, 268px, min 44, max 480) holds `side
 row: a hidden 8px `sheet-left-margin`, `sheet` with Herdr's `main` and the hidden `panel`
 column, 368px, whose `panel-body` stack has `files` (`file-explorer` `{bare: true}`), `changes`
 (`git-panel` `{bare: true}`), `artifacts` (`herdshelf`), `search` (`project-search` `{back:
-{stack: "panel-body", child: "files"}}`), `pull-requests` (`branch-pr`), `linear-issues`
-(`branch-issue`) and `automations` (`automations`), then an 8px `sheet-right-margin`),
+{stack: "panel-body", child: "files"}, bare: true}`), `pull-requests` (`branch-pr` `{bare:
+true}`), `linear-issues` (`branch-issue` `{bare: true}`) and `automations` (`automations` `{bare:
+true}`), then an 8px `sheet-right-margin`),
 `status-row` (row, 28px: `herdline`, weight 1), a 0px `search-keys` (`project-search` `{keys:
 true, show: {panel, stack, child: "search"}}`), a 0px `dock-badge` (`cria-dock-badge`), a 0px
 `focus-keys` (`herdgrid-focus`) and a 0px `alerts` (`better-alerts`) and a 0px `crew-engine`
@@ -140,7 +142,9 @@ Mods, by source:
   with `buttonLabels: false` its toolbar draws icons alone and fits one per 36px, not 100,
   `Local:` in `views/menu.js` and `views/arrangement.js`; with `bottomBorder: false` its bar has
   no line under it, `Local:` in `views/tab-bar.js`),
-  `branch-pr`, `branch-issue`, and `better-alerts`, whose Dock badge is turned off (`Local:` in
+  `branch-pr` and `branch-issue` (with `bare: true` drawn flat, without their frame and with a
+  32px header, `Local:` in `Panel()` and `PanelHeader()` in `views/ui.js`), and `better-alerts`,
+  whose Dock badge is turned off (`Local:` in
   `updateBadge`), since cria-dock-badge already sets it and the last call wins.
 - [herdr-cria](https://github.com/gsydler/herdr-cria) at `382ec64` (Apache 2.0):
   `cria-dock-badge`.
@@ -150,7 +154,7 @@ Mods, by source:
   account after Claude, Codex and GitHub Copilot in its panel (`Local:`: `account()` in
   `usage.py`, `codex-usage.py` and `copilot-usage.mjs`, and `detailsSection`'s `account`).
 - [herdr-automations](https://github.com/DnzzL/herdr-automations) at `05e4629` (MIT):
-  `automations`.
+  `automations` (with `bare: true` drawn flat, `Local:` in `render()` and `header()`).
 - Herdr's own (Apache 2.0), copied because shipped mods are read-only: `herdgrid-new-menu`
   (`new-menu`, whose New worktree… opens `herdtrees`) and `herdgrid-menu` (`menu`, whose New
   worktree opens it for a space; `herdrail`'s `menu` prop names it).

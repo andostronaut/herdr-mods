@@ -491,7 +491,8 @@
                               "back": {
                                 "stack": "panel-body",
                                 "child": "files"
-                              }
+                              },
+                              "bare": true
                             }
                           }
                         },
@@ -499,21 +500,30 @@
                           "id": "pull-requests",
                           "type": "block",
                           "content": {
-                            "mod": "branch-pr"
+                            "mod": "branch-pr",
+                            "props": {
+                              "bare": true
+                            }
                           }
                         },
                         {
                           "id": "linear-issues",
                           "type": "block",
                           "content": {
-                            "mod": "branch-issue"
+                            "mod": "branch-issue",
+                            "props": {
+                              "bare": true
+                            }
                           }
                         },
                         {
                           "id": "automations",
                           "type": "block",
                           "content": {
-                            "mod": "automations"
+                            "mod": "automations",
+                            "props": {
+                              "bare": true
+                            }
                           }
                         }
                       ],
