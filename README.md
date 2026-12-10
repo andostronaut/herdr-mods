@@ -11,11 +11,14 @@ theme.
 - **Herdrail** for a sidebar: each space with its branch and pull request, worktrees under
   their checkout, its tabs and agents beneath it, a chevron to fold it away; the sidebar
   itself folds to a rail of lettered squares.
-- A **tab bar** whose tabs name themselves after what runs in them, and that opens a panel on
-  the right: **Files**, **Changes** (a commit graph, staging and pushing), **Artifacts**, **PRs**,
-  **Issues** (Linear) and **Automations**.
+- A **tab bar** whose tabs name themselves after what runs in them, with icon buttons (named on
+  hover) for a panel on the right: **Files**, **Changes** (a commit graph, staging and pushing),
+  **Artifacts**, **Crews**, **PRs**, **Issues** (Linear) and **Automations**.
 - **Herdshelf** behind the Artifacts button: the plans, notes, screenshots and reports your
   agents wrote in the worktree in view, newest first, a click away from the editor.
+- **Herdcrew** behind the Crews button: pair agents, or make a crew of more, so they can message
+  each other and keep shared notes; their messages wait for your OK until you switch a crew to
+  Auto.
 - **Focus mode** (cmd-.): the sidebar, status row and panel step aside, and the same key brings
   them back.
 - **Notifications** on your desktop when an agent needs you, or finishes while you're elsewhere,
@@ -74,6 +77,8 @@ helper that asks Linear's API for the Issues panel. Besides those:
 - When an agent needs you or finishes, Better Alerts reads its screen (`hc read`) and puts its
   question, or how its reply began, in the notification, so that text shows on your desktop
   and in Notification Centre. It reaches no network.
+- Herdcrew types one agent's message into another's terminal (`hc send`), once you pressed
+  Send, unless the crew is on Auto. Messages and notes stay in `~/.local/state/herdcrew/`.
 
 [RECIPE.md](RECIPE.md) has every mod and program.
 
@@ -86,6 +91,7 @@ Ours, each also listed on its own:
 | [herdtrees](herdtrees) | New worktree four ways: Random (a sea creature, as Orca does: `pollock`, `stingray`…), Prefixed (`you/<name>`), Manual (like Herdr's dialog), or Branch, picked from the repo's local and remote branches | [herdr.dev/mods/andostronaut/herdr-mods--herdtrees](https://herdr.dev/mods/andostronaut/herdr-mods--herdtrees) |
 | [herdline](herdline) | Status chips: the worktree you're in, its branch, ↑ ↓, changed, staged and stashes | [herdr.dev/mods/andostronaut/herdr-mods--herdline](https://herdr.dev/mods/andostronaut/herdr-mods--herdline) |
 | [herdshelf](herdshelf) | The worktree's artifacts in a side panel, newest first: the plans, notes, reviews, screenshots and reports your agents wrote; a click opens one in the file editor | [herdr.dev/mods/andostronaut/herdr-mods--herdshelf](https://herdr.dev/mods/andostronaut/herdr-mods--herdshelf) |
+| [herdcrew](herdcrew) | Crews of agents that message each other and keep shared notes: pick two or more, and Herdcrew introduces them and the `crew` command; messages wait for your OK by default | [herdr.dev/mods/andostronaut/herdr-mods--herdcrew](https://herdr.dev/mods/andostronaut/herdr-mods--herdcrew) |
 | [herdrail](herdrail) | Your sidebar with a rail of its own: expanded, munza's Better Sidebar, with a chevron that folds a space; folded, a card per machine, each space a colored letter square with its PR, needs-you count and work in progress, and its agents' icons beneath | [herdr.dev/mods/andostronaut/herdr-mods--herdrail](https://herdr.dev/mods/andostronaut/herdr-mods--herdrail) |
 
 The others in [mods/](mods), as their authors published them (changes say `Local:`), from
@@ -105,7 +111,7 @@ The others in [mods/](mods), as their authors published them (changes say `Local
 | file-editor | herdr-powertools | An editor pane beside the terminal: tabs, two sides, previews of Markdown, images, PDF, CSV, SVG and HTML |
 | editor-links | herdr-powertools | Cmd-click on a path in a terminal opens it in file-editor |
 | back-and-forward | herdr-powertools | Back and forward through the spaces and tabs you looked at |
-| better-tabs | munza/herdr-mods | The tab bar: draggable tabs that name themselves, and the panel buttons; its + opens herdgrid-new-menu |
+| better-tabs | munza/herdr-mods | The tab bar: draggable tabs that name themselves, and the panel buttons, here as icons (`buttonLabels: false`); its + opens herdgrid-new-menu |
 | branch-pr | munza/herdr-mods | The PRs panel: the branch's and the repo's pull requests, checks, comments, files, merge and close |
 | branch-issue | munza/herdr-mods | The Issues panel: the branch's Linear issues, their state, comments and worktrees |
 | cria-dock-badge | herdr-cria | How many agents wait on you, sub-agents too, on Herdr's Dock icon |
@@ -126,8 +132,11 @@ The others in [mods/](mods), as their authors published them (changes say `Local
 
 <a href="herdshelf"><img src="docs/screenshots/herdshelf.png" alt="herdshelf beside the file editor" width="480"></a>
 
+<a href="herdcrew"><img src="docs/screenshots/herdcrew.png" alt="herdcrew: a crew's talk, a reply waiting for Send" width="640"></a>
+
 All made-up projects: Herdtrees' four modes, the status chips, Herdrail's demo expanded beside
-its rail, and Herdshelf beside the editor showing one of its screenshots.
+its rail, Herdshelf beside the editor showing one of its screenshots, and a crew of two whose
+latest reply waits for Send.
 
 ## One mod
 

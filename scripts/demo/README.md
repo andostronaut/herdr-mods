@@ -9,6 +9,7 @@ and written for Herdgrid.
 
 ```sh
 ./scripts/demo/stage.sh up      # build the scene and open its window (about a minute)
+./scripts/demo/stage.sh crew    # then, for Herdcrew's preview: a second agent and a crew
 ./scripts/demo/stage.sh shot    # save the window to /private/tmp/herdgrid-demo/shot.png
 cp /private/tmp/herdgrid-demo/shot.png preview.png
 ./scripts/demo/stage.sh down    # close it, stop its core, delete the folder
@@ -23,6 +24,7 @@ cp /private/tmp/herdgrid-demo/shot.png preview.png
 | `repos.sh` | `acme-web`, a small storefront with a few days of commits by Avery Chen, a bare remote, and the worktrees `pollock`, `stingray` and `marlin` with their branches; `pollock` is 2 ahead with work in progress, and has what Herdshelf lists: a plan and a diagram committed on its branch, a note, and two Playwright screenshots that git ignores |
 | `fake-agent` | the agents, linked as `claude` and `codex`: each sets its title, prints a transcript and reports a state to Herdr the way agents do (OSC 7501), then waits |
 | `usage-stub.py` | what the usage gauge reads instead of a Claude login |
+| `crew-seed.py` | Herdcrew's crew for `stage.sh crew`: pollock's Claude Code and stingray's Codex (an idle stand-in it starts), their talk, a note, and a message held for Send |
 
 Needs macOS, Herdr.app in `~/Applications` or `/Applications`, `herdr-app` on the `PATH`, `git`
 and `python3`. `down` deletes only a folder `up` made, and stops only a window and a core

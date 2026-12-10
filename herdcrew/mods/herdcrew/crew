@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""crew: talk with your crewmates from an agent's terminal in Herdr (Herdcrew).
+
+  crew who                        your crew, its members, and whether messages wait for your person
+  crew tell <mate|all> <message>  send a message; it arrives when the mate is free
+  crew reply <message>            answer the last message you got
+  crew post <note>                add a note to the crew's shared notes
+  crew notes                      read the shared notes
+  crew inbox                      the last messages to you
+
+A message or note of "-" is read from stdin. In more than one crew, --crew <name> picks one.
+
+This only writes down what you say. Herdr's Crews panel delivers it into the mate's terminal once
+the mate is free, and, while the crew holds messages, once your person approved it.
+"""
+import argparse
+import json
+import os
+import sys
+import time
+
+STATE = os.environ.get("HERDCREW_STATE") or os.path.join(os.path.expanduser("~"), ".local", "state", "herdcrew")
+SYSTEM = "herdcrew"
+
+
+def fail(message):
+    print(f"crew: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+def log_path(cid):
+    return os.path.join(STATE, f"log-{cid}.jsonl")
+
+
+def notes_path(cid):
+    return os.path.join(STATE, f"notes-{cid}.md")
+
+
+def load_crews():
+    try:
+        with open(os.path.join(STATE, "crews.json"), encoding="utf-8") as f:
+            crews = json.load(f).get("crews", [])
+    except (OSError, ValueError):
+        return []
+    return crews if isinstance(crews, list) else []
+
+
+def read_log(cid):
+    """The crew's messages, oldest first, each with what happened to it."""
+    try:
+        with open(log_path(cid), encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return []
+    messages, order = {}, []
+    for line in lines:
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        event = r.get("event")
+        if event:
+            m = messages.get(r.get("id"))
+            if m is None:
+                continue
+            if event == "approved":
+                m["approved"] = True
+            elif event == "dropped":
+                m["dropped"] = True
+            elif event in ("delivered", "gone"):
+                m["done"].add(r.get("to"))
+        elif r.get("id") and isinstance(r.get("text"), str):
+            r.update(approved=False, dropped=False, done=set())
+            messages[r["id"]] = r
+            order.append(r["id"])
+    return [messages[i] for i in order]
+
+
+def recipients(m, crew):
+    if m.get("to") == "*":
+        return [x["address"] for x in crew["members"] if x["address"] != m.get("from")]
+    return [m.get("to")]
+
+
+def status(m, crew):
+    if m.get("kind") == "post":
+        return "posted"
+    if m.get("dropped"):
+        return "dropped by your person"
+    if all(r in m["done"] for r in recipients(m, crew)):
+        return "delivered"
+    if crew.get("hold") and m.get("from") != SYSTEM and not m.get("approved"):
+        return "held for your person's OK"
+    return "waiting for its mate to be free"
+
+
+def name_of(crew, address):
+    if address == SYSTEM:
+        return "Herdcrew"
+    if address == "*":
+        return "everyone"
+    for x in crew["members"]:
+        if x["address"] == address:
+            return x.get("name") or address
+    return address
+
+
+def append(cid, record):
+    """One line in one write, appended, so it never interleaves with another writer's."""
+    os.makedirs(STATE, exist_ok=True)
+    line = json.dumps(dict(record, at=int(time.time() * 1000)), ensure_ascii=False) + "\n"
+    fd = os.open(log_path(cid), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    try:
+        os.write(fd, line.encode("utf-8"))
+    finally:
+        os.close(fd)
+
+
+def new_id():
+    return "m" + format(int(time.time() * 1000), "x") + os.urandom(2).hex()
+
+
+def words(parts):
+    text = sys.stdin.read() if parts == ["-"] else " ".join(parts)
+    text = text.strip()
+    if not text:
+        fail("say something")
+    return text
+
+
+def pick(mine, name):
+    """The crew to use: the one named, or the only one."""
+    if name:
+        found = [c for c in mine if name.lower() in (c["name"].lower(), c["id"].lower())]
+        if not found:
+            fail(f'you\'re not in a crew called "{name}"; `crew who` lists yours')
+        return found[0]
+    if len(mine) > 1:
+        fail("you're in more than one crew: add --crew <name> (`crew who` lists them)")
+    return mine[0]
+
+
+def find_mate(mine, me, who, crew_name):
+    """(crew, address) for a mate named by name, space, tab or address; address "*" for all."""
+    crews = [pick(mine, crew_name)] if crew_name or who.lower() in ("all", "*") else mine
+    if who.lower() in ("all", "*"):
+        return crews[0], "*"
+    found = []
+    for crew in crews:
+        for x in crew["members"]:
+            if x["address"] == me:
+                continue
+            keys = {(x.get(k) or "").lower() for k in ("address", "name", "space", "tab")}
+            if who.lower() in keys:
+                found.append((crew, x["address"]))
+    if not found:
+        fail(f'no crewmate called "{who}"; `crew who` lists them')
+    if len(found) > 1:
+        fail(f'"{who}" names more than one crewmate; use the address `crew who` shows')
+    return found[0]
+
+
+def when(crew, address):
+    mate = "they are" if address == "*" else f"{name_of(crew, address)} is"
+    if crew.get("hold"):
+        return f"held for your person's OK in Herdr's Crews panel; then it arrives when {mate} free."
+    return f"it arrives when {mate} free."
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="crew", description=__doc__.split("\n\n")[0])
+    parser.add_argument("--crew", help="the crew, when you're in more than one")
+    sub = parser.add_subparsers(dest="command")
+    sub.add_parser("who", help="your crew and its members")
+    tell = sub.add_parser("tell", help="send a message to a mate, or to all")
+    tell.add_argument("mate")
+    tell.add_argument("message", nargs="+")
+    reply = sub.add_parser("reply", help="answer the last message you got")
+    reply.add_argument("message", nargs="+")
+    post = sub.add_parser("post", help="add a note to the crew's shared notes")
+    post.add_argument("note", nargs="+")
+    sub.add_parser("notes", help="read the shared notes")
+    sub.add_parser("inbox", help="the last messages to you")
+    args = parser.parse_args()
+
+    me = os.environ.get("HC_TERMINAL_ID")
+    if not me:
+        fail("run me from an agent's terminal in Herdr: HC_TERMINAL_ID isn't set")
+    mine = [c for c in load_crews() if any(x["address"] == me for x in c.get("members", []))]
+    if not mine:
+        fail("you're not in a crew; your person makes crews in Herdr's Crews panel")
+    command = args.command or "who"
+
+    if command == "who":
+        for crew in mine:
+            mode = "messages wait for your person's OK" if crew.get("hold") else "messages go when the mate is free"
+            print(f'Crew "{crew["name"]}" ({mode}):')
+            for x in crew["members"]:
+                tab = f' · "{x["tab"]}"' if x.get("tab") and x.get("tab") != x.get("space") else ""
+                you = "  (you)" if x["address"] == me else ""
+                print(f'  {x.get("name")} · {x.get("program")}{tab} · {x["address"]}{you}')
+        return
+
+    if command == "tell":
+        crew, to = find_mate(mine, me, args.mate, args.crew)
+        text = words(args.message)
+        append(crew["id"], {"id": new_id(), "from": me, "to": to, "kind": "tell", "text": text})
+        print(f"Sent to {name_of(crew, to)}: {when(crew, to)}")
+        return
+
+    if command == "reply":
+        last = None
+        for crew in [pick(mine, args.crew)] if args.crew else mine:
+            for m in read_log(crew["id"]):
+                to_me = m.get("to") == me or (m.get("to") == "*" and m.get("from") != me)
+                if to_me and m.get("from") not in (me, SYSTEM) and m.get("kind") in ("tell", "reply"):
+                    if last is None or m.get("at", 0) > last[1].get("at", 0):
+                        last = (crew, m)
+        if last is None:
+            fail("no message to reply to; `crew tell <mate> …` starts one")
+        crew, m = last
+        text = words(args.message)
+        append(crew["id"], {"id": new_id(), "from": me, "to": m["from"], "kind": "reply", "re": m["id"], "text": text})
+        print(f"Replied to {name_of(crew, m['from'])}: {when(crew, m['from'])}")
+        return
+
+    if command == "post":
+        crew = pick(mine, args.crew)
+        text = words(args.note)
+        stamp = time.strftime("%Y-%m-%d %H:%M")
+        os.makedirs(STATE, exist_ok=True)
+        with open(notes_path(crew["id"]), "a", encoding="utf-8") as f:
+            f.write(f"\n## {name_of(crew, me)} · {stamp}\n\n{text}\n")
+        append(crew["id"], {"id": new_id(), "from": me, "to": "*", "kind": "post", "text": text[:400]})
+        print(f'Added to "{crew["name"]}"\'s notes. `crew notes` reads them.')
+        return
+
+    if command == "notes":
+        crew = pick(mine, args.crew)
+        try:
+            with open(notes_path(crew["id"]), encoding="utf-8") as f:
+                print(f.read().strip() or "No notes yet.")
+        except OSError:
+            print('No notes yet. `crew post "…"` adds one.')
+        return
+
+    if command == "inbox":
+        shown = []
+        for crew in mine:
+            for m in read_log(crew["id"]):
+                to_me = m.get("to") == me or (m.get("to") == "*" and m.get("from") != me)
+                if to_me and m.get("kind") in ("tell", "reply", "intro"):
+                    shown.append((m.get("at", 0), crew, m))
+        if not shown:
+            print("No messages to you yet.")
+        for at, crew, m in sorted(shown, key=lambda x: x[0])[-10:]:
+            stamp = time.strftime("%H:%M", time.localtime(at / 1000))
+            print(f"[{stamp}] {name_of(crew, m['from'])} ({status(m, crew)}): {m['text']}")
+        return
+
+
+if __name__ == "__main__":
+    main()

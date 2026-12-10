@@ -16,11 +16,14 @@ export const menuMethods = {
     const tooltip = entry.tooltip ?? label;
     const dropHere =
       !menu && drag?.active && drag.target?.kind === "toolbar" && drag.target.id === entry.id;
+    // Local: `buttonLabels: false` in the block's props draws a toolbar button as its icon alone,
+    // its label in the tooltip, to leave the tabs more room; the ⋮ menu keeps the labels.
+    const iconOnly = !menu && props()?.buttonLabels === false && Boolean(entry.icon);
     const button = h_flex()
       .id(`action-${entry.id}`)
       .relative()
       .h(menu ? 32 : 26)
-      .px(8)
+      .px(iconOnly ? 7 : 8)
       .gap(5)
       .flex_none()
       .items_center()
@@ -35,10 +38,12 @@ export const menuMethods = {
       .hover((s) => s.bg(t.hover))
       .when(drag?.active && drag.id === entry.id && !menu, (el) => el.opacity(0.35))
       .when(Boolean(entry.icon), (el) => el.child(Icon(entry.icon)))
-      .child(
-        div()
-          .when(menu, (el) => el.flex_1().min_w(0).truncate())
-          .child(label),
+      .when(!iconOnly, (el) =>
+        el.child(
+          div()
+            .when(menu, (el) => el.flex_1().min_w(0).truncate())
+            .child(label),
+        ),
       )
       .when(dropHere, (el) => el.child(DropLine(drag.target.after)))
       .when(menu, (el) => el.child(this.pinButton(entry)));

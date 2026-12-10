@@ -1,5 +1,5 @@
 // Which toolbar actions show, and in what order, saved per layout and toolbar.
-import { shared, setShared, openOverlay } from "herdr";
+import { shared, setShared, openOverlay, props } from "herdr";
 import { toolbarPreferences, toolbarPartition, placeToolbarAction } from "../actions/toolbar.js";
 
 const PREFERENCES_KEY = "better-tabs.toolbar";
@@ -23,7 +23,9 @@ export const arrangementMethods = {
   },
 
   toolbar() {
-    const limit = Math.max(0, Math.floor(((this.width ?? 1200) - 350) / 100));
+    // Local: icon-only buttons (`buttonLabels: false`, views/menu.js) take about 36px, not 100.
+    const each = props()?.buttonLabels === false ? 36 : 100;
+    const limit = Math.max(0, Math.floor(((this.width ?? 1200) - 350) / each));
     return toolbarPartition(this.entries(), this.preferences(), limit);
   },
 
