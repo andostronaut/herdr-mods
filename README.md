@@ -21,10 +21,10 @@ Each folder is one mod as [herdr.dev/mods](https://herdr.dev/mods) lists it:
 
 [![herdline](docs/screenshots/herdline.png)](herdline)
 
-<a href="herdrail"><img src="docs/screenshots/herdrail.png" alt="herdrail, folded" width="76"></a>
+<a href="herdrail"><img src="docs/screenshots/herdrail.png" alt="herdrail, expanded and folded" width="416"></a>
 
-New Worktree's four modes and the status chips use a made-up project. Herdrail is a real
-window's sidebar, folded to its rail, so it shows only letters and icons.
+The screenshots use made-up projects: New Worktree's four modes, the status chips, and
+Herdrail's demo, expanded beside its rail.
 
 ## Install
 

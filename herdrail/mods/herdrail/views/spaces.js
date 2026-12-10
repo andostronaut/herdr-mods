@@ -2,22 +2,10 @@
 // Repository facts follow each space's first terminal.
 import { div } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
-import {
-  props,
-  spaces,
-  machines,
-  panes,
-  run,
-  openOverlay,
-  hc,
-  theme,
-  shared,
-  setShared,
-  watchFolder,
-  window,
-  layout,
-  checking,
-} from "herdr";
+import { props, hc, theme, watchFolder, window, layout, checking } from "herdr";
+// Herdrail: reads and writes go through source.js, so a demo copy can stand in for them.
+import { spaces, machines, panes, run, openOverlay, shared, setShared, demo, store } from "./source.js";
+import { seedSpaces } from "./demo.js";
 import { PRStatusObserver, prPlaceKey, prAppearance } from "../git/pr-status.js";
 import { spaceFolder, checkoutKey, readCheckout } from "../git/checkouts.js";
 import { loadSettings, duration } from "../settings.js";
@@ -108,7 +96,7 @@ export class Spaces {
     this.sortFocus = cx.focus_handle();
     // Each tab's last state and when it changed (ms), kept across restarts, for Recent.
     try {
-      this.changed = JSON.parse(localStorage.getItem("spaces.changed") ?? "{}");
+      this.changed = JSON.parse(store.getItem("spaces.changed") ?? "{}");
     } catch {
       this.changed = {};
     }
@@ -118,14 +106,14 @@ export class Spaces {
     this.machines = [];
     this.folded = new Set();
     try {
-      const saved = JSON.parse(localStorage.getItem("machines.folded") ?? "[]");
+      const saved = JSON.parse(store.getItem("machines.folded") ?? "[]");
       this.folded = new Set(Array.isArray(saved) ? saved : []);
     } catch {
       /* Ignore invalid saved UI state. */
     }
     // Machines being reconnected, kept across restarts.
     try {
-      this.reconnecting = JSON.parse(localStorage.getItem("machines.reconnecting") ?? "{}");
+      this.reconnecting = JSON.parse(store.getItem("machines.reconnecting") ?? "{}");
       if (!this.reconnecting || typeof this.reconnecting !== "object" || Array.isArray(this.reconnecting))
         this.reconnecting = {};
       for (const state of Object.values(this.reconnecting)) state.busy = false;
@@ -134,6 +122,8 @@ export class Spaces {
     }
     // A check loads the mod once and nothing more: no helpers, no timers, no Git.
     if (checking()) return;
+    // Herdrail: a demo copy gets made-up git and PR facts and runs nothing (views/demo.js).
+    if (demo()) return seedSpaces(this);
     this.refreshMachines(cx);
     cx.timer.every(15000, (cx) => this.refreshMachines(cx));
     // A Git read runs on another machine a process there: only when its answer
@@ -487,7 +477,7 @@ export class Spaces {
     for (const [k, c] of Object.entries(this.changed))
       if (!listed.has(k) && now - c.at > 30 * 86400000) delete this.changed[k];
     try {
-      localStorage.setItem("spaces.changed", JSON.stringify(this.changed));
+      store.setItem("spaces.changed", JSON.stringify(this.changed));
     } catch {}
   }
 
@@ -698,7 +688,7 @@ export class Spaces {
         if (machine.temporary) args.push("--temp");
         await ask(args);
         this.folded.delete(name);
-        localStorage.setItem("machines.folded", JSON.stringify([...this.folded]));
+        store.setItem("machines.folded", JSON.stringify([...this.folded]));
         delete this.reconnecting[name];
       } catch (e) {
         state.error = String(e.message ?? e);
@@ -712,7 +702,7 @@ export class Spaces {
 
   saveReconnecting() {
     try {
-      localStorage.setItem("machines.reconnecting", JSON.stringify(this.reconnecting));
+      store.setItem("machines.reconnecting", JSON.stringify(this.reconnecting));
     } catch {
       /* The state is kept in memory when it can't be saved. */
     }
@@ -741,7 +731,7 @@ export class Spaces {
           return;
         }
         if (!this.folded.delete(m)) this.folded.add(m);
-        localStorage.setItem("machines.folded", JSON.stringify([...this.folded]));
+        store.setItem("machines.folded", JSON.stringify([...this.folded]));
         cx.notify();
       })
       .child(Icon(m ? "server" : "monitor", 13));
@@ -888,13 +878,17 @@ export class Spaces {
       : Boolean(event.modifiers?.control || event.modifiers?.platform);
   }
 
-  prNumber(w, pr, status) {
+  // Herdrail: the PR is its icon alone, in its state's color, to save the row's width; upstream
+  // put `#42` (`#42 ✓` ready to merge) beside it. The number, state, title and link are in the
+  // icon's tooltip, and Cmd-click (Ctrl elsewhere) on the icon opens the PR, as on the number.
+  prLink(w, pr, status) {
     const url = pr.url || `https://github.com/${pr.repository}/pull/${pr.number}`;
     const shortcut = window().platform === "macos" ? "Cmd" : "Ctrl";
     return div()
-      .id(`space-pr-link-${w.id}-${pr.repository}-${pr.number}`)
-      .text_size(TEXT.caption)
+      .id(`space-pr-${w.id}-${pr.repository}-${pr.number}`)
+      .flex_none()
       .cursor_pointer()
+      .text_color(status.color)
       .tooltip(
         `${pr.repository}#${pr.number} · ${status.label}\n${pr.title}\n${url}\n${shortcut}-click to open`,
       )
@@ -912,7 +906,7 @@ export class Spaces {
         cx.stop_propagation();
         cx.open_url(url);
       })
-      .child(status.ready ? `#${pr.number} ✓` : `#${pr.number}`);
+      .child(Icon(`${status.icon}`).size(13).flex_none());
   }
 
   prBadge(w, t, compact = false) {
@@ -920,19 +914,7 @@ export class Spaces {
     if (!prs.length) return null;
     const badge = h_flex().gap(5).flex_none().items_center();
     // Keep the sidebar width bounded when a branch targets several base repos.
-    for (const pr of prs.slice(0, 1)) {
-      const status = prAppearance(pr, t);
-      badge.child(
-        h_flex()
-          .id(`space-pr-${w.id}-${pr.repository}-${pr.number}`)
-          .gap(3)
-          .items_center()
-          .text_color(status.color)
-          .tooltip(`${pr.repository}#${pr.number} · ${status.label}\n${pr.title}`)
-          .child(Icon(`${status.icon}`).size(13).flex_none())
-          .when(!compact, (el) => el.child(this.prNumber(w, pr, status))),
-      );
-    }
+    for (const pr of prs.slice(0, 1)) badge.child(this.prLink(w, pr, prAppearance(pr, t)));
     if (!compact && prs.length > 1)
       badge.child(
         div()

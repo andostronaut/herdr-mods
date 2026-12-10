@@ -1,7 +1,8 @@
 # Herdrail
 
 Herdr's sidebar with a rail of its own. Expanded, it is munza's Better Sidebar without its tree
-lines and with a search button: each space with its branch and pull request, worktrees under their checkout, and Spaces
+lines, with a search button, and with each pull request as its icon alone: each space with its
+branch and pull request, worktrees under their checkout, and Spaces
 and Agents tabs with each space's tabs and agents indented beneath it. Folded under 160px, it becomes a rail that brings together
 falcon-sidebar's card per machine, over9k-sidebar's lettered squares with each agent's icon and
 state, and Better Sidebar's pull request and attention marks.
@@ -9,6 +10,8 @@ state, and Better Sidebar's pull request and attention marks.
 ![Herdrail](preview.png)
 
 ## What you see
+
+The preview is the demo (below): made-up spaces, the expanded list beside the rail.
 
 Expanded: Better Sidebar's lists view, as its RECIPE.md describes it
 (github.com/munza/herdr-mods, `better-sidebar/`), in compact sizes: space rows 26px (24px
@@ -80,6 +83,14 @@ bottom:
   default).
 - Next-agent keys go in the rail's order (`setAgentOrder`).
 - Only the spinners move.
+- **Demo.** With `"demo": true` in the props, the lists view draws the expanded list (268px)
+  and the rail (76px) side by side, each 552px tall, rounded 10, with a 1px `border` line, 24px
+  apart and 24px in from the edges, on `background`, from a made-up world: acme-web with its
+  worktrees pollock (shown; an agent working, 2 ahead, PR #42 ready to merge), stingray (an
+  agent that needs you, draft #57) and marlin (an idle Codex, merged #38); api-gateway (a
+  finished Codex, #61 with failed checks); design-docs (a shell); and on devbox, ml-eval (an
+  agent working, open #7). Agents' tabs carry their titles. Clicks do nothing. Open one with
+  `herdr-app do tab.new '{"mod":"herdrail","props":{"view":"lists","demo":true}}'`.
 
 ## Built from
 
@@ -95,6 +106,7 @@ herdrail/
     git/checkouts.js  git/pr-status.js
     views/lists.js  views/spaces.js  views/agents.js  views/rail.js
     views/footer.js  views/panel-toggle.js  views/ui.js  views/find-node.js  views/shortcut.js
+    views/demo.js  views/source.js
     icons/*.svg (Better Sidebar's 23, and Herdr's search.svg)
     LICENSE-better-sidebar.txt  NOTICE-better-sidebar.txt
 ```
@@ -123,10 +135,22 @@ Changes from Better Sidebar:
   `groups` (pinned), `model` and `label`.
 - `views/spaces.js` exports `AVATAR_COLORS` and imports `props` for the menu prop;
   `views/agents.js` exports `icon` and `toggleSidebar`.
+- The demo: `views/source.js` stands between the views (`spaces.js`, `agents.js`, `lists.js`,
+  `rail.js`) and Herdr. It passes `spaces`, `panes`, `agents`, `terminals`, `machines`,
+  `focused` and `shared` through, or with `props().demo` returns `views/demo.js`'s made-up
+  ones, and then drops `run`, `setShared`, `openOverlay` and `setAgentOrder` and reads and writes
+  no local storage (`store` in place of `localStorage`). In demo mode the spaces view's `init`
+  seeds its git facts, PR entries and machines (`seedSpaces`) and starts no timers; the agents
+  view takes made-up state times (`agentTimes`) and stays expanded; `lists.js`'s `demo()` lays
+  out the two panels, drawing the expanded list through `expanded()` and the rail as folded.
 - Search: `spaces.searchButton()` (an `IconButton`), first in `headerButtons()` and before the
   agents' sort menu on the Agents tab, and on the rail. `views/shortcut.js` holds Herdr's
   `new-menu` `formatShortcut` for its tooltip; `icons/search.svg` is Herdr's
   (`workspace-chrome`).
+- The PR is its icon alone (`spaces.prLink`), 13px in its state's color, without upstream's
+  `#42` (`#42 ✓` ready to merge) beside it: the number, state, title and link are in its
+  tooltip, and Cmd-click (Ctrl elsewhere) on it opens the PR, as on upstream's number. More
+  PRs for the branch still show `+N`.
 - Compact sizes, each marked `Herdrail:`: rows 26 / 24 (`rowHeight`), `SIZE.group` 26, the tab
   bar 4 / 4 / 2.
 - No tree lines: `ui.js`'s `Rail` returns its 24px step blank (upstream draws `│`, `├` and `└`
@@ -158,12 +182,15 @@ Better Sidebar's icons, among them `pin`, `monitor`, `server`, `spinner`, `layer
 - **Local storage is per mod**: after switching from Better Sidebar, the tab, the folded
   machines and the Recent order start over.
 - **Apache 2.0**: copy Better Sidebar's LICENSE and NOTICE beside it.
+- **A demo copy must not write.** Local storage is shared by every copy of the mod, the agent
+  order and shared state are the app's, and the list's ordering moves real spaces
+  (`space.move`): route every read and write through one module and drop the writes there.
 
 ## Done when
 
 - `herdr-app check ~/.config/herdr-app/mods/herdrail` passes.
-- Expanded, the sidebar is Better Sidebar's lists view: tabs, branches, PR badges, worktrees
-  under their checkout, indented without tree lines.
+- Expanded, the sidebar is Better Sidebar's lists view: tabs, branches, PR icons (no numbers),
+  worktrees under their checkout, indented without tree lines.
 - Folded (the sidebar button, or the edge dragged under 160px), the rail shows `+`, a card for
   This computer with a `monitor` icon, each space as a lettered square in its color, its
   agents' icons beneath, and `»`.
@@ -176,5 +203,7 @@ Better Sidebar's icons, among them `pin`, `monitor`, `server`, `spinner`, `layer
   other machines known, the expanded list shows that machine folded too (with this computer
   alone it has no machine headers to fold).
 - Clicking an agent focuses it; `»` brings the sidebar back to its width.
+- The demo tab shows the made-up list and rail as the preview does, and after closing it the
+  real sidebar has kept its tab, folded machines, space order and agent order.
 - Search, expanded on either tab or on the rail, opens the picker; typing a space's name and
   Enter shows it. Hovering it says "Search spaces and tabs (⌘P)" while ⌘P opens the picker.
