@@ -1,0 +1,12 @@
+{
+  "place": "none",
+  "title": "Herdgrid Focus",
+  "palette": [
+    {
+      "title": "Focus mode",
+      "command": "herdgrid-focus.toggle",
+      "group": "View",
+      "words": "focus zen distraction hide sidebar status panel"
+    }
+  ]
+}

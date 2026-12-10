@@ -44,13 +44,19 @@ install_app() {
   mkdir -p "$A/mods" "$A/layouts"
   # Every mod Herdgrid uses: the repo's mods/ and our own mods' folders.
   # (No trailing slash on the source: macOS cp would copy the folder's contents, not the folder.)
-  for m in "$src"/mods/*/ "$src"/*/mods/*/; do cp -R "${m%/}" "$A/mods/"; done
+  # Not Better Alerts: the demo's agents would post on your own desktop.
+  for m in "$src"/mods/*/ "$src"/*/mods/*/; do
+    case $(basename "${m%/}") in better-alerts) continue ;; esac
+    cp -R "${m%/}" "$A/mods/"
+  done
   cp "$here/usage-stub.py" "$A/mods/usage-status/usage.py"
   # Herdgrid with the sidebar on Herdrail's demo.
   python3 -I - "$src/layouts/herdgrid.json" "$A/layouts/herdgrid.json" <<'PY'
 import json, sys
 layout = json.load(open(sys.argv[1]))
 def walk(node):
+    if node.get("children"):
+        node["children"] = [c for c in node["children"] if (c.get("content") or {}).get("mod") != "better-alerts"]
     content = node.get("content") or {}
     if content.get("mod") == "herdrail":
         content.setdefault("props", {})["demo"] = True

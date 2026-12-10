@@ -289,6 +289,13 @@
                   "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "changes" }
                 },
                 {
+                  "id": "artifacts",
+                  "label": "Artifacts",
+                  "icon": "mods/herdshelf/shapes.svg",
+                  "group": "panels",
+                  "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "artifacts" }
+                },
+                {
                   "id": "prs",
                   "label": "PRs",
                   "icon": "mods/branch-pr/icons/pull-request.svg",
@@ -390,6 +397,13 @@
                             "props": {
                               "bare": true
                             }
+                          }
+                        },
+                        {
+                          "id": "artifacts",
+                          "type": "block",
+                          "content": {
+                            "mod": "herdshelf"
                           }
                         },
                         {
@@ -531,6 +545,26 @@
           "type": "block",
           "content": {
             "mod": "cria-dock-badge"
+          },
+          "size": {
+            "px": 0
+          }
+        },
+        {
+          "id": "focus-keys",
+          "type": "block",
+          "content": {
+            "mod": "herdgrid-focus"
+          },
+          "size": {
+            "px": 0
+          }
+        },
+        {
+          "id": "alerts",
+          "type": "block",
+          "content": {
+            "mod": "better-alerts"
           },
           "size": {
             "px": 0

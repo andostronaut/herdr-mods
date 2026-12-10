@@ -7,7 +7,8 @@
     "cmd-shift-left": "back-and-forward.back",
     "cmd-shift-right": "back-and-forward.forward",
     "cmd-o": "mod.open:go-to-file",
-    "cmd-shift-n": "mod.open:herdtrees"
+    "cmd-shift-n": "mod.open:herdtrees",
+    "cmd-.": "herdgrid-focus.toggle"
   },
   "mod:file-editor": {
     "cmd-s": "file-editor.save",

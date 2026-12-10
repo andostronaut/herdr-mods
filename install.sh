@@ -9,9 +9,9 @@
 #                          folder changes, so through a link they arrive late.
 #   ./install.sh --force   replace mods and the layout of the same names
 #
-# With Go, it first builds branch-pr's and branch-issue's helpers from helpers/. HERDR_APP_HOME
-# picks another app home (default ~/.config/herdr-app). Keys aren't merged: keys.json lists the
-# ones the layout's mods expect.
+# With Go, it first builds branch-pr's and branch-issue's helpers from helpers/, and on macOS
+# with swiftc, Better Alerts' notifier. HERDR_APP_HOME picks another app home (default
+# ~/.config/herdr-app). Keys aren't merged: keys.json lists the ones the layout's mods expect.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -40,6 +40,15 @@ if command -v go >/dev/null 2>&1; then
     && echo "built  mods/branch-issue/bin/herdr-linear"
 else
   echo "no Go: the PRs and Issues panels need their helpers built (README, What it needs)"
+fi
+# Better Alerts' notifier, so its notifications carry Herdr's icon and a click opens the agent.
+if [ "$(uname -s)" = Darwin ]; then
+  if command -v swiftc >/dev/null 2>&1; then
+    sh "$here/helpers/better-alerts/build.sh" "$here/mods/better-alerts/bin" >/dev/null \
+      && echo "built  mods/better-alerts/bin/HerdrAlerts.app"
+  else
+    echo "no swiftc: alerts come through osascript until the notifier is built (README, What it needs)"
+  fi
 fi
 
 for mod in "$here"/mods/*/ "$here"/*/mods/*/; do
