@@ -99,23 +99,12 @@ export function GroupHeader({
     .when(Boolean(action), (el) => el.child(action));
 }
 
-// One step of a tree's line, in front of a nested row: "│" carries on past it,
-// "├" branches to it, "└" ends at it, "" leaves the column blank. `mid` is how far
-// down the row its title sits, where the branch turns. Herdrail: 13, the middle of the
-// 26px nested rows this copy uses, a 24px highlight with 1px above and below
-// (upstream: 15 for 30px rows).
-export function Rail(kind, mid = 13) {
-  const t = theme();
-  const line = () => div().absolute().left(17.5).top(0).border_color(t.input);
-  return div()
-    .relative()
-    .w(24)
-    .flex_none()
-    .self_stretch()
-    .when(kind === "│" || kind === "├", (el) => el.child(line().bottom(0).border_l(1.5)))
-    .when(kind === "├" || kind === "└", (el) =>
-      el.child(line().h(mid).w(7).border_l(1.5).border_b(1.5).rounded_bl(6)),
-    );
+// One step of a nested row's indent. Herdrail: blank. Upstream draws a tree's line in it
+// ("│" carries on past the row, "├" branches to it, "└" ends at it), 1.5px in `input`,
+// 17.5px in, turning at `mid`; Herdrail draws none, as the person asked, and keeps only
+// the 24px step, so a space's tabs, agents and worktrees still sit under it.
+export function Rail(_kind, _mid = 13) {
+  return div().w(24).flex_none().self_stretch();
 }
 
 // A popup anchored to its trigger.

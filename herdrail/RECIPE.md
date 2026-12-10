@@ -1,8 +1,8 @@
 # Herdrail
 
-Herdr's sidebar with a rail of its own. Expanded, it is munza's Better Sidebar: each space with
-its branch and pull request, worktrees under their checkout, and Spaces and Agents tabs with each
-space's tabs and agents beneath it. Folded under 160px, it becomes a rail that brings together
+Herdr's sidebar with a rail of its own. Expanded, it is munza's Better Sidebar without its tree
+lines: each space with its branch and pull request, worktrees under their checkout, and Spaces
+and Agents tabs with each space's tabs and agents indented beneath it. Folded under 160px, it becomes a rail that brings together
 falcon-sidebar's card per machine, over9k-sidebar's lettered squares with each agent's icon and
 state, and Better Sidebar's pull request and attention marks.
 
@@ -12,8 +12,8 @@ state, and Better Sidebar's pull request and attention marks.
 
 Expanded: Better Sidebar's lists view, as its RECIPE.md describes it
 (github.com/munza/herdr-mods, `better-sidebar/`), in compact sizes: space rows 26px (24px
-nested), group headers 26px, the tab bar 4px above and below with 2px under its line, and the
-tree rails' corner at 13px.
+nested), group headers 26px, the tab bar 4px above and below with 2px under its line. No tree lines: a nested row keeps a
+24px indent per level, and nothing is drawn in it.
 
 Folded, the sidebar column under 160px wide (44px, or 76px on macOS), on `chrome`, top to
 bottom:
@@ -118,7 +118,9 @@ Changes from Better Sidebar:
 - `views/spaces.js` exports `AVATAR_COLORS` and imports `props` for the menu prop;
   `views/agents.js` exports `icon` and `toggleSidebar`.
 - Compact sizes, each marked `Herdrail:`: rows 26 / 24 (`rowHeight`), `SIZE.group` 26, the tab
-  bar 4 / 4 / 2, the tree's corner at 13.
+  bar 4 / 4 / 2.
+- No tree lines: `ui.js`'s `Rail` returns its 24px step blank (upstream draws `│`, `├` and `└`
+  in `input`).
 
 Herdr: Better Sidebar's (spaces, panes, machines, agents, terminals, focused, theme, exec, hc,
 watchFolder, window, layout, shared / setShared, localStorage, openOverlay, timers, size
@@ -134,7 +136,8 @@ Better Sidebar's icons, among them `pin`, `monitor`, `server`, `spinner`, `layer
   edge narrow shows it too.
 - **Draw it inside `withFrame`.** `ordered()`, the PR lookups and the branch names read the
   frame; outside one they fall back to slower reads.
-- **`Rail` is taken**: `ui.js`'s tree-line helper, imported by `lists.js`. The rail's class is
+- **`Rail` is taken**: `ui.js`'s indent step (upstream's tree-line helper), imported by
+  `lists.js`. The rail's class is
   `HerdRail`.
 - **Only the lists view folds to this rail.** The spaces-only and agents-only views keep Better
   Sidebar's own compact rails.
@@ -150,7 +153,7 @@ Better Sidebar's icons, among them `pin`, `monitor`, `server`, `spinner`, `layer
 
 - `herdr-app check ~/.config/herdr-app/mods/herdrail` passes.
 - Expanded, the sidebar is Better Sidebar's lists view: tabs, branches, PR badges, worktrees
-  under their checkout.
+  under their checkout, indented without tree lines.
 - Folded (the sidebar button, or the edge dragged under 160px), the rail shows `+`, a card for
   This computer with a `monitor` icon, each space as a lettered square in its color, its
   agents' icons beneath, and `»`.

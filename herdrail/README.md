@@ -3,8 +3,9 @@
 <img src="../docs/screenshots/herdrail.png" alt="Herdrail folded: a card for This computer with each space a colored letter square and its agents' icons" width="76" align="right">
 
 Your Herdr sidebar, with a rail of its own. Expanded, it is munza's
-[Better Sidebar](https://github.com/munza/herdr-mods/tree/main/better-sidebar): each space with
-its branch and pull request, worktrees under their checkout, and Spaces and Agents tabs. Folded,
+[Better Sidebar](https://github.com/munza/herdr-mods/tree/main/better-sidebar) without its tree
+lines: each space with its branch and pull request, its tabs, agents and worktrees indented
+under it, and Spaces and Agents tabs. Folded,
 it becomes a rail that puts three sidebars' rails together:
 
 - **A card per machine**, as falcon-sidebar's rail has: This computer first, then each other
