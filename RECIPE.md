@@ -48,7 +48,8 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
   on you (cria-dock-badge).
 - The panel buttons toggle the right panel and pick its child; each space gets back the panel
   it had open. cmd-shift-f shows Search there, and pressed again goes back to Files; f4 /
-  shift-f4 go to the next and previous result.
+  shift-f4 go to the next and previous result. Search has no button (cmd-shift-f or the Files
+  panel's lens open it), so none is lit while it shows.
 - cmd-shift-n, the tab bar's + menu (New worktree…) and a space's menu (New worktree) open New
   Worktree: Random, Prefixed, Manual or Branch.
 - cmd-o opens Go to File; cmd-shift-left / right step back and forward through the spaces and
@@ -107,14 +108,15 @@ Mods, by source:
 - Herdr's own (Apache 2.0), copied because shipped mods are read-only: `herdgrid-new-menu`
   (`new-menu`, whose New worktree… opens `new-worktree`) and `herdgrid-menu` (`menu`, whose New
   worktree opens it for a space; `herdrail`'s `menu` prop names it).
-- Shipped and used as they are: `sheet-side` (top and footer), `sheet-pane` (pane headers),
-  `picker` (Herdrail's search) and `mod-manager` (the gauge's update button).
+- Shipped and used as they are: `sheet-side` (top and footer), `sheet-pane` (pane headers) and
+  `picker` (Herdrail's search).
 
 Programs: `git` everywhere; `gh` for pull requests (Herdrail's icons, git-panel, New Worktree,
 and the PRs panel through its helper `herdr-pr`); `rg` for search and Go to File; Linear's API
 for the Issues panel through its helper `herdr-linear` (with `LINEAR_API_KEY`); DnzzL's
 `herdr-automations` for the Automations panel; `claude -p` or `codex exec` when git-panel's
-write button is pressed; `pdftoppm` (Poppler) for the file editor's PDF previews; on macOS
+write button is pressed; `pdftoppm` (Poppler) for the file editor's PDF previews, and for its
+HTML ones `python3` serving the page to a headless Chrome, Chromium, Brave or Edge; on macOS
 `/usr/bin/trash`, `open` and `osascript` for Files and Search; for the gauge, `python3`, `node`
 and whichever of `opencode`, `copilot` and Antigravity's CLI are installed.
 
@@ -130,8 +132,9 @@ and whichever of `opencode`, `copilot` and Antigravity's CLI are installed.
 - **The gauge polls each agent's quota.** usage-status reads Claude Code's login from the
   macOS Keychain and asks Anthropic's usage endpoint every 5 minutes, reads Codex's
   `~/.codex/auth.json` and asks ChatGPT's every 2, and asks the OpenCode, Copilot and
-  Antigravity CLIs where they're installed; none of it is a model request. Once a day it reads
-  herdr.dev's mods index and GitHub's API for mod updates.
+  Antigravity CLIs where they're installed; none of it is a model request. With the optional
+  `mod-manager` mod installed (Herdgrid has none), it also shows a Mods button and checks
+  herdr.dev's mods index and GitHub's API for updates once a day.
 - **Writing a commit message sends the diff.** git-panel's write button runs `claude -p` or
   `codex exec` with the staged diff in the prompt, so the diff goes to that program's provider.
 - **Key commands reach shown blocks only.** A block's mod starts the first time it shows, and
