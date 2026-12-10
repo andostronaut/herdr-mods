@@ -94,6 +94,20 @@ it), top to bottom:
   <crew> reply "…")`.
 - **Hold, Auto, Send, Drop.** On Hold, an agent's message waits for `Send` (logged approved) or
   `Drop` (dropped). Auto lets them go when the mate is free.
+- **Telling you**, in the engine copy, with the lease, after any delivery: every message held for
+  your OK that has no `notified` event gets one, and one alert names them all: `pollock →
+  stingray waits for your OK`, `Crew "pollock+stingray"`, the message on one line (cut at 200);
+  or `2 messages wait for your OK` with up to three `pair: message` lines. A crew held after a
+  burst gets `Crew "…" is on Hold`, `More than 12 messages in 10 minutes`. While Herdr's window
+  is active and the panel shows (`shown(true)`), nothing; while it's active, `notify()` (a toast,
+  15 s, `level: info`, `action: {name: "herdcrew.open"}`); otherwise on macOS `open -g -n
+  <app home>/mods/better-alerts/bin/HerdrAlerts.app --args post <title> <subtitle> <body>
+  {"command":"herdcrew.open"} <herdr-app>` when that app exists, else `osascript`'s `display
+  notification`; on Linux `notify-send -A default=Open`, detached, whose click runs `herdr-app do
+  herdcrew.open`.
+- **`herdcrew.open`** (each shown copy's `nextCommand()`; the palette's `Crews`, group View):
+  walks `layout()` to the panel's block, `layout.select`s it in its stack, and `layout.show`s each
+  hidden node above it.
 - **Notes** creates the notes with a heading when there are none, then opens them in the tab's
   editor the way a Files panel does (shared `file-editor.open`, then `pane.focus` or
   `pane.split`).
@@ -109,7 +123,8 @@ herdcrew/
     mod.json  main.js  store.js  crew  users.svg  LICENSE-lucide.txt
 ```
 
-`mod.json`: `{ "place": "none", "title": "Herdcrew" }`. Two blocks: the panel `{ "mod":
+`mod.json`: `{ "place": "none", "title": "Herdcrew", "palette": [{ "title": "Crews", "command":
+"herdcrew.open", "group": "View" }] }`. Two blocks: the panel `{ "mod":
 "herdcrew" }`, and the engine `{ "mod": "herdcrew", "props": { "engine": true } }` in a 0px block
 that is never hidden. In Herdgrid the panel is `artifacts`'s neighbour in the `panel-body` stack,
 behind a better-tabs button `{id: "crews", label: "Crews", icon: "mods/herdcrew/users.svg"}`.
@@ -118,14 +133,15 @@ behind a better-tabs button `{id: "crews", label: "Crews", icon: "mods/herdcrew/
   autoSince?, created, members: [{address, name, space, tab, program}]}]}`), `log-<id>.jsonl`
   (messages `{id, at, from, to, kind, text, re?}`, `to` an address or `*`, `kind` intro, tell,
   reply, or post and status, which `quiet()` keeps undelivered and out of the burst count; and
-  events `{event: approved | dropped | delivered | gone, id, to?, at}`, `{event: held, why, at}`),
-  `notes-<id>.md`, `engine.json` (the lease); `fold()` turns a log into messages with their fate,
-  `latestStatus()` finds a member's status, `noteEntries()` splits the notes at their `## `
-  headings (text above the first, but the `# ` title, is one entry, `Notes`); one-line appends
-  through `sh -c 'printf "%s\n" "$1" >> "$2"'`.
-- `main.js`: the view and the engine; `agents`, `terminals`, `panes`, `focused`, `hc`, `appHome`,
-  `home`, `theme`, `props`, `layout`, `setShared`, `run`, `readTextFile`, `writeTextFile`, `notify`,
-  `checking` from `herdr`; `div`, `svg`, `image` from gpui-kit; `v_flex`, `h_flex` from gpui-base.
+  events `{event: approved | dropped | delivered | gone | notified, id, to?, at}`, `{event: held,
+  why, at}`), `notes-<id>.md`, `engine.json` (the lease); `fold()` turns a log into messages with
+  their fate, `latestStatus()` finds a member's status, `noteEntries()` splits the notes at their
+  `## ` headings (text above the first, but the `# ` title, is one entry, `Notes`); one-line
+  appends through `sh -c 'printf "%s\n" "$1" >> "$2"'`.
+- `main.js`: the view and the engine; `agents`, `terminals`, `panes`, `focused`, `hc`, `exec`,
+  `appHome`, `home`, `theme`, `props`, `layout`, `setShared`, `run`, `readTextFile`,
+  `writeTextFile`, `notify`, `checking`, `window`, `nextCommand` from `herdr`; `div`, `svg`,
+  `image` from gpui-kit; `v_flex`, `h_flex` from gpui-base.
 - `crew`: Python 3.9 or newer, standard library only; appends with `os.open(…, O_APPEND)` and one
   `os.write` a line. `HERDCREW_STATE` moves the state folder (tests).
 
@@ -153,6 +169,11 @@ behind a better-tabs button `{id: "crews", label: "Crews", icon: "mods/herdcrew/
   links): a path changed in two checkouts counts only when it differs between them, or every
   crew is told to talk about them.
 - **Set the text size on the panel's root**, or it takes the app's larger default.
+- **Tell once, from one window.** Alerts take the lease like deliveries, and each message held
+  is marked `notified` before the alert goes, so two windows or a restart don't repeat it.
+- **macOS lets only an app it launched post**, hence `open -g -n` on HerdrAlerts.app; its click
+  runs a `{"command": …}` target with `herdr-app do` (a `Local:` change in Better Alerts' helper,
+  `helpers/better-alerts/main.swift`), where Better Alerts' own targets focus an agent.
 
 ## Done when
 
@@ -166,6 +187,8 @@ behind a better-tabs button `{id: "crews", label: "Crews", icon: "mods/herdcrew/
   notice.
 - `Notes` opens the notes in the editor; `crew post "…"` adds to them, and the card shows the
   latest two; `×` twice disbands.
+- With the Crews panel closed, a held message brings one alert (a toast in Herdr, a notification
+  elsewhere) whose click opens the Crews; `herdr-app do herdcrew.open` opens it too.
 - `crew status "…"` shows under that member in the panel and in `crew who`; `crew context` shows
   each mate's branch, changed files and status, and a file two mates changed under `Changed by
   more than one of you`; `crew peek <mate>` prints the mate's screen while it keeps working.

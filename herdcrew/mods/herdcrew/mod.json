@@ -1,4 +1,12 @@
 {
   "place": "none",
-  "title": "Herdcrew"
+  "title": "Herdcrew",
+  "palette": [
+    {
+      "title": "Crews",
+      "command": "herdcrew.open",
+      "group": "View",
+      "words": "crew crews pair agents messages notes herdcrew"
+    }
+  ]
 }

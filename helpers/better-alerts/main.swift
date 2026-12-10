@@ -4,6 +4,9 @@
 //
 //   HerdrAlerts post <title> <subtitle> <body> <agent.focus arguments> [herdr-app path]
 //
+// Local: the target may instead be {"command": <name>, "args": {…}}, which a click runs with
+// herdr-app do, so another mod's notification opens what it needs (Herdcrew's: herdcrew.open).
+//
 // The subtitle says where the agent is, the body what it asked or said. Alerts from one agent
 // stack together in Notification Centre.
 //
@@ -98,9 +101,20 @@ final class Alerts: NSObject, NSApplicationDelegate, UNUserNotificationCenterDel
     guard let path else { return }
     let run = Process()
     run.executableURL = URL(fileURLWithPath: path)
-    run.arguments = ["do", "agent.focus", target]
+    run.arguments = command(target) ?? ["do", "agent.focus", target]
     guard (try? run.run()) != nil else { return }
     run.waitUntilExit()
+  }
+
+  // Local: herdr-app's arguments for a {"command": …} target, or nil for an agent.focus one.
+  func command(_ target: String) -> [String]? {
+    guard let data = target.data(using: .utf8),
+          let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+          let name = object["command"] as? String, !name.isEmpty else { return nil }
+    guard let args = object["args"],
+          let json = try? JSONSerialization.data(withJSONObject: args),
+          let text = String(data: json, encoding: .utf8) else { return ["do", name] }
+    return ["do", name, text]
   }
 }
 
