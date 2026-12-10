@@ -107,17 +107,17 @@ The others in [mods/](mods), as their authors published them (changes say `Local
 | file-explorer | herdr-powertools | The Files panel: file-type icons, git marks, drag to move, right-click file actions |
 | git-panel | herdr-powertools | The Changes panel: commit graph, stage and commit, fetch, pull and push, GitHub checks |
 | git-diff | herdr-powertools | A diff pane for the working tree, commits, branches and a file's history; stages single hunks |
-| project-search | herdr-powertools | Search and replace across the project with ripgrep, in the same panel |
+| project-search | herdr-powertools | Search and replace across the project with ripgrep, in the same panel, flat (`bare: true`) |
 | go-to-file | herdr-powertools | A fuzzy file finder; `name:12` opens at a line |
 | file-editor | herdr-powertools | An editor pane beside the terminal: tabs, two sides, previews of Markdown, images, PDF, CSV, SVG and HTML |
 | editor-links | herdr-powertools | Cmd-click on a path in a terminal opens it in file-editor |
 | back-and-forward | herdr-powertools | Back and forward through the spaces and tabs you looked at, before the sidebar's fold button |
 | better-tabs | munza/herdr-mods | The tab bar: draggable tabs that name themselves, and the panel buttons, here as icons (`buttonLabels: false`) over no bottom line (`bottomBorder: false`); its + opens herdgrid-new-menu |
-| branch-pr | munza/herdr-mods | The PRs panel: the branch's and the repo's pull requests, checks, comments, files, merge and close |
-| branch-issue | munza/herdr-mods | The Issues panel: the branch's Linear issues, their state, comments and worktrees |
+| branch-pr | munza/herdr-mods | The PRs panel: the branch's and the repo's pull requests, checks, comments, files, merge and close; flat here, like the other panels (`bare: true`) |
+| branch-issue | munza/herdr-mods | The Issues panel: the branch's Linear issues, their state, comments and worktrees; flat here (`bare: true`) |
 | cria-dock-badge | herdr-cria | How many agents wait on you, sub-agents too, on Herdr's Dock icon |
 | usage-status | herdr-usage-status | The usage gauge, before Settings in the sidebar's footer, with a panel on click that names each signed-in account (only the gauge: upstream draws a whole status line) |
-| automations | herdr-automations | The Automations panel: scheduled agent prompts, what ran while you were away, run one now, pause them all |
+| automations | herdr-automations | The Automations panel: scheduled agent prompts, what ran while you were away, run one now, pause them all; flat here (`bare: true`) |
 | herdgrid-new-menu | Herdr | The tab bar's + menu: Herdr's `new-menu`, whose New worktree… opens Herdtrees |
 | herdgrid-menu | Herdr | A space's menu: Herdr's `menu`, whose New worktree opens Herdtrees for that space |
 | better-alerts | munza/herdr-mods | Desktop notifications when an agent needs you or finishes while you're elsewhere; a click opens it (its Dock badge is left to cria-dock-badge) |

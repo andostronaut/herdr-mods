@@ -6,7 +6,7 @@
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, TextareaState, Textarea } from "gpui-base";
-import { exec, hc, home, theme, terminals, spaces, run, notify, pickFolder, watchFolder, knownAgents } from "herdr";
+import { exec, hc, home, theme, terminals, spaces, run, notify, pickFolder, watchFolder, knownAgents, props } from "herdr";
 
 const PRESETS = [
   ["Hourly", "0 * * * *"],
@@ -216,8 +216,12 @@ export default class Automations extends View {
     const t = theme();
     const body = this.view.kind === "form" && this.form ? this.renderForm(t, cx)
       : this.view.kind === "detail" ? this.renderDetail(t, cx) : this.renderList(t, cx);
-    return v_flex().id("automations").size_full().min_h(0).rounded(10).overflow_hidden().bg(t.background)
-      .border_1().border_color(t.border).text_color(t.foreground).text_size(13).track_focus(this.handle)
+    // Local: `bare: true` in the block's props draws the panel flat, as Herdr's own Files and
+    // Changes draw theirs bare: no frame of its own, and a 32px header with no line under it.
+    const bare = props()?.bare === true;
+    return v_flex().id("automations").size_full().min_h(0).overflow_hidden()
+      .when(!bare, (el) => el.rounded(10).bg(t.background).border_1().border_color(t.border))
+      .text_color(t.foreground).text_size(13).track_focus(this.handle)
       .child(this.header(t, cx))
       .when(Boolean(this.list && !this.list.scheduler), (el) => el.child(this.banner(t, cx)))
       .when(Boolean(this.error || this.note), (el) => el.child(div().px(14).py(6).text_size(12).text_color(t.ansi1).child(this.error || this.note)))
@@ -248,9 +252,12 @@ export default class Automations extends View {
   header(t, cx) {
     const paused = Boolean(this.list?.paused);
     const back = this.view.kind !== "list";
-    return h_flex().h(42).flex_none().px(14).gap(8).items_center().border_b(1).border_color(t.border)
+    const bare = props()?.bare === true; // Local: see render()
+    return h_flex().h(bare ? 32 : 42).flex_none().px(14).gap(8).items_center()
+      .when(!bare, (el) => el.border_b(1).border_color(t.border))
+      .when(bare, (el) => el.text_size(12.5))
       .when(back, (el) => el.child(this.button("back", "‹", t, (cx) => { this.view = { kind: "list" }; this.form = null; cx.notify(); }, { px: 7 })))
-      .child(div().font_semibold().child("Automations"))
+      .child((bare ? div().font_medium() : div().font_semibold()).child("Automations"))
       .child(div().flex_1())
       .when(Boolean(this.list), (el) => el
         .child(div().text_size(11).text_color(paused ? t.blocked : t.dim).child(paused ? "All paused" : "Active"))

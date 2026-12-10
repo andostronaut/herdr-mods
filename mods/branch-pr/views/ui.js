@@ -3,7 +3,7 @@
 // callbacks out. Components return ordinary elements, so callers can chain.
 import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex, Popover, Input, Textarea, TextView } from "gpui-base";
-import { theme, settings } from "herdr";
+import { theme, settings, props } from "herdr";
 import { fileIcon, isLight } from "../file-icons.js";
 
 // Plain px: Herdr scales a mod's sizes by zoom itself.
@@ -29,6 +29,10 @@ export function FileIcon({ icons, path, dir = false, open = false, color, t, siz
 }
 
 // A sidebar panel's frame.
+// Local: `bare: true` in the block's props draws the panel flat, as Herdr's own Files and Changes
+// draw theirs bare: no frame of its own, and a 32px header with no line under it.
+const bare = () => props()?.bare === true;
+
 export function Panel({ id }) {
   const t = theme();
   return v_flex()
@@ -37,17 +41,20 @@ export function Panel({ id }) {
     .min_w(0)
     .min_h(0)
     .overflow_hidden()
-    .bg(t.background)
     .text_color(t.foreground)
     .text_size(TEXT.body)
-    .rounded(10)
-    .border_1()
-    .border_color(t.border);
+    .when(!bare(), (el) => el.bg(t.background).rounded(10).border_1().border_color(t.border));
 }
 
 export function PanelHeader() {
   const t = theme();
-  return h_flex().h(42).flex_none().px(14).gap(8).items_center().border_b(1).border_color(t.border);
+  return h_flex()
+    .h(bare() ? 32 : 42)
+    .flex_none()
+    .px(14)
+    .gap(8)
+    .items_center()
+    .when(!bare(), (el) => el.border_b(1).border_color(t.border));
 }
 
 function Badge(text) {
