@@ -18,6 +18,7 @@ while the crew holds messages, once your person approved them. Status, notes and
 interrupt anyone.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -253,6 +254,25 @@ def checkout(cwd):
     return state
 
 
+def holds(top, path):
+    """What a changed path holds in one checkout: a link's target, a file's hash, or `deleted`.
+    None when it can't be told (too big, unreadable), which counts as different."""
+    full = os.path.join(top, path.rstrip("/"))
+    try:
+        if os.path.islink(full):
+            return "link " + os.readlink(full)
+        if os.path.isdir(full):
+            return "folder"
+        if os.path.getsize(full) > 8 << 20:
+            return None
+        with open(full, "rb") as f:
+            return hashlib.sha1(f.read()).hexdigest()
+    except FileNotFoundError:
+        return "deleted"
+    except OSError:
+        return None
+
+
 def recent_notes(text, room=3000):
     """The notes, or when they're long the latest entries that fit in `room` characters."""
     if len(text) <= room:
@@ -355,8 +375,17 @@ def main():
                 print(f"  changed: {show_files(state['files'])}" if state["files"] else "  changed: nothing uncommitted")
                 for path, _ in state["files"]:
                     touched.setdefault((state["repo"], path), {}).setdefault(state["top"], []).append(x["address"])
-        # Only the same file in two checkouts: within one, every change shows for everyone in it.
-        both = [(path, [name_of(crew, a) for f in by.values() for a in f]) for (_, path), by in touched.items() if len(by) > 1]
+        # The same path changed in two checkouts (within one, every change shows for everyone in
+        # it), and different in them: the same link or file in each is a copy tools put in every
+        # checkout (.claude/agents and the like), not two mates writing it.
+        both = []
+        for (_, path), by in touched.items():
+            if len(by) < 2:
+                continue
+            held = {holds(top, path) for top in by}
+            if len(held) == 1 and None not in held:
+                continue
+            both.append((path, [name_of(crew, a) for f in by.values() for a in f]))
         if both:
             print("\nChanged by more than one of you (talk before you touch these):")
             for path, names in both:

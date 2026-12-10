@@ -71,10 +71,11 @@ it), top to bottom:
     status and age, its checkout's top folder (from `hc ls --json`'s `cwd`) with ahead/behind,
     `shares this folder with …` when mates work in one checkout, and its changed files (`git
     status --porcelain=v1 -z -b`, read-only, the first 12 and how many more, each new, added,
-    changed, deleted, renamed or conflict); a file changed in two checkouts of one repository
-    (by `git rev-parse --git-common-dir`), as `Changed by more than one of you`; the notes, or
-    past 3000 characters the latest entries that fit and how many earlier were left out; the
-    last eight messages with their fate.
+    changed, deleted, renamed or conflict); a path changed in two checkouts of one repository (by
+    `git rev-parse --git-common-dir`) and different in them (a link by its target, a file by its
+    SHA-1, a folder alike), as `Changed by more than one of you`; the notes, or past 3000
+    characters the latest entries that fit and how many earlier were left out; the last eight
+    messages with their fate.
   - `status <text>`: a status record (`kind: status`, cut at 200 characters), never delivered.
   - `peek <mate> [--lines N]`: `hc read <mate> --lines N` (default 40, at most 400), ANSI codes
     stripped; only a crewmate, never another terminal, and the mate isn't interrupted.
@@ -148,6 +149,9 @@ behind a better-tabs button `{id: "crews", label: "Crews", icon: "mods/herdcrew/
   answers relative to where it's asked: `crew` finds the top first, then asks there.
 - **One checkout can't tell its writers apart.** Mates in one folder see the same changes, so
   only a file changed in two checkouts counts as changed by two mates.
+- **Tools put the same files in every checkout** (`.claude/agents`, `.codex/agents` and such
+  links): a path changed in two checkouts counts only when it differs between them, or every
+  crew is told to talk about them.
 - **Set the text size on the panel's root**, or it takes the app's larger default.
 
 ## Done when
