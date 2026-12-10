@@ -5,13 +5,14 @@ import { v_flex, h_flex, ScrollHandle } from "gpui-base";
 import { props, hc, theme, watchFolder, window, layout, checking } from "herdr";
 // Herdrail: reads and writes go through source.js, so a demo copy can stand in for them.
 import { spaces, machines, panes, run, openOverlay, shared, setShared, demo, store } from "./source.js";
-import { seedSpaces } from "./demo.js";
+import { seedSpaces, DEMO_FOLDED } from "./demo.js";
 import { PRStatusObserver, prPlaceKey, prAppearance } from "../git/pr-status.js";
 import { spaceFolder, checkoutKey, readCheckout } from "../git/checkouts.js";
 import { loadSettings, duration } from "../settings.js";
 import { DEFAULT_SETTINGS } from "../defaults.js";
 import { findNode } from "./find-node.js";
 import { TEXT, Icon, IconButton, Badge, Rail, Menu, MenuLabel, MenuOption } from "./ui.js";
+import { RANK } from "./agents.js";
 import { shortcut } from "./shortcut.js";
 
 // How the spaces list is ordered, picked from the menu beside New space and kept in shared
@@ -108,6 +109,15 @@ export class Spaces {
     try {
       const saved = JSON.parse(store.getItem("machines.folded") ?? "[]");
       this.folded = new Set(Array.isArray(saved) ? saved : []);
+    } catch {
+      /* Ignore invalid saved UI state. */
+    }
+    // Herdrail: the spaces folded by their chevron (grouped()), kept like the machines'.
+    // A demo copy starts with views/demo.js's.
+    this.spaceFolds = new Set(demo() ? DEMO_FOLDED : []);
+    try {
+      const saved = JSON.parse(store.getItem("spaces.folded") ?? "null");
+      if (Array.isArray(saved)) this.spaceFolds = new Set(saved);
     } catch {
       /* Ignore invalid saved UI state. */
     }
@@ -525,14 +535,35 @@ export class Spaces {
     this.shownGroup = null;
     // `under`, set by the lists view, adds rows beneath a space: its tabs and agents. A space
     // and its rows are one child of the list, so scrolling to it brings in all of them.
+    // Herdrail: there a space also folds, by the chevron at its row's right (`beneath`, from the
+    // lists view, says what hangs under it). Folded, its tabs and agents are hidden, and so are a
+    // main checkout's worktrees, the rows after it with a `tree`. Next-agent keys skip what is
+    // hidden, as they skip a folded machine's agents.
+    const folding = !collapsed && Boolean(this.beneath);
+    const kidsOf = new Map();
+    if (folding) {
+      let main = null;
+      for (const r of rows) {
+        if (!r.tree) main = r;
+        else if (main) {
+          let kids = kidsOf.get(main.w.id);
+          if (!kids) kidsOf.set(main.w.id, (kids = []));
+          kids.push(r);
+        }
+      }
+    }
+    const hidden = new Set();
+    for (const [id, kids] of kidsOf) if (this.spaceFolds.has(id)) for (const k of kids) hidden.add(k.w.id);
     const draw = (r) => {
+      if (hidden.has(r.w.id)) return [];
+      const fold = folding ? this.foldOf(r, kidsOf.get(r.w.id) ?? []) : null;
       const group = collapsed
         ? this.compact(r, t)
         : v_flex()
             .flex_none()
-            .child(this.row(r, t))
-            .children(this.under?.(r) ?? []);
-      if (r.w.active) this.shownGroup = group;
+            .child(this.row(r, t, fold))
+            .children(fold?.folded ? [] : (this.under?.(r) ?? []));
+      if (r.w.active || fold?.active) this.shownGroup = group;
       return [group];
     };
     const remote = [
@@ -949,11 +980,12 @@ export class Spaces {
   }
   // ── Expanded/compact rows and sidebar rendering ──────────────────────────
 
-  row({ w, i, g, tree }, t) {
+  row({ w, i, g, tree }, t, fold = null) {
     const status = this.checkoutStatus(w);
     const hasPRLine = Boolean(status?.error);
-    // One row is lit: under the lists view, the focused agent beneath takes it.
-    const lit = w.active && !this.quiet?.(w);
+    // One row is lit: under the lists view, the focused agent beneath takes it. Herdrail: not
+    // when the space is folded, and a folded main checkout lights for a worktree it hides.
+    const lit = (w.active && (fold?.folded || !this.quiet?.(w))) || Boolean(fold?.active);
     const row = v_flex()
       .relative()
       .id(`space-${w.id}`)
@@ -969,7 +1001,7 @@ export class Spaces {
         el.opacity(0.5),
       )
       .on_mouse_down("right", () => this.menu(w))
-      .child(this.rowTitle(w, g, tree, t))
+      .child(this.rowTitle(w, g, tree, t, fold))
       .when(hasPRLine, (el) => el.child(this.prLine(w, t, Boolean(tree))));
     if (this.pressed !== null && this.over === w.id && this.pressed !== w.id)
       row.child(this.dropLine(w, t));
@@ -1027,7 +1059,7 @@ export class Spaces {
       });
   }
 
-  rowTitle(w, g, tree, t) {
+  rowTitle(w, g, tree, t, fold = null) {
     return h_flex()
       .gap(9)
       .items_center()
@@ -1037,7 +1069,61 @@ export class Spaces {
         div().flex_initial().min_w(48).truncate().tooltip(w.name).text_color(t.foreground).child(w.name),
       )
       .child(this.branchName(g, w.name, t))
-      .child(this.gitTail(g, w.active, t, w));
+      .child(this.gitTail(g, w.active, t, w).when(Boolean(fold), (el) => el.child(this.foldButton(w, fold, t))));
+  }
+
+  // Herdrail: a space's fold, for its chevron, or null when nothing hangs beneath it. Folded:
+  // the agents it hides (its own, and its worktrees' for a main checkout), the most urgent of
+  // their states, and whether the shown space is one of the worktrees it hides.
+  foldOf(r, kids) {
+    const own = this.beneath(r.w);
+    if (!own.length && !kids.length) return null;
+    if (!this.spaceFolds.has(r.w.id)) return { folded: false };
+    const agents = [...own, ...kids.flatMap((k) => this.beneath(k.w))].filter((x) => x.a).map((x) => x.a);
+    const top = agents.reduce((most, a) => ((RANK[a.status] ?? 0) > (RANK[most] ?? 0) ? a.status : most), null);
+    return { folded: true, count: agents.length, top, active: kids.some((k) => k.w.active) };
+  }
+
+  // Herdrail: the chevron at the right of a space with rows beneath it, as on an agent with
+  // helpers: folded, it also counts the agents it hides, in the color of the most urgent one.
+  // A press here neither selects nor drags the space.
+  foldButton(w, fold, t) {
+    const open = !fold.folded;
+    const count = fold.count ?? 0;
+    return h_flex()
+      .id(`space-fold-${w.id}`)
+      .flex_none()
+      .h(18)
+      .px(3)
+      .gap(3)
+      .items_center()
+      .rounded(4)
+      .text_size(TEXT.caption)
+      .text_color(open ? t.dim : (t[fold.top] ?? t.dim))
+      .cursor_pointer()
+      .tooltip(open ? "Fold" : count ? `Unfold · ${count} agent${count === 1 ? "" : "s"}` : "Unfold")
+      .hover((s) => s.bg(t.hover).text_color(t.foreground))
+      .on_mouse_down("left", (_e, cx) => {
+        cx.stop_propagation();
+        this.pressed = null;
+        this.over = null;
+      })
+      .on_mouse_up("left", (_e, cx) => cx.stop_propagation())
+      .on_click((_e, cx) => {
+        cx.stop_propagation();
+        this.toggleSpaceFold(w.id, cx);
+      })
+      .child(Icon(`chevron-${open ? "down" : "right"}`, 11))
+      .when(!open && count > 0, (el) => el.child(String(count)));
+  }
+
+  // Spaces that are gone leave the saved folds.
+  toggleSpaceFold(id, cx) {
+    if (!this.spaceFolds.delete(id)) this.spaceFolds.add(id);
+    const live = new Set(spaces().map((s) => s.id));
+    for (const f of this.spaceFolds) if (!live.has(f)) this.spaceFolds.delete(f);
+    store.setItem("spaces.folded", JSON.stringify([...this.spaceFolds]));
+    cx.notify();
   }
 
   avatar(w, t) {

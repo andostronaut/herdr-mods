@@ -25,7 +25,8 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
     request's icon in the PR's state color; worktrees sit under their checkout with a branch
     icon, indented, without tree lines; the space's tabs and agents hang beneath it (an agent's
     program icon, title, time and state: a spinner working, "Needs you" in `blocked`, a dot
-    done, a ring idle). Folded, the rail: a card per machine, each space a lettered square with
+    done, a ring idle). A chevron at the right of a space with rows beneath it folds the
+    space; folded, it counts the agents it hides. Folded, the rail: a card per machine, each space a lettered square with
     its PR, needs-you count and spinner, its agents' icons beneath.
   - Herdr's own footer (32px, `sheet-side` part `foot`): the machine picker and Settings.
 - **Work**, the rest, top to bottom:
@@ -57,6 +58,8 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
   the line it ends with (`src/app.ts:42`).
 - In Files: cmd-z undoes a move, rename or Trash for 5 minutes; cmd-alt-c and cmd-alt-shift-c
   copy the path and the relative path.
+- A space's chevron folds its tabs and agents away, and a main checkout's worktrees with them;
+  folded, it shows how many agents it hides, in the most urgent one's color.
 - Herdrail's search button opens Herdr's picker. The worktree chip copies the checkout's path
   and the branch chip the branch; ↑ ↓, changed and conflicts show Changes.
 - Settings > Look: pane gaps (4 here), and whether the sidebar button folds to the rail

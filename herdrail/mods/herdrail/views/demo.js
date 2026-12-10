@@ -45,6 +45,9 @@ const ROWS = [
 
 const spaceId = (r) => `demo-${r.id}`;
 const tabId = (r) => `demo-${r.id}-tab`;
+// Folded from the start, so the pictures show a folded space: its chevron and the count of the
+// agents it hides, in the done color (spaces.js, foldButton()).
+export const DEMO_FOLDED = [spaceId({ id: "api" })];
 const paneId = (r) => `demo-${r.id}-pane`;
 const address = (r, i) => (r.machine ? `${r.machine}/t${i + 1}` : `t9${i + 1}`);
 const mainOf = (r) => (r.worktreeOf ? ROWS.find((x) => x.id === r.worktreeOf) : r);

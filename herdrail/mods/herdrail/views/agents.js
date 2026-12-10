@@ -58,7 +58,8 @@ function title(tab, l) {
   // A tab nobody named takes the agent's own title, as Herdr's tab bar does.
   return (tab.name === prog || !tab.named) && telling ? live : tab.name;
 }
-const RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
+// Herdrail: exported, so a folded space's chevron (spaces.js) ranks its hidden agents alike.
+export const RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
 // A sub-agent without a pane isn't in agents(): its raw word, error counting as
 // blocked. It's never done: it reports to its parent, and the parent's done is the news.
 const kidStatus = (k, listed) => {

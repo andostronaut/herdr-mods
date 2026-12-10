@@ -9,7 +9,8 @@ theme.
 ## Herdgrid
 
 - **Herdrail** for a sidebar: each space with its branch and pull request, worktrees under
-  their checkout, its tabs and agents beneath it; folded, a rail of lettered squares.
+  their checkout, its tabs and agents beneath it, a chevron to fold it away; the sidebar
+  itself folds to a rail of lettered squares.
 - A **tab bar** whose tabs name themselves after what runs in them, and that opens a panel on
   the right: **Files**, **Changes** (a commit graph, staging and pushing), **PRs**, **Issues**
   (Linear) and **Automations**.
@@ -72,7 +73,7 @@ Ours, each also listed on its own:
 |---|---|---|
 | [new-worktree](new-worktree) | New worktree four ways: Random (a sea creature, as Orca does: `pollock`, `stingray`…), Prefixed (`you/<name>`), Manual (like Herdr's dialog), or Branch, picked from the repo's local and remote branches | [herdr.dev/mods/andostronaut/herdr-mods--new-worktree](https://herdr.dev/mods/andostronaut/herdr-mods--new-worktree) |
 | [herdline](herdline) | Status chips: the worktree you're in, its branch, ↑ ↓, changed, staged and stashes | [herdr.dev/mods/andostronaut/herdr-mods--herdline](https://herdr.dev/mods/andostronaut/herdr-mods--herdline) |
-| [herdrail](herdrail) | Your sidebar with a rail of its own: expanded, munza's Better Sidebar; folded, a card per machine, each space a colored letter square with its PR, needs-you count and work in progress, and its agents' icons beneath | [herdr.dev/mods/andostronaut/herdr-mods--herdrail](https://herdr.dev/mods/andostronaut/herdr-mods--herdrail) |
+| [herdrail](herdrail) | Your sidebar with a rail of its own: expanded, munza's Better Sidebar, with a chevron that folds a space; folded, a card per machine, each space a colored letter square with its PR, needs-you count and work in progress, and its agents' icons beneath | [herdr.dev/mods/andostronaut/herdr-mods--herdrail](https://herdr.dev/mods/andostronaut/herdr-mods--herdrail) |
 
 The others in [mods/](mods), as their authors published them (changes say `Local:`), from
 [herdr-powertools](https://github.com/stefanoginella/herdr-powertools),

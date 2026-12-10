@@ -6,8 +6,10 @@ Your Herdr sidebar, with a rail of its own. Expanded, it is munza's
 [Better Sidebar](https://github.com/munza/herdr-mods/tree/main/better-sidebar) without its tree
 lines, with a search button, and with each pull request as its icon alone (hover it for its
 number, Cmd-click it to open it): each space with its branch and pull request, its tabs, agents
-and worktrees indented under it, and Spaces and Agents tabs. Folded,
-it becomes a rail that puts three sidebars' rails together:
+and worktrees indented under it, and Spaces and Agents tabs. A chevron at the right of a space
+folds it: its tabs and agents go, and a main checkout's worktrees with them, and the chevron
+counts the agents it hides, in the color of the most urgent one. Folded, the whole sidebar
+becomes a rail that puts three sidebars' rails together:
 
 - **A card per machine**, as falcon-sidebar's rail has: This computer first, then each other
   machine, with a dot for its connection. Click a machine's icon to fold its card to a count of
