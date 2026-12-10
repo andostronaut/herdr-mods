@@ -19,8 +19,8 @@ cp /private/tmp/herdgrid-demo/shot.png preview.png
 
 | File | What it makes up |
 |---|---|
-| `stage.sh` | the stage: the app home with this repo's layout, mods and keys, the window, the scene (the `pollock` worktree with a Claude Code at work, a shell tab, the Changes panel open) |
-| `repos.sh` | `acme-web`, a small storefront with a few days of commits by Avery Chen, a bare remote, and the worktrees `pollock`, `stingray` and `marlin` with their branches; `pollock` is 2 ahead with work in progress |
+| `stage.sh` | the stage: the app home with this repo's layout, mods and keys, the window, the scene (the `pollock` worktree with a Claude Code at work, a shell tab, the Changes panel open). Better Alerts stays out, so the demo's agents post nothing on your desktop |
+| `repos.sh` | `acme-web`, a small storefront with a few days of commits by Avery Chen, a bare remote, and the worktrees `pollock`, `stingray` and `marlin` with their branches; `pollock` is 2 ahead with work in progress, and has what Herdshelf lists: a plan and a diagram committed on its branch, a note, and two Playwright screenshots that git ignores |
 | `fake-agent` | the agents, linked as `claude` and `codex`: each sets its title, prints a transcript and reports a state to Herdr the way agents do (OSC 7501), then waits |
 | `usage-stub.py` | what the usage gauge reads instead of a Claude login |
 

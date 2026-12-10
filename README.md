@@ -12,13 +12,19 @@ theme.
   their checkout, its tabs and agents beneath it, a chevron to fold it away; the sidebar
   itself folds to a rail of lettered squares.
 - A **tab bar** whose tabs name themselves after what runs in them, and that opens a panel on
-  the right: **Files**, **Changes** (a commit graph, staging and pushing), **PRs**, **Issues**
-  (Linear) and **Automations**.
+  the right: **Files**, **Changes** (a commit graph, staging and pushing), **Artifacts**, **PRs**,
+  **Issues** (Linear) and **Automations**.
+- **Herdshelf** behind the Artifacts button: the plans, notes, screenshots and reports your
+  agents wrote in the worktree in view, newest first, a click away from the editor.
+- **Focus mode** (cmd-.): the sidebar, status row and panel step aside, and the same key brings
+  them back.
+- **Notifications** on your desktop when an agent needs you, or finishes while you're elsewhere,
+  saying what it asked or did; a click opens that agent (munza's Better Alerts).
 - A **status row**: the focused worktree's folder, branch, ↑ ↓, changed, staged and stashes,
   back and forward, and a usage gauge.
-- **Herdtrees**, a new worktree four ways, from cmd-shift-n, the + menu and a space's menu; **Go to File**
-  (cmd-o); search and replace across the project (cmd-shift-f); Cmd-click a path in a terminal
-  to open it in the tab's editor; the Dock badge counts the agents waiting on you.
+- **Herdtrees**, a new worktree four ways, from cmd-shift-n, the + menu and a space's menu;
+  **Go to File** (cmd-o); search and replace across the project (cmd-shift-f); Cmd-click a path
+  in a terminal to open it in the tab's editor; the Dock badge counts the agents waiting on you.
 
 The picture is staged with made-up projects ([scripts/demo](scripts/demo)).
 
@@ -48,6 +54,9 @@ and add the keys from [keys.json](keys.json) to `~/.config/herdr-app/keys.json`.
 - For Issues, a Linear key, `LINEAR_API_KEY`; for Automations, the
   [herdr-automations](https://github.com/DnzzL/herdr-automations) scheduler.
 - For the file editor's previews, Poppler (PDF) and Chrome or another Chromium browser (HTML).
+- For notifications with Herdr's icon and a click that opens the agent, Xcode's Command Line
+  Tools (`swiftc`), which `install.sh` uses to build Better Alerts' notifier; without them they
+  come through `osascript`. macOS asks once to allow notifications from Herdr.
 - macOS for all of it: the traffic lights, the Keychain, `open`, `osascript`.
 
 ### What it runs
@@ -62,6 +71,9 @@ helper that asks Linear's API for the Issues panel. Besides those:
   herdr.dev and GitHub for mod updates, once a day.
 - When you press git-panel's write button, it runs `claude -p` or `codex exec` with the staged
   diff in the prompt, so the diff goes to that program's provider.
+- When an agent needs you or finishes, Better Alerts reads its screen (`hc read`) and puts its
+  question, or how its reply began, in the notification, so that text shows on your desktop
+  and in Notification Centre. It reaches no network.
 
 [RECIPE.md](RECIPE.md) has every mod and program.
 
@@ -73,6 +85,7 @@ Ours, each also listed on its own:
 |---|---|---|
 | [herdtrees](herdtrees) | New worktree four ways: Random (a sea creature, as Orca does: `pollock`, `stingray`…), Prefixed (`you/<name>`), Manual (like Herdr's dialog), or Branch, picked from the repo's local and remote branches | [herdr.dev/mods/andostronaut/herdr-mods--herdtrees](https://herdr.dev/mods/andostronaut/herdr-mods--herdtrees) |
 | [herdline](herdline) | Status chips: the worktree you're in, its branch, ↑ ↓, changed, staged and stashes | [herdr.dev/mods/andostronaut/herdr-mods--herdline](https://herdr.dev/mods/andostronaut/herdr-mods--herdline) |
+| [herdshelf](herdshelf) | The worktree's artifacts in a side panel, newest first: the plans, notes, reviews, screenshots and reports your agents wrote; a click opens one in the file editor | [herdr.dev/mods/andostronaut/herdr-mods--herdshelf](https://herdr.dev/mods/andostronaut/herdr-mods--herdshelf) |
 | [herdrail](herdrail) | Your sidebar with a rail of its own: expanded, munza's Better Sidebar, with a chevron that folds a space; folded, a card per machine, each space a colored letter square with its PR, needs-you count and work in progress, and its agents' icons beneath | [herdr.dev/mods/andostronaut/herdr-mods--herdrail](https://herdr.dev/mods/andostronaut/herdr-mods--herdrail) |
 
 The others in [mods/](mods), as their authors published them (changes say `Local:`), from
@@ -100,6 +113,8 @@ The others in [mods/](mods), as their authors published them (changes say `Local
 | automations | herdr-automations | The Automations panel: scheduled agent prompts, what ran while you were away, run one now, pause them all |
 | herdgrid-new-menu | Herdr | The tab bar's + menu: Herdr's `new-menu`, whose New worktree… opens Herdtrees |
 | herdgrid-menu | Herdr | A space's menu: Herdr's `menu`, whose New worktree opens Herdtrees for that space |
+| better-alerts | munza/herdr-mods | Desktop notifications when an agent needs you or finishes while you're elsewhere; a click opens it (its Dock badge is left to cria-dock-badge) |
+| herdgrid-focus | Herdgrid | Focus mode: cmd-. or the palette hides the sidebar, status row and panel, and brings them back |
 
 ## A closer look
 
@@ -109,8 +124,10 @@ The others in [mods/](mods), as their authors published them (changes say `Local
 
 <a href="herdrail"><img src="docs/screenshots/herdrail.png" alt="herdrail, expanded and folded" width="416"></a>
 
-All made-up projects: Herdtrees' four modes, the status chips, and Herdrail's demo,
-expanded beside its rail.
+<a href="herdshelf"><img src="docs/screenshots/herdshelf.png" alt="herdshelf beside the file editor" width="480"></a>
+
+All made-up projects: Herdtrees' four modes, the status chips, Herdrail's demo expanded beside
+its rail, and Herdshelf beside the editor showing one of its screenshots.
 
 ## One mod
 
@@ -126,7 +143,7 @@ herdr-app check ~/.config/herdr-app/mods/herdtrees
 
 MIT, see [LICENSE](LICENSE), for what is ours. The mods in [mods/](mods) keep their authors'
 licenses, copied beside them (`<source>.LICENSE`, `.NOTICE`): Apache 2.0 for herdr-powertools,
-munza's, herdr-cria's and Herdr's own; MIT for usage-status, automations and back-and-forward.
+munza's (Better Alerts included), herdr-cria's and Herdr's own; MIT for usage-status, automations and back-and-forward.
 herdtrees and herdrail adapt Apache 2.0 code (Herdr's `worktree` mod, Better Sidebar),
 herdline adapts cybertron288's session-bar (MIT), and the icons are Lucide's (ISC). See
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

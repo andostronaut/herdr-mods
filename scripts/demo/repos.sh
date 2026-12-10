@@ -10,6 +10,8 @@ now=$(date +%s)
 # A commit `minutes` ago, so the history reads like a few days of work.
 commit() { GIT_AUTHOR_DATE="$((now - $1 * 60)) +0000" GIT_COMMITTER_DATE="$((now - $1 * 60)) +0000" git commit -q -m "$2"; }
 put() { mkdir -p "$(dirname "$1")"; cat > "$1"; }
+# A file last changed `minutes` ago, for Herdshelf's newest-first list (macOS date).
+aged() { touch -t "$(date -r $((now - $1 * 60)) +%Y%m%d%H%M.%S)" "$2"; }
 
 git init -q -b main "$work/acme-web"
 cd "$work/acme-web"
@@ -17,6 +19,10 @@ put README.md <<'EOF'
 # acme-web
 
 The Acme storefront: products, search, cart and checkout.
+EOF
+put .gitignore <<'EOF'
+node_modules/
+.playwright-mcp/
 EOF
 put package.json <<'EOF'
 { "name": "acme-web", "private": true, "scripts": { "dev": "vite", "test": "vitest" } }
@@ -65,12 +71,26 @@ export function Checkout() {
   return <main className="checkout"><AddressForm /><PaymentForm /></main>;
 }
 EOF
+put docs/checkout-plan.md <<'EOF'
+# Checkout on one page
+
+Address and payment side by side, the cart summary beside them, so a customer sees the whole
+order before paying.
+
+1. One page: the address form and the payment form share a row.
+2. The cart summary moves into the right column and follows the scroll.
+3. Validation runs per step; the Pay button waits for both forms.
+4. A review step after payment, for orders over $500.
+EOF
 git add -A && commit 95 "Checkout on one page"
 git push -q -u origin you/checkout-flow
 put src/checkout/AddressForm.tsx <<'EOF'
 export function AddressForm() {
   return <fieldset><legend>Delivery</legend><Field name="street" /><Field name="city" /></fieldset>;
 }
+EOF
+put docs/payment-flow.svg <<'EOF'
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="120" font-family="Helvetica, Arial" font-size="15"><g fill="#eef2ff" stroke="#6366f1" stroke-width="2"><rect x="10" y="40" width="110" height="44" rx="10"/><rect x="150" y="40" width="110" height="44" rx="10"/><rect x="290" y="40" width="110" height="44" rx="10"/><rect x="430" y="40" width="110" height="44" rx="10"/></g><g fill="#312e81" text-anchor="middle"><text x="65" y="67">Cart</text><text x="205" y="67">Address</text><text x="345" y="67">Payment</text><text x="485" y="67">Review</text></g><g stroke="#6366f1" stroke-width="2"><path d="M120 62h30M260 62h30M400 62h30"/></g></svg>
 EOF
 git add -A && commit 42 "Address form beside the payment step"
 put src/checkout/PaymentForm.tsx <<'EOF'
@@ -93,6 +113,24 @@ git add src/checkout/Checkout.test.tsx
 put NOTES.md <<'EOF'
 Ask design about the review step.
 EOF
+# What the agent left: its plan and diagram (committed), a note, and Playwright's screenshots,
+# which git ignores.
+if command -v magick >/dev/null 2>&1; then
+  mkdir -p .playwright-mcp
+  for shot in desktop:1280x800 mobile:390x844; do
+    name=${shot%%:*} size=${shot#*:}
+    magick -size "$size" xc:'#f8f7f4' -fill '#1f2937' -draw 'rectangle 0,0 2000,56' \
+      -fill '#ffffff' -stroke '#e5e7eb' -draw 'roundrectangle 24,88 620,700 14,14' -draw 'roundrectangle 652,88 1256,700 14,14' \
+      -stroke none -fill '#d1d5db' -draw 'rectangle 56,130 400,146' -draw 'rectangle 56,180 560,204' -draw 'rectangle 56,230 560,254' \
+      -draw 'rectangle 684,130 1000,146' -draw 'rectangle 684,180 1224,204' -fill '#4f46e5' -draw 'roundrectangle 684,600 1224,650 10,10' \
+      ".playwright-mcp/checkout-$name.png"
+  done
+  aged 3 .playwright-mcp/checkout-desktop.png
+  aged 2 .playwright-mcp/checkout-mobile.png
+fi
+aged 6 NOTES.md
+aged 42 docs/payment-flow.svg
+aged 95 docs/checkout-plan.md
 
 # stingray and marlin: branches of their own, pushed.
 cd "$work/acme-web"
