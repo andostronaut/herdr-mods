@@ -12,15 +12,19 @@ Each folder is one mod as [herdr.dev/mods](https://herdr.dev/mods) lists it:
 | Mod | What it does | Add it |
 |---|---|---|
 | [new-worktree](new-worktree) | New worktree four ways: Random (a sea creature, as Orca does: `pollock`, `stingray`…), Prefixed (`you/<name>`), Manual (like Herdr's dialog), or Branch, picked from the repo's local and remote branches | [herdr.dev/mods/andostronaut/herdr-mods--new-worktree](https://herdr.dev/mods/andostronaut/herdr-mods--new-worktree) |
-| [worktree-status](worktree-status) | Status chips: the worktree you're in, its branch, ↑ ↓, changed, staged and stashes | [herdr.dev/mods/andostronaut/herdr-mods--worktree-status](https://herdr.dev/mods/andostronaut/herdr-mods--worktree-status) |
+| [herdline](herdline) | Status chips: the worktree you're in, its branch, ↑ ↓, changed, staged and stashes | [herdr.dev/mods/andostronaut/herdr-mods--herdline](https://herdr.dev/mods/andostronaut/herdr-mods--herdline) |
+| [herdrail](herdrail) | Your sidebar with a rail of its own: expanded, munza's Better Sidebar; folded, a card per machine, each space a colored letter square with its PR, needs-you count and work in progress, and its agents' icons beneath | [herdr.dev/mods/andostronaut/herdr-mods--herdrail](https://herdr.dev/mods/andostronaut/herdr-mods--herdrail) |
 
 ## A closer look
 
 [![new-worktree](docs/screenshots/new-worktree.png)](new-worktree)
 
-[![worktree-status](docs/screenshots/worktree-status.png)](worktree-status)
+[![herdline](docs/screenshots/herdline.png)](herdline)
 
-The screenshots use a made-up project: New Worktree's four modes, then the status chips.
+<a href="herdrail"><img src="docs/screenshots/herdrail.png" alt="herdrail, folded" width="76"></a>
+
+New Worktree's four modes and the status chips use a made-up project. Herdrail is a real
+window's sidebar, folded to its rail, so it shows only letters and icons.
 
 ## Install
 
@@ -58,6 +62,7 @@ herdr-app check ~/.config/herdr-app/mods/new-worktree
 ## License
 
 MIT, see [LICENSE](LICENSE). new-worktree adapts the `worktree` mod shipped with the Herdr
-app (Apache-2.0), worktree-status adapts cybertron288's session-bar (MIT) and takes one
-helper from that Herdr mod, and both use Lucide's icons (ISC); see
+app (Apache-2.0), herdline adapts cybertron288's session-bar (MIT) and takes one
+helper from that Herdr mod, and both use Lucide's icons (ISC). herdrail is munza's Better
+Sidebar (Apache-2.0) with a rail of this repo's own. See
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -1,5 +1,5 @@
 // The chips: the focused pane's worktree, branch and git state, for a status
-// row: { "mod": "worktree-status" }.
+// row: { "mod": "herdline" }.
 //   worktree  the checkout's folder (a linked worktree's own, else the repo's)
 //   branch    click copies it
 //   ↑ ↓       commits to push and to pull
@@ -13,7 +13,7 @@ import { h_flex } from "gpui-base";
 import { spaces, panes, focused, exec, watchFolder, theme, home, layout, run, notify, checking } from "herdr";
 import { READ, tilde, repoName } from "./git.js";
 
-const ICON = (name) => `mods/worktree-status/${name}.svg`;
+const ICON = (name) => `mods/herdline/${name}.svg`;
 
 // The focused pane's folder and machine, else the shown space's.
 function where() {
@@ -189,7 +189,7 @@ export function render(v, cx) {
     g?.conflicts ? chip(t, "wt-conflicts", { icon: "triangle-alert", color: t.ansi1, tip: `${g.conflicts} with conflicts · open Changes`, onClick: openChanges }, String(g.conflicts)) : null,
     g?.stash && roomy ? chip(t, "wt-stash", { icon: "archive", color: t.dim, tip: `${g.stash} stash${g.stash === 1 ? "" : "es"}` }, String(g.stash)) : null,
   ];
-  let row = h_flex().id("worktree-status").size_full().px(8).gap(4).items_center().overflow_hidden().text_size(12).text_color(t.muted)
+  let row = h_flex().id("herdline").size_full().px(8).gap(4).items_center().overflow_hidden().text_size(12).text_color(t.muted)
     .on_size_change((size, cx) => { if (Math.abs(size.width - v.width) > 8) { v.width = size.width; cx.notify(); } });
   for (const c of chips) if (c) row = row.child(c);
   return row;

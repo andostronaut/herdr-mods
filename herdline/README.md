@@ -1,6 +1,6 @@
-# Worktree Status
+# Herdline
 
-![Worktree Status](../docs/screenshots/worktree-status.png)
+![Herdline](../docs/screenshots/herdline.png)
 
 Status chips for a Herdr status row: the worktree the focused pane is in, its branch and its
 git state, left to right:
@@ -27,25 +27,25 @@ To make worktrees, see its sibling, [new-worktree](../new-worktree).
 Tell your agent:
 
 ```text
-Read ~/.config/herdr-app/AGENTS.md, then add this mod: herdr.dev/mods/andostronaut/herdr-mods--worktree-status
+Read ~/.config/herdr-app/AGENTS.md, then add this mod: herdr.dev/mods/andostronaut/herdr-mods--herdline
 ```
 
 Or by hand, from a clone of this repo:
 
 ```sh
-cp -R worktree-status/mods/* ~/.config/herdr-app/mods/
-herdr-app check ~/.config/herdr-app/mods/worktree-status
+cp -R herdline/mods/* ~/.config/herdr-app/mods/
+herdr-app check ~/.config/herdr-app/mods/herdline
 ```
 
 Then put it in a status row of your layout:
 
 ```json
-{ "id": "worktree-status", "type": "block", "size": { "weight": 1 }, "content": { "mod": "worktree-status" } }
+{ "id": "herdline", "type": "block", "size": { "weight": 1 }, "content": { "mod": "herdline" } }
 ```
 
 It draws no background of its own, so it takes the row's. The mod places itself nowhere
 (`"place": "none"`) and has no keys: it shows where a layout puts it. The folder must keep
-the name `worktree-status`: the icons are read from `mods/worktree-status/`.
+the name `herdline`: the icons are read from `mods/herdline/`.
 
 ## What it runs
 

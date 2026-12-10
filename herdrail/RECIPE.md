@@ -1,0 +1,165 @@
+# Herdrail
+
+Herdr's sidebar with a rail of its own. Expanded, it is munza's Better Sidebar: each space with
+its branch and pull request, worktrees under their checkout, and Spaces and Agents tabs with each
+space's tabs and agents beneath it. Folded under 160px, it becomes a rail that brings together
+falcon-sidebar's card per machine, over9k-sidebar's lettered squares with each agent's icon and
+state, and Better Sidebar's pull request and attention marks.
+
+![Herdrail](preview.png)
+
+## What you see
+
+Expanded: Better Sidebar's lists view, as its RECIPE.md describes it
+(github.com/munza/herdr-mods, `better-sidebar/`), in compact sizes: space rows 26px (24px
+nested), group headers 26px, the tab bar 4px above and below with 2px under its line, and the
+tree rails' corner at 13px.
+
+Folded, the sidebar column under 160px wide (44px, or 76px on macOS), on `chrome`, top to
+bottom:
+
+1. A 32px row with `+`, Better Sidebar's New space button (26px, `dim` until hovered).
+2. A column that scrolls, its cards centered, 6px apart, 8px below the last:
+   - **Pinned agents**, when there are any: a card topped by a `pin` icon, 11px, `dim`, then
+     the agents (below).
+   - **A card per machine**: This computer, then every other machine Better Sidebar knows, A to
+     Z. A card is 36px wide, rounded 10, with a 1px `border` line, 5px above and below and 2px
+     between its items, at 55% opacity while its machine isn't connected. On top, the
+     machine's icon in a 28px-wide cell, rounded 6: `monitor` for this computer, `server` for
+     another, 13px, `dim` (`foreground` on `hover`), with a 5px dot at the cell's top right on
+     another machine (`ansi2` connected, else `dim`). A folded card has under its icon, in
+     10px, how many spaces the machine has in `dim` and, when agents there need you, how many
+     in bold `blocked`.
+   - **Each space**, in the expanded list's order, as a 30px cell, rounded 8: `selected` when
+     shown (unless one of its agents is focused, which takes the light), else `hover` under the
+     pointer. In it, a 22px square, rounded 6 (18px, rounded 5, for a worktree under its main
+     space), in the space's avatar color (`space.colors`: `ansi6` #22a99a, `ansi3` #e3814f,
+     `ansi4` #5b8def, `ansi5` #8b7cf6, `ansi2` #3fae6a, `ansi1` #d9649a; a `#` color as is;
+     else the theme's), its first letter in bold white, 10.5px (9.5px). Over the cell's
+     corners:
+     - top right: a pill 13px high and at least 13px wide in `blocked`, with how many of its
+       agents need you in bold white, 8.5px, `9+` past nine; else, when one is done, a 7px
+       `done` dot;
+     - bottom right, while one works: a 12px `chrome` disc holding a 9px `spinner` in
+       `working`, turning every 900 ms;
+     - bottom left, with a pull request: a 12px `chrome` disc holding the PR's 9px icon in its
+       color, as Better Sidebar draws them: `pull-request` in `ansi2` (`ansi1` for conflicts or
+       failed checks, `ansi3` for changes requested), `draft` in `dim`, `merged` in `ansi5`,
+       `closed` in `ansi1`.
+   - **Its agents** under each space, pinned ones aside: 26px cells, rounded 7, `selected` when
+     focused, else `hover`. The program's 14px icon (at 55% when idle; a 12px `layers` in
+     `dim` for a program without one), and over the bottom right a spinner disc (8px spinner)
+     while it works, or a 7px dot in `blocked` or `done`.
+   - A machine without spaces: `…` while they load, else a `+` that makes one there.
+3. A 28px row with `»`, `dim`, `foreground` on hover.
+
+## How it behaves
+
+- Agent states: working is a spinner on the agent and on its space; blocked a red dot on the
+  agent and a red count on its space; done a dot on both; idle a dimmed icon and no mark.
+- Hover: a space says its name ("(worktree)" after a worktree's), its branch unless it is the
+  name, its PR's number, state and title, and how many need you, else working or done; an agent
+  its name, state, and its machine when that is another one; a machine its name, connection,
+  spaces, how many need you, and "click to fold" or "click to unfold".
+- A click on a space shows it (`space.select`). Cmd-click on macOS, Ctrl-click elsewhere, opens
+  its pull request in the browser (`cx.open_url`). A right-click opens the space menu: the mod
+  named by the block's `menu` prop, else Herdr's `menu`, as a popup, with
+  `{tab: "space", target: {id}}`.
+- A click on an agent focuses its pane (`pane.focus`).
+- A click on a machine's icon folds or unfolds its card. It is the expanded list's fold, kept
+  in localStorage `machines.folded`, so both views agree wherever the expanded list shows
+  machine headers (once another machine is known).
+- `+` makes a space (`space.new`); a machine's empty `+` makes one there (`{machine}`, `""` for
+  this computer). `»` widens the sidebar to the width it had (`shared("sidebar.width")`, 268 by
+  default).
+- Next-agent keys go in the rail's order (`setAgentOrder`).
+- Only the spinners move.
+
+## Built from
+
+A mod, no layout: Better Sidebar at munza/herdr-mods `35425e6`, the copy this repo's author ran,
+with its compact sizes, renamed, and the rail added.
+
+```text
+herdrail/
+  RECIPE.md      this brief
+  README.md      for people; not needed to build
+  mods/herdrail/
+    main.js  mod.json  mod.schema.json  defaults.js  settings.js
+    git/checkouts.js  git/pr-status.js
+    views/lists.js  views/spaces.js  views/agents.js  views/rail.js
+    views/footer.js  views/panel-toggle.js  views/ui.js  views/find-node.js
+    icons/*.svg (Better Sidebar's 23)
+    LICENSE-better-sidebar.txt  NOTICE-better-sidebar.txt
+```
+
+`mods/herdrail/mod.json`: `{ "$schema": "./mod.schema.json", "version": "3.10.0", "place": "none", "title": "Herdrail" }`.
+
+The block, in the sidebar column (`"min": 44` or less, so it can fold):
+
+```json
+{ "id": "sidebar-lists", "type": "block", "content": { "mod": "herdrail", "props": { "view": "lists", "menu": "zen-menu" } } }
+```
+
+`menu` is optional. The other views are Better Sidebar's, by `props.view`: none (the spaces
+list), `agents`, `footer`, `panel-toggle`.
+
+Changes from Better Sidebar:
+
+- Its name: asset paths `mods/herdrail/` (`ui.js`'s `Icon`), `loadSettings("herdrail")`, the
+  shared key `herdrail.space-parents`, ids `herdrail-root` and `herdrail-lists`, the title and
+  the class.
+- `views/rail.js`, new: the class `HerdRail`, made by `lists.js` with its `Spaces` and `Agents`.
+  Folded, `lists.js` draws it instead of the two lists as numbers. It renders inside
+  `spaces.withFrame` with a frame from `agents.readView()`'s spaces and panes, and reads
+  `spaces.ordered()` (rows `{w, tree}`), `machines`, `reconnecting`, `folded`,
+  `machineLoading`, `checkoutPRs`, `isPRLinkClick`, `menu`, `newSpaceButton`, and the view's
+  `groups` (pinned), `model` and `label`.
+- `views/spaces.js` exports `AVATAR_COLORS` and imports `props` for the menu prop;
+  `views/agents.js` exports `icon` and `toggleSidebar`.
+- Compact sizes, each marked `Herdrail:`: rows 26 / 24 (`rowHeight`), `SIZE.group` 26, the tab
+  bar 4 / 4 / 2, the tree's corner at 13.
+
+Herdr: Better Sidebar's (spaces, panes, machines, agents, terminals, focused, theme, exec, hc,
+watchFolder, window, layout, shared / setShared, localStorage, openOverlay, timers, size
+callbacks), with `setAgentOrder`, and `run`: `space.select`, `space.new`, `space.move`,
+`pane.focus`, `layout.resize`. Programs, all Better Sidebar's: `git` (ref metadata only, 10 s
+timeouts), `gh` (pull requests, the local sign-in, `--repo` given), `hc` (machines). Art:
+Better Sidebar's icons, among them `pin`, `monitor`, `server`, `spinner`, `layers`,
+`pull-request`, `draft`, `merged`, `closed`.
+
+## Watch out
+
+- **The rail goes by the block's width**, under 160px, not by a flag: dragging the sidebar's
+  edge narrow shows it too.
+- **Draw it inside `withFrame`.** `ordered()`, the PR lookups and the branch names read the
+  frame; outside one they fall back to slower reads.
+- **`Rail` is taken**: `ui.js`'s tree-line helper, imported by `lists.js`. The rail's class is
+  `HerdRail`.
+- **Only the lists view folds to this rail.** The spaces-only and agents-only views keep Better
+  Sidebar's own compact rails.
+- **One thing lit**: a space whose focused agent shows beneath it leaves the light to that
+  agent, as in the expanded list.
+- **The menu is a prop**, not a fixed name: a published copy can't count on anyone's own copy
+  of Herdr's menu.
+- **Local storage is per mod**: after switching from Better Sidebar, the tab, the folded
+  machines and the Recent order start over.
+- **Apache 2.0**: copy Better Sidebar's LICENSE and NOTICE beside it.
+
+## Done when
+
+- `herdr-app check ~/.config/herdr-app/mods/herdrail` passes.
+- Expanded, the sidebar is Better Sidebar's lists view: tabs, branches, PR badges, worktrees
+  under their checkout.
+- Folded (the sidebar button, or the edge dragged under 160px), the rail shows `+`, a card for
+  This computer with a `monitor` icon, each space as a lettered square in its color, its
+  agents' icons beneath, and `»`.
+- A space whose branch has an open PR shows the green PR icon at its square's bottom left; one
+  with a working agent a spinner at the bottom right; one whose agent is blocked a red `1` at
+  the top right.
+- Clicking a square shows its space; Cmd-clicking one with a PR opens the PR; right-clicking
+  opens the menu named in props, else Herdr's.
+- Clicking the machine icon folds its card to its counts, and clicking again unfolds it. With
+  other machines known, the expanded list shows that machine folded too (with this computer
+  alone it has no machine headers to fold).
+- Clicking an agent focuses it; `»` brings the sidebar back to its width.

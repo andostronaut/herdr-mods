@@ -35,7 +35,7 @@ The repo is the one the focused terminal is in, else the focused space's folder.
 own **New worktree…** entries (the `+` menu, a space's menu) still open Herdr's dialog.
 
 The status chips that show the worktree you're in are a mod of their own,
-[worktree-status](../worktree-status).
+[Herdline](../herdline).
 
 ## Install
 

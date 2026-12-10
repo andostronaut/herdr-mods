@@ -1,9 +1,9 @@
-# Worktree Status
+# Herdline
 
 A row of status chips for Herdr: the worktree the focused pane is in, its branch, commits to
 push and pull, changed, staged and conflicted files, and stashes.
 
-![Worktree Status](preview.png)
+![Herdline](preview.png)
 
 ## What you see
 
@@ -71,24 +71,24 @@ stashes do nothing on click. Nothing moves.
 A mod, no layout. The folder, as herdr.dev/mods lists it:
 
 ```text
-worktree-status/
+herdline/
   RECIPE.md      this brief
   preview.png    the screenshot
   README.md      for people; not needed to build
-  mods/worktree-status/
+  mods/herdline/
     mod.json  main.js  status.js  git.js
     folder.svg  git-branch.svg  arrow-up.svg  arrow-down.svg
     pencil.svg  plus.svg  triangle-alert.svg  archive.svg
     LICENSE-herdr.txt  LICENSE-lucide.txt
 ```
 
-`mods/worktree-status/mod.json`: `{ "place": "none", "title": "Worktree Status" }`. It has
+`mods/herdline/mod.json`: `{ "place": "none", "title": "Herdline" }`. It has
 no keys and no palette entry.
 
 **Props.** None. It is a block in a status row (28px in the author's layout):
 
 ```json
-{ "id": "worktree-status", "type": "block", "size": { "weight": 1 }, "content": { "mod": "worktree-status" } }
+{ "id": "herdline", "type": "block", "size": { "weight": 1 }, "content": { "mod": "herdline" } }
 ```
 
 **Shipped mods.** None runs inside it. `notify` goes to the layout's notification mod
@@ -117,7 +117,7 @@ read-only commands above. It watches the focused checkout with `watchFolder` and
 reaches the network: the chips don't fetch.
 
 **Art.** Eight Lucide icons (ISC, `LICENSE-lucide.txt`), drawn with
-`svg("mods/worktree-status/<name>.svg")`, so they take the text color. Each file is one
+`svg("mods/herdline/<name>.svg")`, so they take the text color. Each file is one
 line, this wrapper:
 
 ```svg
@@ -141,8 +141,8 @@ archive.svg         <rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 
 
 - **Return early under `checking()`.** `herdr-app check` runs `init` for real; set no timer
   then.
-- **The folder must be called `worktree-status`.** The icons are read from
-  `mods/worktree-status/`.
+- **The folder must be called `herdline`.** The icons are read from
+  `mods/herdline/`.
 - **Watching a checkout sees everything.** On macOS and Windows the watch is recursive and
   includes ignored folders, so an install in `node_modules` is a stream of changes: wait
   after each one and keep one read running at a time.
@@ -163,7 +163,7 @@ archive.svg         <rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 
 
 ## Done when
 
-- `herdr-app check ~/.config/herdr-app/mods/worktree-status` passes.
+- `herdr-app check ~/.config/herdr-app/mods/herdline` passes.
 - In a status row, focused in a linked worktree `pollock` on `you/checkout-flow` that is 3
   ahead and 1 behind, with 3 modified files, 2 staged new ones, 1 untracked and 1 stash, the
   chips read `pollock`, `you/checkout-flow`, `↑ 3`, `↓ 1`, `✎ 6`, `+ 2`, `▣ 1`, and the
