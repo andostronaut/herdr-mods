@@ -199,11 +199,12 @@ export default class Herdshelf extends View {
               .pb(6)
               .overflow_y_scrollbar()
               .children(this.items.map((item) => this.row(item, t, now, open?.path === item.abs && (open?.on ?? null) === this.on)));
-    return v_flex().id("herdshelf").size_full().min_h(0).child(head).child(body);
+    // 12.5 as the Changes panel beside it (Files takes 13): not the app's larger default.
+    return v_flex().id("herdshelf").size_full().min_h(0).text_size(12.5).text_color(t.foreground).child(head).child(body);
   }
 
   empty(t, text) {
-    return div().px(14).pt(4).text_size(11.5).text_color(t.dim).child(text);
+    return div().px(14).pt(4).text_size(12).text_color(t.dim).child(text);
   }
 
   row(item, t, now, current) {
@@ -213,10 +214,10 @@ export default class Herdshelf extends View {
     return h_flex()
       .id(`shelf-${item.path}`)
       .flex_none()
-      .h(26)
+      .h(24)
       .mx(6)
       .px(8)
-      .gap(8)
+      .gap(7)
       .items_center()
       .rounded(6)
       .cursor_pointer()
@@ -227,10 +228,10 @@ export default class Herdshelf extends View {
         this.open(item, { keep: e.click_count > 1, aside: Boolean(e.modifiers?.alt) });
         cx.notify();
       })
-      .child(svg(ICON(k.icon)).size(14).flex_none().text_color(t[k.color] ?? t.muted))
+      .child(svg(ICON(k.icon)).size(13).flex_none().text_color(t[k.color] ?? t.muted))
       .child(div().flex_initial().min_w(40).truncate().text_color(t.foreground).child(file))
-      .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.dim).child(dir))
-      .child(div().flex_none().w(10).text_size(11.5).text_color(t[s.color] ?? t.dim).child(s.mark))
-      .child(div().flex_none().min_w(26).text_size(11).text_color(t.dim).child(ago(item.at, now)));
+      .child(div().flex_1().min_w(0).truncate().text_size(11).text_color(t.dim).child(dir))
+      .child(div().flex_none().w(10).text_size(11).text_color(t[s.color] ?? t.dim).child(s.mark))
+      .child(div().flex_none().min_w(24).text_size(10.5).text_color(t.dim).child(ago(item.at, now)));
   }
 }

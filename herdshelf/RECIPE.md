@@ -12,23 +12,24 @@ a file in the tab's file editor (Power Tools' `file-editor`), the way its Files 
 The preview is Herdgrid's demo stage (made-up `acme-web`): the shelf beside the file editor
 showing one of the screenshots on it.
 
-The panel fills its block on the layout's own background, top to bottom:
+The panel fills its block on the layout's own background, in 12.5px text as the Changes panel
+beside it, top to bottom:
 
 - **Header**, 32px tall, 14px in from the sides, 6px gaps: `Artifacts` in medium weight, the
   worktree's folder name in 11.5px `dim` (cut with an ellipsis), and at the right the number of
   artifacts in 11.5px `dim`.
-- **The list**, scrolling, 6px at its foot. A row is 26px tall, 6px in from the panel's sides,
-  8px padding, 8px gaps, rounded 6:
-  - the kind's 14px icon (Lucide) in its color: note `file-text` in `ansi4`, image `image` in
+- **The list**, scrolling, 6px at its foot. A row is 24px tall, 6px in from the panel's sides,
+  8px padding, 7px gaps, rounded 6:
+  - the kind's 13px icon (Lucide) in its color: note `file-text` in `ansi4`, image `image` in
     `ansi5`, page `globe` in `ansi6`, table `sheet` in `ansi2`, PDF `file` in `ansi3`;
   - the file's name in `foreground`, cut with an ellipsis (40px at least);
-  - its folder, relative to the worktree, in 11.5px `dim`, filling the rest and cut;
-  - its state, 10px wide, in 11.5px: `U` new and `A` added in `ansi2`, `M` changed in
+  - its folder, relative to the worktree, in 11px `dim`, filling the rest and cut;
+  - its state, 10px wide, in 11px: `U` new and `A` added in `ansi2`, `M` changed in
     `ansi3`, `•` committed on this branch in `dim`;
-  - how long ago it changed, in 11px `dim`: `now`, `5m`, `3h`, `2d`.
+  - how long ago it changed, in 10.5px `dim`: `now`, `5m`, `3h`, `2d`.
   The row of the file the tab's editor shows is `selected`; others take `hover` under the
   pointer. Hovering a row says its path, its kind, its state and its age, and what the clicks do.
-- **Empty**, in 11.5px `dim` under the header: `Reading the worktree…` before the first read,
+- **Empty**, in 12px `dim` under the header: `Reading the worktree…` before the first read,
   `Not in a git repository. The shelf follows the focused terminal's worktree.`, or `Nothing on
   the shelf yet. The plans, notes, screenshots and reports agents write in this worktree show up
   here, newest first.`
@@ -86,6 +87,8 @@ a layout's button that shows the panel (Herdgrid's Artifacts).
 
 ## Watch out
 
+- **Set the text size on the panel's root.** Left out, the panel takes the app's default, larger
+  than the panels beside it (12.5 here, as Changes; Files takes 13).
 - **Never run a program from render.** The tick and the watch do the reading; render only draws.
 - **Don't wait for a visible window to read the first time.** A window behind another one isn't
   visible, and a shelf that waits shows `Reading the worktree…` until it's brought forward. Only
