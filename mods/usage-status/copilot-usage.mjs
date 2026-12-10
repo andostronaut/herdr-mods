@@ -3,9 +3,34 @@
 // usage-status mod. Uses the CLI's own SDK, so no AI request is made.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, realpathSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
+
+// Local: the signed-in GitHub account, for the panel to show beside "GitHub Copilot": the CLI's
+// last login in its config.json (`last_logged_in_user`: host and login), plus the host when it
+// isn't github.com. Read on each run, never cached; null when there's none.
+function account() {
+  const homes = [process.env.COPILOT_HOME, process.env.XDG_CONFIG_HOME && join(process.env.XDG_CONFIG_HOME, "copilot"), join(homedir(), ".copilot")];
+  for (const home of homes.filter(Boolean)) {
+    try {
+      const user = JSON.parse(readFileSync(join(home, "config.json"), "utf8"))?.last_logged_in_user;
+      if (!user?.login) continue;
+      const host = String(user.host || "").replace(/^https?:\/\//, "").replace(/\/+$/, "");
+      return host && host !== "github.com" ? `${user.login} · ${host}` : user.login;
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+/** Local: print a result with the account in it, when there is one. */
+function emit(result) {
+  const who = account();
+  console.log(JSON.stringify(who ? { ...result, account: who } : result));
+}
 
 /** Locate the SDK next to the installed `copilot` binary. */
 function sdkEntry() {
@@ -39,7 +64,7 @@ function premiumQuota(snapshots) {
  */
 function armWatchdog(ms = 20_000) {
   const timer = setTimeout(() => {
-    console.log(JSON.stringify({ ok: false, error: "Copilot quota timed out" }));
+    emit({ ok: false, error: "Copilot quota timed out" });
     process.exit(0);
   }, ms);
   timer.unref();
@@ -54,9 +79,9 @@ async function main() {
     client = new sdk.CopilotClient();
     await client.start();
     const result = await client.rpc.account.getQuota({});
-    console.log(JSON.stringify({ ok: true, premium: premiumQuota(result?.quotaSnapshots ?? {}) }));
+    emit({ ok: true, premium: premiumQuota(result?.quotaSnapshots ?? {}) });
   } catch (error) {
-    console.log(JSON.stringify({ ok: false, error: String(error?.message ?? error).slice(0, 200) }));
+    emit({ ok: false, error: String(error?.message ?? error).slice(0, 200) });
   } finally {
     clearTimeout(watchdog);
     try { await client?.stop(); } catch {}
