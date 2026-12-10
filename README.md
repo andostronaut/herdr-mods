@@ -46,7 +46,7 @@ and add the keys from [keys.json](keys.json) to `~/.config/herdr-app/keys.json`.
 - Go 1.23 to build the PRs and Issues panels' helpers (`install.sh` does it).
 - For Issues, a Linear key, `LINEAR_API_KEY`; for Automations, the
   [herdr-automations](https://github.com/DnzzL/herdr-automations) scheduler.
-- For the file editor's PDF previews, Poppler.
+- For the file editor's previews, Poppler (PDF) and Chrome or another Chromium browser (HTML).
 - macOS for all of it: the traffic lights, the Keychain, `open`, `osascript`.
 
 ### What it runs
@@ -57,7 +57,8 @@ helper that asks Linear's API for the Issues panel. Besides those:
 - On its own, the usage gauge polls each agent's quota: Claude Code's login from the Keychain to
   Anthropic's usage endpoint every 5 minutes, Codex's `~/.codex/auth.json` to ChatGPT's
   every 2, and the OpenCode, Copilot and Antigravity CLIs where installed. None of it is a
-  model request. Once a day it reads herdr.dev's mods index and GitHub's API for updates.
+  model request. Only with the optional `mod-manager` mod installed does it also check
+  herdr.dev and GitHub for mod updates, once a day.
 - When you press git-panel's write button, it runs `claude -p` or `codex exec` with the staged
   diff in the prompt, so the diff goes to that program's provider.
 
@@ -73,16 +74,31 @@ Ours, each also listed on its own:
 | [herdline](herdline) | Status chips: the worktree you're in, its branch, ↑ ↓, changed, staged and stashes | [herdr.dev/mods/andostronaut/herdr-mods--herdline](https://herdr.dev/mods/andostronaut/herdr-mods--herdline) |
 | [herdrail](herdrail) | Your sidebar with a rail of its own: expanded, munza's Better Sidebar; folded, a card per machine, each space a colored letter square with its PR, needs-you count and work in progress, and its agents' icons beneath | [herdr.dev/mods/andostronaut/herdr-mods--herdrail](https://herdr.dev/mods/andostronaut/herdr-mods--herdrail) |
 
-The others in [mods/](mods), as their authors published them (changes say `Local:`):
+The others in [mods/](mods), as their authors published them (changes say `Local:`), from
+[herdr-powertools](https://github.com/stefanoginella/herdr-powertools),
+[munza/herdr-mods](https://github.com/munza/herdr-mods),
+[herdr-cria](https://github.com/gsydler/herdr-cria),
+[herdr-usage-status](https://github.com/werlang/herdr-usage-status),
+[herdr-automations](https://github.com/DnzzL/herdr-automations) and Herdr itself:
 
-| From | Mods |
-|---|---|
-| [herdr-powertools](https://github.com/stefanoginella/herdr-powertools) | file-explorer, git-panel, git-diff, project-search, go-to-file, back-and-forward, file-editor, editor-links |
-| [munza/herdr-mods](https://github.com/munza/herdr-mods) | better-tabs (its + opens Herdgrid's new menu), branch-pr, branch-issue |
-| [herdr-cria](https://github.com/gsydler/herdr-cria) | cria-dock-badge |
-| [herdr-usage-status](https://github.com/werlang/herdr-usage-status) | usage-status (only its gauge) |
-| [herdr-automations](https://github.com/DnzzL/herdr-automations) | automations |
-| Herdr | herdgrid-new-menu and herdgrid-menu, copies of its `new-menu` and `menu` that open New Worktree |
+| Mod | From | What it does |
+|---|---|---|
+| file-explorer | herdr-powertools | The Files panel: file-type icons, git marks, drag to move, right-click file actions |
+| git-panel | herdr-powertools | The Changes panel: commit graph, stage and commit, fetch, pull and push, GitHub checks |
+| git-diff | herdr-powertools | A diff pane for the working tree, commits, branches and a file's history; stages single hunks |
+| project-search | herdr-powertools | Search and replace across the project with ripgrep, in the same panel |
+| go-to-file | herdr-powertools | A fuzzy file finder; `name:12` opens at a line |
+| file-editor | herdr-powertools | An editor pane beside the terminal: tabs, two sides, previews of Markdown, images, PDF, CSV, SVG and HTML |
+| editor-links | herdr-powertools | Cmd-click on a path in a terminal opens it in file-editor |
+| back-and-forward | herdr-powertools | Back and forward through the spaces and tabs you looked at |
+| better-tabs | munza/herdr-mods | The tab bar: draggable tabs that name themselves, and the panel buttons; its + opens herdgrid-new-menu |
+| branch-pr | munza/herdr-mods | The PRs panel: the branch's and the repo's pull requests, checks, comments, files, merge and close |
+| branch-issue | munza/herdr-mods | The Issues panel: the branch's Linear issues, their state, comments and worktrees |
+| cria-dock-badge | herdr-cria | How many agents wait on you, sub-agents too, on Herdr's Dock icon |
+| usage-status | herdr-usage-status | The usage gauge at the end of the status row, with a panel on click (only the gauge: upstream draws a whole status line) |
+| automations | herdr-automations | The Automations panel: scheduled agent prompts, what ran while you were away, run one now, pause them all |
+| herdgrid-new-menu | Herdr | The tab bar's + menu: Herdr's `new-menu`, whose New worktree… opens New Worktree |
+| herdgrid-menu | Herdr | A space's menu: Herdr's `menu`, whose New worktree opens New Worktree for that space |
 
 ## A closer look
 
