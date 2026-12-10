@@ -4,7 +4,8 @@
 //                     program }] }] }, written by the panel alone, and only over what it read
 //   log-<id>.jsonl    a crew's messages, one JSON object a line, appended by both: a message
 //                     { id, at, from, to, kind, text, re? } (`to` an address, or "*" for everyone
-//                     but the sender; `kind` intro, tell, reply or post), or what happened to one
+//                     but the sender; `kind` intro, tell, reply, post or status, the last two
+//                     written down for all to read and never delivered), or what happened to one
 //                     { event, id, to?, at }: approved, dropped, delivered (to one mate) or gone
 //                     (that mate's terminal ended); and { event: "held", at, why } when the
 //                     engine held a crew after a burst
@@ -88,12 +89,33 @@ export function recipients(m, crew) {
 }
 
 // posted, dropped, delivered, held (waiting for your OK) or queued (for the mate to be free).
+// A note or a status: written down for all to read, never delivered.
+export const quiet = (m) => m.kind === "post" || m.kind === "status";
+
 export function status(m, crew) {
-  if (m.kind === "post") return "posted";
+  if (quiet(m)) return "posted";
   if (m.dropped) return "dropped";
   if (recipients(m, crew).every((r) => m.done.has(r))) return "delivered";
   if (crew.hold && m.from !== SYSTEM && !m.approved) return "held";
   return "queued";
+}
+
+// A member's last status line, { text, at }, or null.
+export function latestStatus(messages, address) {
+  let found = null;
+  for (const m of messages) if (m.kind === "status" && m.from === address) found = { text: m.text, at: m.at ?? 0 };
+  return found;
+}
+
+// The notes' entries, oldest first, from their `## <name> · <time>` headings: [{ head, body }].
+// What the person wrote before the first heading (the `# <crew>` title aside) is one entry, Notes.
+export function noteEntries(text) {
+  const out = [{ head: "Notes", body: [] }];
+  for (const line of (text ?? "").split("\n")) {
+    if (line.startsWith("## ")) out.push({ head: line.slice(3).trim(), body: [] });
+    else if (out.length > 1 || !line.startsWith("# ")) out[out.length - 1].body.push(line);
+  }
+  return out.map((e) => ({ head: e.head, body: e.body.join("\n").trim() })).filter((e, i) => i > 0 || e.body);
 }
 
 export function nameOf(crew, address) {
