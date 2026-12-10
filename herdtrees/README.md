@@ -1,8 +1,8 @@
-# New Worktree
+# Herdtrees
 
-![New Worktree](../docs/screenshots/new-worktree.png)
+![Herdtrees](../docs/screenshots/herdtrees.png)
 
-A **New worktree** dialog for Herdr with four ways to make one. Pick a mode at the top of the
+Herdtrees is a **New worktree** dialog for Herdr with four ways to make one. Pick a mode at the top of the
 dialog (or with Tab); it remembers the one you used last.
 
 | Mode | You type | Folder (and space) | Branch |
@@ -32,7 +32,8 @@ git config --global herdr.branchPrefix "me/"   # or set it in one repo only
 ```
 
 The repo is the one the focused terminal is in, else the focused space's folder. Herdr's
-own **New worktree…** entries (the `+` menu, a space's menu) still open Herdr's dialog.
+own **New worktree…** entries (the `+` menu, a space's menu) still open Herdr's dialog;
+[Herdgrid](../README.md#herdgrid)'s copies of those menus open Herdtrees.
 
 The status chips that show the worktree you're in are a mod of their own,
 [Herdline](../herdline).
@@ -42,25 +43,25 @@ The status chips that show the worktree you're in are a mod of their own,
 Tell your agent:
 
 ```text
-Read ~/.config/herdr-app/AGENTS.md, then add this mod: herdr.dev/mods/andostronaut/herdr-mods--new-worktree
+Read ~/.config/herdr-app/AGENTS.md, then add this mod: herdr.dev/mods/andostronaut/herdr-mods--herdtrees
 ```
 
 Or by hand, from a clone of this repo:
 
 ```sh
-cp -R new-worktree/mods/* ~/.config/herdr-app/mods/
-herdr-app check ~/.config/herdr-app/mods/new-worktree
+cp -R herdtrees/mods/* ~/.config/herdr-app/mods/
+herdr-app check ~/.config/herdr-app/mods/herdtrees
 ```
 
 Then add its key from [keys.json](keys.json) to `~/.config/herdr-app/keys.json`, or use the
 palette's **New Worktree…**:
 
 ```json
-{ "global": { "cmd-shift-n": "mod.open:new-worktree" } }
+{ "global": { "cmd-shift-n": "mod.open:herdtrees" } }
 ```
 
 The mod places itself nowhere (`"place": "none"`): the dialog (540 × 360) opens on top. The
-folder must keep the name `new-worktree`: the icons are read from `mods/new-worktree/`.
+folder must keep the name `herdtrees`: the icons are read from `mods/herdtrees/`.
 
 ## What it runs
 
@@ -68,7 +69,7 @@ folder must keep the name `new-worktree`: the icons are read from `mods/new-work
 branch name, add the worktree, and fetch when you click ↻ fetch), `gh config get` (no
 network), `test -e` for free folder names, and `sh` for the home folder on another machine.
 It reads Herdr's `settings.json` for `worktrees.directory` and keeps the last mode in Herdr's
-shared state (`new-worktree`). It reaches the network only through `git fetch`, when you
+shared state (`herdtrees`). It reaches the network only through `git fetch`, when you
 click ↻ fetch; `git worktree add` runs the repo's hooks, which can too (a post-checkout hook
 that installs packages, say).
 

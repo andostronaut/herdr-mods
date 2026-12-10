@@ -245,7 +245,7 @@ export const tabBarMethods = {
   newTabButton(tabs) {
     const asLast = (event) => ({ ...event, local_position: { x: Infinity } });
     return this.simple("tab-new", Icon("plus", 14), "New tab", () =>
-      // Local: herdgrid-new-menu (a copy of Herdr's new-menu whose New worktree opens `new-worktree`); upstream "new-menu".
+      // Local: herdgrid-new-menu (a copy of Herdr's new-menu whose New worktree opens `herdtrees`); upstream "new-menu".
       openOverlay({ mod: "herdgrid-new-menu", kind: "popup", width: 250, height: 512 }),
     )
       .on_mouse_move((event, cx) => {

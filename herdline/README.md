@@ -20,7 +20,7 @@ follow focus, refresh when files in the checkout or its git folder change, and e
 (the only refresh for a space on another machine). The Changes panel is the layout's
 `git-panel` block (herdr-powertools), else Herdr's `changes`.
 
-To make worktrees, see its sibling, [new-worktree](../new-worktree).
+To make worktrees, see its sibling, [Herdtrees](../herdtrees).
 
 ## Install
 

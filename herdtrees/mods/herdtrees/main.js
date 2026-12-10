@@ -1,5 +1,5 @@
-// new-worktree: the New worktree dialog, named Random, Prefixed, Manual or
-// Branch (the overlay `mod.open new-worktree` shows). dialog.js draws it and
+// Herdtrees: the New worktree dialog, named Random, Prefixed, Manual or
+// Branch (the overlay `mod.open herdtrees` shows). dialog.js draws it and
 // git.js holds its git and folder helpers.
 import { View } from "gpui-kit";
 import * as dialog from "./dialog.js";

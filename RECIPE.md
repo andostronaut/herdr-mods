@@ -5,7 +5,7 @@ each space with its branch and pull request, worktrees under their checkout, the
 and agents beneath it, folding to a rail of lettered squares. Above the terminals, a tab bar
 whose tabs name themselves and which opens a panel on the right: Files, Changes (a commit graph and
 staging), PRs, Issues and Automations. Below them, a status row with the focused worktree's git
-state, back and forward, and a usage gauge. New worktrees come from one dialog, four ways.
+state, back and forward, and a usage gauge. New worktrees come from one dialog, Herdtrees, four ways.
 
 ![Herdgrid](preview.png)
 
@@ -51,8 +51,8 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
   it had open. cmd-shift-f shows Search there, and pressed again goes back to Files; f4 /
   shift-f4 go to the next and previous result. Search has no button (cmd-shift-f or the Files
   panel's lens open it), so none is lit while it shows.
-- cmd-shift-n, the tab bar's + menu (New worktree…) and a space's menu (New worktree) open New
-  Worktree: Random, Prefixed, Manual or Branch.
+- cmd-shift-n, the tab bar's + menu (New worktree…) and a space's menu (New worktree) open
+  Herdtrees: Random, Prefixed, Manual or Branch.
 - cmd-o opens Go to File; cmd-shift-left / right step back and forward through the spaces and
   tabs you looked at; Cmd-click on a path in a terminal opens it in the tab's file editor, at
   the line it ends with (`src/app.ts:42`).
@@ -72,7 +72,7 @@ layouts/herdgrid.json     the layout (a clone of Herdr's `main` 0.1.21)
 layouts/herdgrid.svg      its card in Settings, drawn like the shipped ones
 mods/                     the other authors' mods it uses, with their licenses, and two copies
                           of Herdr's menus
-new-worktree/  herdline/  herdrail/    our mods, each also listed on its own
+herdtrees/  herdline/  herdrail/       our mods, each also listed on its own
 helpers/                  Go source for branch-pr's and branch-issue's helpers
 keys.json                 the keys its mods expect
 scripts/demo/             the staged window the preview is shot from
@@ -95,7 +95,7 @@ buttons on `panel` / `panel-body`), `work-body` (a row: a hidden 8px `sheet-left
 
 Mods, by source:
 
-- Ours: `herdrail`, `herdline`, `new-worktree` (this repo; each has its RECIPE.md).
+- Ours: `herdrail`, `herdline`, `herdtrees` (this repo; each has its RECIPE.md).
 - [herdr-powertools](https://github.com/stefanoginella/herdr-powertools) at `25cb4bc`
   (Apache 2.0; back-and-forward MIT): `file-explorer`, `git-panel`, `git-diff`,
   `project-search`, `go-to-file`, `back-and-forward`, `file-editor`, `editor-links`.
@@ -109,12 +109,12 @@ Mods, by source:
 - [herdr-automations](https://github.com/DnzzL/herdr-automations) at `05e4629` (MIT):
   `automations`.
 - Herdr's own (Apache 2.0), copied because shipped mods are read-only: `herdgrid-new-menu`
-  (`new-menu`, whose New worktree… opens `new-worktree`) and `herdgrid-menu` (`menu`, whose New
+  (`new-menu`, whose New worktree… opens `herdtrees`) and `herdgrid-menu` (`menu`, whose New
   worktree opens it for a space; `herdrail`'s `menu` prop names it).
 - Shipped and used as they are: `sheet-side` (top and footer), `sheet-pane` (pane headers) and
   `picker` (Herdrail's search).
 
-Programs: `git` everywhere; `gh` for pull requests (Herdrail's icons, git-panel, New Worktree,
+Programs: `git` everywhere; `gh` for pull requests (Herdrail's icons, git-panel, Herdtrees,
 and the PRs panel through its helper `herdr-pr`); `rg` for search and Go to File; Linear's API
 for the Issues panel through its helper `herdr-linear` (with `LINEAR_API_KEY`); DnzzL's
 `herdr-automations` for the Automations panel; `claude -p` or `codex exec` when git-panel's
@@ -153,7 +153,7 @@ and whichever of `opencode`, `copilot` and Antigravity's CLI are installed.
   {name: "herdgrid"}` shows the sidebar, the tab bar with its five panel buttons, and the status
   row with the chips, back and forward, and the gauge.
 - Each panel button shows its panel and lights; again hides it. cmd-shift-f shows Search.
-- cmd-shift-n, the + menu's New worktree… and a space's menu's New worktree open New Worktree.
+- cmd-shift-n, the + menu's New worktree… and a space's menu's New worktree open Herdtrees.
 - A space with an open pull request shows its icon in the theme's green (`ansi2`; red for
   conflicts or failed checks, magenta once merged); folding the sidebar shows the rail.
 - In a worktree with changes, the status row shows its folder, branch and counts; clicking the

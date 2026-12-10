@@ -5,10 +5,10 @@ parts, and the original notices are kept here as the licenses require.
 
 | Part | Based on | License | Copyright |
 |---|---|---|---|
-| `new-worktree/mods/new-worktree/git.js` (`place`, `root`, `tilde`, `slug`, `git`, `repoOf`) and `dialog.js` (the way it makes a checkout and opens a space on it) | the `worktree` mod shipped with the Herdr app | Apache-2.0 (`LICENSE-herdr.txt` beside them) | the Herdr authors |
+| `herdtrees/mods/herdtrees/git.js` (`place`, `root`, `tilde`, `slug`, `git`, `repoOf`) and `dialog.js` (the way it makes a checkout and opens a space on it) | the `worktree` mod shipped with the Herdr app | Apache-2.0 (`LICENSE-herdr.txt` beside them) | the Herdr authors |
 | `herdline/mods/herdline/git.js` (`tilde`) | the `worktree` mod shipped with the Herdr app | Apache-2.0 (`LICENSE-herdr.txt` beside it) | the Herdr authors |
 | `herdline/mods/herdline/status.js` (the chips, `where`, `parseStatus`, `reveal`) | [session-bar](https://github.com/cybertron288/herdr-mods/tree/main/session-bar) at `2ac65c0` | MIT | (c) 2026 cybertron288 |
-| `new-worktree/mods/new-worktree/*.svg` (`git-branch`, `cloud`) and `herdline/mods/herdline/*.svg` (`folder`, `git-branch`, `arrow-up`, `arrow-down`, `pencil`, `plus`, `archive`, and `triangle-exclamation-point` as `triangle-alert`) | [Lucide](https://lucide.dev) icons at `c7977ad` | ISC, with some icons from Feather under MIT (`LICENSE-lucide.txt` beside them) | (c) 2026 Lucide Icons and Contributors; (c) 2013-present Cole Bemis |
+| `herdtrees/mods/herdtrees/*.svg` (`git-branch`, `cloud`) and `herdline/mods/herdline/*.svg` (`folder`, `git-branch`, `arrow-up`, `arrow-down`, `pencil`, `plus`, `archive`, and `triangle-exclamation-point` as `triangle-alert`) | [Lucide](https://lucide.dev) icons at `c7977ad` | ISC, with some icons from Feather under MIT (`LICENSE-lucide.txt` beside them) | (c) 2026 Lucide Icons and Contributors; (c) 2013-present Cole Bemis |
 | `herdrail/mods/herdrail/`, all but `views/rail.js` | [Better Sidebar](https://github.com/munza/herdr-mods/tree/main/better-sidebar) at `35425e6`, which adapts code and icons from Herdr's shipped spaces and agents mods | Apache-2.0 (`LICENSE-better-sidebar.txt` and `NOTICE-better-sidebar.txt` beside it) | Copyright 2026 Tawsif Aqib; the Herdr authors |
 | `layouts/herdgrid.json` | Herdr's `main` layout, 0.1.21, cloned and changed | Apache-2.0 | the Herdr authors |
 | `mods/herdgrid-new-menu/`, `mods/herdgrid-menu/` | Herdr's shipped `new-menu` and `menu`, 0.1.21 | Apache-2.0 (`LICENSE-herdr.txt` beside each) | the Herdr authors |
@@ -23,9 +23,9 @@ parts, and the original notices are kept here as the licenses require.
 
 Licensed under the Apache License, Version 2.0; the full text is `LICENSE-herdr.txt`,
 copied from the Herdr app into each mod that uses it
-([new-worktree](new-worktree/mods/new-worktree/LICENSE-herdr.txt),
+([herdtrees](herdtrees/mods/herdtrees/LICENSE-herdr.txt),
 [herdline](herdline/mods/herdline/LICENSE-herdr.txt)), and
-<https://www.apache.org/licenses/LICENSE-2.0>. new-worktree's files listed above were
+<https://www.apache.org/licenses/LICENSE-2.0>. herdtrees' files listed above were
 modified: they offer four ways to make the worktree (a random sea creature, a name behind a
 branch prefix, the branch as typed, or an existing local or remote branch), find the prefix,
 and draw their own dialog. herdline's `git.js` keeps only `tilde`.
@@ -45,7 +45,7 @@ The mods in [`mods/`](mods) are copies of their authors' published mods, at the 
 with their licenses and notices beside them. Changed: `better-tabs` (its `+` opens
 `herdgrid-new-menu`, one `Local:` line in `views/tab-bar.js`), `usage-status` (its bar draws only
 the gauge, `Local:` in `render()`), and Herdr's `new-menu` and `menu`, copied as
-`herdgrid-new-menu` and `herdgrid-menu` so their New worktree opens `new-worktree`. The rest are
+`herdgrid-new-menu` and `herdgrid-menu` so their New worktree opens `herdtrees`. The rest are
 unchanged. `layouts/herdgrid.json` is a changed clone of Herdr's `main` layout (Apache 2.0).
 
 ## MIT license text (session-bar)

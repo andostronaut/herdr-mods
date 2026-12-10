@@ -16,7 +16,7 @@ theme.
   (Linear) and **Automations**.
 - A **status row**: the focused worktree's folder, branch, ↑ ↓, changed, staged and stashes,
   back and forward, and a usage gauge.
-- **New Worktree** four ways from cmd-shift-n, the + menu and a space's menu; **Go to File**
+- **Herdtrees**, a new worktree four ways, from cmd-shift-n, the + menu and a space's menu; **Go to File**
   (cmd-o); search and replace across the project (cmd-shift-f); Cmd-click a path in a terminal
   to open it in the tab's editor; the Dock badge counts the agents waiting on you.
 
@@ -71,7 +71,7 @@ Ours, each also listed on its own:
 
 | Mod | What it does | Add it |
 |---|---|---|
-| [new-worktree](new-worktree) | New worktree four ways: Random (a sea creature, as Orca does: `pollock`, `stingray`…), Prefixed (`you/<name>`), Manual (like Herdr's dialog), or Branch, picked from the repo's local and remote branches | [herdr.dev/mods/andostronaut/herdr-mods--new-worktree](https://herdr.dev/mods/andostronaut/herdr-mods--new-worktree) |
+| [herdtrees](herdtrees) | New worktree four ways: Random (a sea creature, as Orca does: `pollock`, `stingray`…), Prefixed (`you/<name>`), Manual (like Herdr's dialog), or Branch, picked from the repo's local and remote branches | [herdr.dev/mods/andostronaut/herdr-mods--herdtrees](https://herdr.dev/mods/andostronaut/herdr-mods--herdtrees) |
 | [herdline](herdline) | Status chips: the worktree you're in, its branch, ↑ ↓, changed, staged and stashes | [herdr.dev/mods/andostronaut/herdr-mods--herdline](https://herdr.dev/mods/andostronaut/herdr-mods--herdline) |
 | [herdrail](herdrail) | Your sidebar with a rail of its own: expanded, munza's Better Sidebar, with a chevron that folds a space; folded, a card per machine, each space a colored letter square with its PR, needs-you count and work in progress, and its agents' icons beneath | [herdr.dev/mods/andostronaut/herdr-mods--herdrail](https://herdr.dev/mods/andostronaut/herdr-mods--herdrail) |
 
@@ -98,18 +98,18 @@ The others in [mods/](mods), as their authors published them (changes say `Local
 | cria-dock-badge | herdr-cria | How many agents wait on you, sub-agents too, on Herdr's Dock icon |
 | usage-status | herdr-usage-status | The usage gauge at the end of the status row, with a panel on click (only the gauge: upstream draws a whole status line) |
 | automations | herdr-automations | The Automations panel: scheduled agent prompts, what ran while you were away, run one now, pause them all |
-| herdgrid-new-menu | Herdr | The tab bar's + menu: Herdr's `new-menu`, whose New worktree… opens New Worktree |
-| herdgrid-menu | Herdr | A space's menu: Herdr's `menu`, whose New worktree opens New Worktree for that space |
+| herdgrid-new-menu | Herdr | The tab bar's + menu: Herdr's `new-menu`, whose New worktree… opens Herdtrees |
+| herdgrid-menu | Herdr | A space's menu: Herdr's `menu`, whose New worktree opens Herdtrees for that space |
 
 ## A closer look
 
-[![new-worktree](docs/screenshots/new-worktree.png)](new-worktree)
+[![herdtrees](docs/screenshots/herdtrees.png)](herdtrees)
 
 [![herdline](docs/screenshots/herdline.png)](herdline)
 
 <a href="herdrail"><img src="docs/screenshots/herdrail.png" alt="herdrail, expanded and folded" width="416"></a>
 
-All made-up projects: New Worktree's four modes, the status chips, and Herdrail's demo,
+All made-up projects: Herdtrees' four modes, the status chips, and Herdrail's demo,
 expanded beside its rail.
 
 ## One mod
@@ -118,8 +118,8 @@ With your agent: `Read ~/.config/herdr-app/AGENTS.md, then add this mod:
 herdr.dev/mods/andostronaut/herdr-mods--<name>`. By hand:
 
 ```sh
-cp -R new-worktree/mods/* ~/.config/herdr-app/mods/
-herdr-app check ~/.config/herdr-app/mods/new-worktree
+cp -R herdtrees/mods/* ~/.config/herdr-app/mods/
+herdr-app check ~/.config/herdr-app/mods/herdtrees
 ```
 
 ## License
@@ -127,6 +127,6 @@ herdr-app check ~/.config/herdr-app/mods/new-worktree
 MIT, see [LICENSE](LICENSE), for what is ours. The mods in [mods/](mods) keep their authors'
 licenses, copied beside them (`<source>.LICENSE`, `.NOTICE`): Apache 2.0 for herdr-powertools,
 munza's, herdr-cria's and Herdr's own; MIT for usage-status, automations and back-and-forward.
-new-worktree and herdrail adapt Apache 2.0 code (Herdr's `worktree` mod, Better Sidebar),
+herdtrees and herdrail adapt Apache 2.0 code (Herdr's `worktree` mod, Better Sidebar),
 herdline adapts cybertron288's session-bar (MIT), and the icons are Lucide's (ISC). See
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

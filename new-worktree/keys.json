@@ -1,5 +1,0 @@
-{
-  "global": {
-    "cmd-shift-n": "mod.open:new-worktree"
-  }
-}
