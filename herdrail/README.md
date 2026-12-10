@@ -1,10 +1,11 @@
 # Herdrail
 
-<img src="../docs/screenshots/herdrail.png" alt="Herdrail folded: a card for This computer with each space a colored letter square and its agents' icons" width="76" align="right">
+<img src="../docs/screenshots/herdrail.png" alt="Herdrail expanded and folded, with made-up spaces" width="416">
 
 Your Herdr sidebar, with a rail of its own. Expanded, it is munza's
 [Better Sidebar](https://github.com/munza/herdr-mods/tree/main/better-sidebar) without its tree
-lines and with a search button: each space with its branch and pull request, its tabs, agents
+lines, with a search button, and with each pull request as its icon alone (hover it for its
+number, Cmd-click it to open it): each space with its branch and pull request, its tabs, agents
 and worktrees indented under it, and Spaces and Agents tabs. Folded,
 it becomes a rail that puts three sidebars' rails together:
 
@@ -61,6 +62,17 @@ menu on right-click, a copy of Herdr's own `menu`, say; without it, Herdr's `men
 Everything else is Better Sidebar's: its settings in `mod.json`, its other views (`agents`,
 `footer`, `panel-toggle`, and the spaces list when `view` is left out) and what it runs. Its
 [README](https://github.com/munza/herdr-mods/tree/main/better-sidebar) has them.
+
+## Demo
+
+`"demo": true` in the props draws made-up spaces, agents and pull requests: the expanded list
+beside the rail, as in the picture above. A demo copy runs nothing and writes nothing, so it
+leaves your sidebar, its saved choices and Herdr's state alone. Open one in a tab for
+screenshots:
+
+```sh
+herdr-app do tab.new '{"mod":"herdrail","props":{"view":"lists","demo":true}}'
+```
 
 ## What it runs
 

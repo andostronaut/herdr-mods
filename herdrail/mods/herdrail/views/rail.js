@@ -17,7 +17,8 @@
 //   done, dimmed when idle. Click focuses it; hover names it.
 import { div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { run, shared, setAgentOrder } from "herdr";
+// Herdrail: reads and writes go through source.js, so a demo copy can stand in for them.
+import { run, shared, setAgentOrder, store } from "./source.js";
 import { AVATAR_COLORS } from "./spaces.js";
 import { icon, toggleSidebar } from "./agents.js";
 import { prAppearance } from "../git/pr-status.js";
@@ -194,7 +195,7 @@ export class HerdRail {
       .on_click((_e, cx) => {
         // The expanded list's fold, kept where it keeps it.
         if (!this.spaces.folded.delete(m)) this.spaces.folded.add(m);
-        localStorage.setItem("machines.folded", JSON.stringify([...this.spaces.folded]));
+        store.setItem("machines.folded", JSON.stringify([...this.spaces.folded]));
         cx.notify();
       })
       .child(Icon(m ? "server" : "monitor", 13))

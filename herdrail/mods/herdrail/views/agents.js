@@ -3,20 +3,10 @@
 
 import { div, image, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import {
-  agents,
-  terminals,
-  panes,
-  focused,
-  spaces,
-  run,
-  theme,
-  shared,
-  setShared,
-  setAgentOrder,
-  window,
-  layout,
-} from "herdr";
+import { theme, window, layout } from "herdr";
+// Herdrail: reads and writes go through source.js, so a demo copy can stand in for them.
+import { agents, terminals, panes, focused, spaces, run, shared, setShared, setAgentOrder, demo, store } from "./source.js";
+import { agentTimes } from "./demo.js";
 import { findNode } from "./find-node.js";
 import { loadSettings } from "../settings.js";
 import { DEFAULT_SETTINGS } from "../defaults.js";
@@ -170,15 +160,17 @@ export class Agents {
     this.folded = new Set();
     // Each agent's last state and when it changed (ms), kept across restarts.
     try {
-      this.changed = JSON.parse(localStorage.getItem("changed") ?? "{}");
+      this.changed = JSON.parse(store.getItem("changed") ?? "{}");
     } catch {
       this.changed = {};
     }
     if (!this.changed || typeof this.changed !== "object" || Array.isArray(this.changed)) this.changed = {};
+    // Herdrail: a demo copy's agents changed state minutes ago (views/demo.js).
+    if (demo()) this.changed = agentTimes(Date.now());
     // Pins kept by this mod before Herdr kept them with the terminal: they are
     // handed over once, then the core holds them.
     try {
-      this.pendingPins = JSON.parse(localStorage.getItem("pins") ?? "[]");
+      this.pendingPins = JSON.parse(store.getItem("pins") ?? "[]");
     } catch {
       this.pendingPins = [];
     }
@@ -209,7 +201,7 @@ export class Agents {
     const listed = new Set(list.map((a) => a.address));
     for (const [k, c] of Object.entries(this.changed))
       if (!listed.has(k) && now - c.at > 30 * 86400000) delete this.changed[k];
-    localStorage.setItem("changed", JSON.stringify(this.changed));
+    store.setItem("changed", JSON.stringify(this.changed));
   }
 
   // Hands the pins this mod kept over to the core, which keeps them with the
@@ -228,8 +220,8 @@ export class Agents {
     });
     if (pending.length === this.pendingPins.length) return;
     this.pendingPins = pending;
-    if (pending.length) localStorage.setItem("pins", JSON.stringify(pending));
-    else localStorage.removeItem("pins");
+    if (pending.length) store.setItem("pins", JSON.stringify(pending));
+    else store.removeItem("pins");
   }
 
   since(a) {
@@ -497,7 +489,8 @@ export class Agents {
       model: shown,
       now,
       byPriority,
-      collapsed: narrow(),
+      // Herdrail: a demo copy draws the expanded list whatever the real sidebar's width.
+      collapsed: !demo() && narrow(),
       shown: focus?.agent,
       shownTab: focus?.tab,
       list,

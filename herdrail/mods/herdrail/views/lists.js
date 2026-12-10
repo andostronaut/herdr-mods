@@ -2,7 +2,9 @@
 // each space's tabs and agents under it, and Agents. With `combined: false` in the settings: the
 // two lists one above the other, as two blocks of this mod would draw them.
 import { v_flex, h_flex } from "gpui-base";
-import { focused, theme, setAgentOrder } from "herdr";
+import { theme } from "herdr";
+// Herdrail: reads and writes go through source.js, so a demo copy can stand in for them.
+import { focused, setAgentOrder, demo, store } from "./source.js";
 import { Spaces } from "./spaces.js";
 import { Agents } from "./agents.js";
 import { TEXT, Badge, Rail } from "./ui.js";
@@ -17,32 +19,62 @@ export class Lists {
     this.agents = new Agents();
     this.agents.init(props, cx);
     this.rail = new HerdRail(this.spaces, this.agents);
-    const saved = localStorage.getItem("lists.tab");
+    const saved = store.getItem("lists.tab");
     this.tab = TABS.includes(saved) ? saved : "spaces";
   }
 
   pick(tab, cx) {
     this.tab = tab;
-    localStorage.setItem("lists.tab", tab);
+    store.setItem("lists.tab", tab);
     cx.notify();
   }
 
   render() {
     const t = theme();
-    const collapsed = this.spaces.collapsed();
-    const root = v_flex()
-      .id("herdrail-lists")
+    // Herdrail: a demo copy draws the expanded list and the rail side by side (views/demo.js).
+    if (demo()) return this.demo(t);
+    const root = this.frame(t).on_size_change((size, cx) => this.spaces.resized(size, cx));
+    // Herdrail: folded, the rail of machine cards, space squares and agents (views/rail.js);
+    // upstream drew both lists there, as numbers.
+    if (this.spaces.collapsed()) return root.child(this.rail.render(t));
+    return this.expanded(t, root);
+  }
+
+  frame(t) {
+    return v_flex().id("herdrail-lists").size_full().min_h(0).bg(t.chrome).text_size(TEXT.body);
+  }
+
+  // Herdrail: the demo, `props.demo`: the expanded list (268px) and the rail (76px, as on
+  // macOS) side by side on the theme's background, for screenshots such as the preview.
+  demo(t) {
+    const panel = (id, width, child) =>
+      v_flex()
+        .id(id)
+        .w(width)
+        .h(552)
+        .flex_none()
+        .rounded(10)
+        .overflow_hidden()
+        .border_1()
+        .border_color(t.border)
+        .child(child);
+    return h_flex()
+      .id("herdrail-demo")
       .size_full()
-      .min_h(0)
-      .bg(t.chrome)
-      .text_size(TEXT.body)
-      .on_size_change((size, cx) => this.spaces.resized(size, cx));
+      .p(24)
+      .gap(24)
+      .items_start()
+      .bg(t.background)
+      .child(panel("demo-expanded", 268, this.expanded(t, this.frame(t))))
+      .child(panel("demo-rail", 76, this.frame(t).child(this.rail.render(t))));
+  }
+
+  // The list as Better Sidebar draws it, expanded.
+  expanded(t, root) {
+    const collapsed = false;
     this.spaces.under = null;
     this.spaces.quiet = null;
     this.spaces.above = null;
-    // Herdrail: folded, the rail of machine cards, space squares and agents (views/rail.js);
-    // upstream drew both lists there, as numbers.
-    if (collapsed) return root.child(this.rail.render(t));
     if (!this.spaces.settings.combined)
       return root
         .child(
