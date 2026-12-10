@@ -115,7 +115,7 @@ The others in [mods/](mods), as their authors published them (changes say `Local
 | branch-pr | munza/herdr-mods | The PRs panel: the branch's and the repo's pull requests, checks, comments, files, merge and close |
 | branch-issue | munza/herdr-mods | The Issues panel: the branch's Linear issues, their state, comments and worktrees |
 | cria-dock-badge | herdr-cria | How many agents wait on you, sub-agents too, on Herdr's Dock icon |
-| usage-status | herdr-usage-status | The usage gauge at the end of the status row, with a panel on click (only the gauge: upstream draws a whole status line) |
+| usage-status | herdr-usage-status | The usage gauge at the end of the status row, with a panel on click that names each signed-in account (only the gauge: upstream draws a whole status line) |
 | automations | herdr-automations | The Automations panel: scheduled agent prompts, what ran while you were away, run one now, pause them all |
 | herdgrid-new-menu | Herdr | The tab bar's + menu: Herdr's `new-menu`, whose New worktree… opens Herdtrees |
 | herdgrid-menu | Herdr | A space's menu: Herdr's `menu`, whose New worktree opens Herdtrees for that space |

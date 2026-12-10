@@ -193,17 +193,37 @@ def cached_result(warning):
     return {"ok": True, "cached": True, "warning": warning, **cached}
 
 
+# Local: the signed-in account, for the panel to show beside "Codex": the id token's email,
+# else the access token's profile one. Read from auth.json on each run, never cached.
+def account():
+    try:
+        with open(auth_path(), encoding="utf-8") as handle:
+            tokens = json.load(handle).get("tokens") or {}
+    except Exception:
+        return None
+    email = jwt_claims(tokens.get("id_token") or "").get("email")
+    if not email:
+        email = (jwt_claims(tokens.get("access_token") or "").get("https://api.openai.com/profile") or {}).get("email")
+    return email or None
+
+
+def emit(result):
+    """Local: print a result with the account in it, when there is one."""
+    who = account()
+    print(json.dumps({**result, "account": who} if who else result))
+
+
 def main():
     try:
         found = credentials()
         if not found:
-            print(json.dumps({"ok": False, "missing": True, "error": "Codex is not signed in"}))
+            emit({"ok": False, "missing": True, "error": "Codex is not signed in"})
             return 0
         token, account = found
         if jwt_expired(token):
             message = "Codex token expired"
             cached = cached_result(message)
-            print(json.dumps(cached if cached else {"ok": False, "missing": True, "error": message}))
+            emit(cached if cached else {"ok": False, "missing": True, "error": message})
             return 0
         headers = {
             "Authorization": f"Bearer {token}",
@@ -226,15 +246,15 @@ def main():
         }
         fetched_at = time.time()
         write_cache(summary, fetched_at)
-        print(json.dumps({"ok": True, "fetched_at": fetched_at, **summary}))
+        emit({"ok": True, "fetched_at": fetched_at, **summary})
     except urllib.error.HTTPError as error:
         message = "Codex token expired" if error.code == 401 else f"Codex usage request failed ({error.code})"
         cached = cached_result(message)
-        print(json.dumps(cached if cached else {"ok": False, "error": message}))
+        emit(cached if cached else {"ok": False, "error": message})
     except Exception as error:  # noqa: BLE001 - the mod hides or shows the cached meter
         message = str(error)[:200]
         cached = cached_result(message)
-        print(json.dumps(cached if cached else {"ok": False, "error": message}))
+        emit(cached if cached else {"ok": False, "error": message})
     return 0
 
 

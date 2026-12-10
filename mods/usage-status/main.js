@@ -379,14 +379,16 @@ export default class UsageStatus extends View {
   }
 
   /** A provider heading followed by its window rows. */
-  detailsSection(t, icon, tint, title, status, rows, fullColor = false, badge = null) {
+  // Local: `account`, the signed-in account (Claude's and Codex's helpers read it), dim after the title.
+  detailsSection(t, icon, tint, title, status, rows, fullColor = false, badge = null, account = null) {
     const picture = fullColor
       ? image(icon).w(13).h(13).flex_none()
       : svg(icon).size(13).flex_none().text_color(tint);
     return v_flex().gap(3)
       .child(h_flex().gap(6).items_center()
         .child(picture)
-        .child(div().text_size(11.5).text_color(t.foreground).child(title))
+        .child(div().flex_none().text_size(11.5).text_color(t.foreground).child(title))
+        .when(Boolean(account), (el) => el.child(div().flex_shrink(1).min_w(0).truncate().text_size(10.5).text_color(t.dim).tooltip(account).child(account)))
         .when(Boolean(badge), (el) => el.child(badge))
         .child(div().flex_1())
         .child(div().max_w(190).truncate().text_size(10).text_color(t.dim).child(status)))
@@ -423,7 +425,7 @@ export default class UsageStatus extends View {
     const rows = [];
     if (usage.five_hour) rows.push(this.detailsRow(t, "5-hour", usage.five_hour.utilization, this.resetNote(usage.five_hour)));
     if (usage.seven_day) rows.push(this.detailsRow(t, "7-day", usage.seven_day.utilization, this.resetNote(usage.seven_day)));
-    return rows.length ? this.detailsSection(t, "icons/claude.svg", "#D97757", "Claude", status, rows) : null;
+    return rows.length ? this.detailsSection(t, "icons/claude.svg", "#D97757", "Claude", status, rows, false, null, usage.account) : null;
   }
 
   /** Shorten an Antigravity group name for the compact panel. */
@@ -471,7 +473,7 @@ export default class UsageStatus extends View {
     if (usage.seven_day) rows.push(this.detailsRow(t, "7-day", usage.seven_day.utilization, this.resetNote(usage.seven_day)));
     if (!rows.length) return null;
     if (this.showResetCards) rows.push(this.resetsList(t));
-    return this.detailsSection(t, "mods/usage-status/codex.svg", t.muted, "Codex", status, rows, false, this.resetsBadge(t));
+    return this.detailsSection(t, "mods/usage-status/codex.svg", t.muted, "Codex", status, rows, false, this.resetsBadge(t), usage.account);
   }
 
   /** The latest reported count of banked Codex resets. */

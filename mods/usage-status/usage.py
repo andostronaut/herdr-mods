@@ -98,24 +98,45 @@ def cached_result(warning):
     return {"ok": True, "cached": True, "warning": warning, **cached}
 
 
+# Local: the signed-in account, as Claude Code keeps it beside its settings, for the panel to
+# show beside "Claude". Read here on each run, never cached, and None when there's none.
+def account():
+    root = os.environ.get("CLAUDE_CONFIG_DIR")
+    for path in ([os.path.join(root, ".claude.json")] if root else []) + [os.path.expanduser("~/.claude.json")]:
+        try:
+            with open(path, encoding="utf-8") as handle:
+                email = (json.load(handle).get("oauthAccount") or {}).get("emailAddress")
+            if email:
+                return email
+        except Exception:
+            continue
+    return None
+
+
+def emit(result):
+    """Local: print a result with the account in it, when there is one."""
+    who = account()
+    print(json.dumps({**result, "account": who} if who else result))
+
+
 def main():
     try:
         summary = summarize(fetch_usage(access_token()))
         fetched_at = time.time()
         write_cache(summary, fetched_at)
-        print(json.dumps({"ok": True, "fetched_at": fetched_at, **summary}))
+        emit({"ok": True, "fetched_at": fetched_at, **summary})
     except urllib.error.HTTPError as error:
         retry_after = error.headers.get("Retry-After")
         warning = f"usage request failed ({error.code})"
         cached = cached_result(warning)
         if cached:
-            print(json.dumps({**cached, "retry_after": retry_after}))
+            emit({**cached, "retry_after": retry_after})
         else:
-            print(json.dumps({"ok": False, "error": warning, "retry_after": retry_after}))
+            emit({"ok": False, "error": warning, "retry_after": retry_after})
     except Exception as error:  # noqa: BLE001 - the mod shows any failure as offline
         warning = str(error)[:200]
         cached = cached_result(warning)
-        print(json.dumps(cached if cached else {"ok": False, "error": warning}))
+        emit(cached if cached else {"ok": False, "error": warning})
     return 0
 
 
