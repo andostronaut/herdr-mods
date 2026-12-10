@@ -74,6 +74,7 @@ export class Lists {
   expanded(t, root) {
     const collapsed = false;
     this.spaces.under = null;
+    this.spaces.beneath = null;
     this.spaces.quiet = null;
     this.spaces.above = null;
     if (!this.spaces.settings.combined)
@@ -118,12 +119,17 @@ export class Lists {
     // so its line carries on, and a worktree's own agents sit one step further in.
     // Every tab shows: a tab with agents as its agents, any other as itself.
     const shownTab = "shownTab" in view ? view.shownTab : focused()?.tab;
-    this.spaces.under = ({ w, tree, kids }) => {
-      const items = w.tabs.flatMap((tab) =>
+    // Herdrail: what hangs beneath a space, without drawing it, so a space can fold and, folded,
+    // count the agents it hides (spaces.js, grouped()).
+    const beneath = (w) =>
+      w.tabs.flatMap((tab) =>
         hasAgentTab.has(tab.id)
           ? (agentsByTab.get(tab.id) ?? []).map((a) => ({ a }))
           : tab.settled ? [] : [{ tab }],
       );
+    this.spaces.beneath = beneath;
+    this.spaces.under = ({ w, tree, kids }) => {
+      const items = beneath(w);
       for (const x of items) if (x.a) order.push(x.a.address);
       const before = tree ? [tree.startsWith("└") ? "" : "│"] : [];
       return items.flatMap((x, i) => {

@@ -21,6 +21,12 @@ menu and New space (on Agents, before the agents' sort menu): search, a 26px but
 14px `search` icon in `dim` (`foreground` and `hover` under the pointer), its tooltip "Search
 spaces and tabs" with the key bound to `mod.open:picker` in `global` ("(⌘P)").
 
+At a space row's right end, after its PR icon and ahead/behind, when anything hangs beneath it
+(tabs, agents, or a main checkout's worktrees): a fold button, 18px tall, rounded 4, with an
+11px `chevron-down` in `dim` (`foreground` on `hover`). Folded, `chevron-right` and the number
+of agents it hides in caption size, in the color of the most urgent of their states (`blocked`,
+`done`, `working`, `idle`; `dim` with none), as an agent's fold button counts its helpers.
+
 Folded, the sidebar column under 160px wide (44px, or 76px on macOS), on `chrome`, top to
 bottom:
 
@@ -73,6 +79,12 @@ bottom:
   named by the block's `menu` prop, else Herdr's `menu`, as a popup, with
   `{tab: "space", target: {id}}`.
 - A click on an agent focuses its pane (`pane.focus`).
+- A click on a space's chevron folds it: its tabs and agents are hidden, and for a main
+  checkout its worktrees with theirs; another click unfolds it. The press neither selects nor
+  drags the space. Folds are kept in localStorage `spaces.folded` (spaces that are gone drop
+  out at the next click). A folded space lights when it is shown, its hidden focused agent
+  notwithstanding, and a folded main checkout lights for a hidden worktree that is shown.
+  Next-agent keys skip hidden agents, as they skip a folded machine's.
 - A click on a machine's icon folds or unfolds its card. It is the expanded list's fold, kept
   in localStorage `machines.folded`, so both views agree wherever the expanded list shows
   machine headers (once another machine is known).
@@ -89,7 +101,7 @@ bottom:
   apart and 24px in from the edges, on `background`, from a made-up world: acme-web with its
   worktrees pollock (shown; an agent working, 2 ahead, PR #42 ready to merge), stingray (an
   agent that needs you, draft #57) and marlin (an idle Codex, merged #38); api-gateway (a
-  finished Codex, #61 with failed checks); design-docs (a shell); and on devbox, ml-eval (an
+  finished Codex, #61 with failed checks, folded: `views/demo.js`'s `DEMO_FOLDED`); design-docs (a shell); and on devbox, ml-eval (an
   agent working, open #7). Agents' tabs carry their titles. Clicks do nothing. Open one with
   `herdr-app do tab.new '{"mod":"herdrail","props":{"view":"lists","demo":true,"pair":true}}'`.
 
@@ -144,6 +156,11 @@ Changes from Better Sidebar:
   seeds its git facts, PR entries and machines (`seedSpaces`) and starts no timers; the agents
   view takes made-up state times (`agentTimes`) and stays expanded; `lists.js`'s `demo()`, for `pair`, lays
   out the two panels, drawing the expanded list through `expanded()` and the rail as folded.
+- Space folds: `lists.js` gives `spaces.beneath(w)`, what `under` would draw beneath a space,
+  without drawing it. `spaces.grouped()` finds each main checkout's worktree rows (the rows
+  after it with a `tree`; sorting keeps them there), skips those of a folded one, and passes
+  `foldOf(r, kids)` to `row()`, whose `rowTitle()` adds `foldButton()` to `gitTail()`. The
+  states rank by `agents.js`'s `RANK`; `toggleSpaceFold()` saves the set.
 - Search: `spaces.searchButton()` (an `IconButton`), first in `headerButtons()` and before the
   agents' sort menu on the Agents tab, and on the rail. `views/shortcut.js` holds Herdr's
   `new-menu` `formatShortcut` for its tooltip; `icons/search.svg` is Herdr's
@@ -204,6 +221,10 @@ Better Sidebar's icons, among them `pin`, `monitor`, `server`, `spinner`, `layer
   other machines known, the expanded list shows that machine folded too (with this computer
   alone it has no machine headers to fold).
 - Clicking an agent focuses it; `»` brings the sidebar back to its width.
+- A space with rows beneath it has a chevron at its row's right. Clicking it hides them (a main
+  checkout's worktrees too) and shows `›` with the count of hidden agents, in the most urgent
+  one's color; clicking again brings them back. The fold survives a restart, and the click
+  doesn't show the space.
 - The demo tab shows the made-up list and rail as the preview does, and after closing it the
   real sidebar has kept its tab, folded machines, space order and agent order.
 - Search, expanded on either tab or on the rail, opens the picker; typing a space's name and
