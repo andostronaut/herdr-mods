@@ -132,11 +132,19 @@ export default class BackForward extends View {
     // Outside the status block, capture the press before the editor or diff gets it.
     // Inside, the same gesture goes through the block's own button handlers.
     const press = (e, cx) => this.mouseHistory(e, cx);
+    // Local: `top: true` puts the arrows in a top bar: at its right end, lowered as the tab
+    // labels are (pt 11 in a 46px bar), and gone when the block is too narrow for them (a
+    // sidebar folded to its rail), where they'd sit under the window's buttons.
+    const top = Boolean(props()?.top);
+    const room = !top || this.width === undefined || this.width >= 64;
     return h_flex().size_full().bg(t.chrome).px(6).gap(2).items_center()
+      .when(top, (el) => el.pt(11).justify_end()
+        .on_size_change((size, cx) => { if (size.width !== this.width) { this.width = size.width; cx.notify(); } }))
       .on_mouse_down_out(press)
       .on_mouse_down("back", press)
       .on_mouse_down("forward", press)
-      .child(this.button(t, "back", "chevron-left", -1, "Back", available))
-      .child(this.button(t, "forward", "chevron-right", 1, "Forward", available));
+      .when(room, (el) => el
+        .child(this.button(t, "back", "chevron-left", -1, "Back", available))
+        .child(this.button(t, "forward", "chevron-right", 1, "Forward", available)));
   }
 }

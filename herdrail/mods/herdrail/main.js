@@ -10,8 +10,10 @@ import { Agents } from "./views/agents.js";
 import { Lists } from "./views/lists.js";
 import { Footer } from "./views/footer.js";
 import { PanelToggle } from "./views/panel-toggle.js";
+// Herdrail: the machine picker and Settings of Herdr's footer, as parts of their own (views/bar.js).
+import { Machines, Settings } from "./views/bar.js";
 
-const PARTS = { lists: Lists, agents: Agents, footer: Footer, "panel-toggle": PanelToggle };
+const PARTS = { lists: Lists, agents: Agents, footer: Footer, "panel-toggle": PanelToggle, machines: Machines, settings: Settings };
 
 export default class Herdrail extends View {
   init(given, cx) {

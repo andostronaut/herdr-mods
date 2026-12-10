@@ -6,9 +6,9 @@ and agents beneath it, folding to a rail of lettered squares. Above the terminal
 whose tabs name themselves and which opens a panel on the right: Files, Changes (a commit graph
 and staging), Artifacts (Herdshelf: what the agents wrote), Crews (Herdcrew: agents that message
 each other), PRs, Issues and Automations. Below them, a status row with the focused worktree's
-git state, back and forward, and a usage gauge. New worktrees come from one dialog, Herdtrees,
-four ways. cmd-. folds the sidebar, status row and panel away for focus, and the desktop says
-when an agent needs you.
+git state. Back and forward sit before the sidebar's fold button, and the usage gauge before
+Settings. New worktrees come from one dialog, Herdtrees, four ways. cmd-. folds the sidebar,
+status row and panel away for focus, and the desktop says when an agent needs you.
 
 ![Herdgrid](preview.png)
 
@@ -20,8 +20,9 @@ Herdrail's demo, and the agent in view is a stand-in.
 On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal padding 6 / 18.
 
 - **Sidebar**, a 268px column on the left (it folds to 44, or 76 on macOS):
-  - Herdr's own top bar (46px, `sheet-side` part `top`): the fold button; the traffic lights
-    take its row on macOS.
+  - The top bar (46px, a row you drag the window by): back and forward (back-and-forward,
+    `{top: true}`: right-aligned, lowered as the tab labels are), then Herdr's fold button
+    (`sheet-side` part `top`, 36px); the traffic lights take its left side on macOS.
   - Herdrail's lists view, filling the height: Spaces and Agents tabs with search, sort and + at
     the right, then each machine's spaces. A space row has its color square and name, its branch
     in caption `dim` (not `main`, `master` or its own name), and at the right its pull request's
@@ -31,7 +32,10 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
     done, a ring idle). A chevron at the right of a space with rows beneath it folds the space;
     folded, it counts the agents it hides. Folded, the rail: a card per machine, each space a
     lettered square with its PR, needs-you count and spinner, its agents' icons beneath.
-  - Herdr's own footer (32px, `sheet-side` part `foot`): the machine picker and Settings.
+  - The footer (32px, a row with a hairline across the top): the machine picker (herdrail
+    `{view: "machines"}`), the usage gauge (32px, usage-status), then Settings (herdrail
+    `{view: "settings"}`, 36px). Folded, the picker steps aside: the rail has a card per
+    machine.
 - **Work**, the rest, top to bottom:
   - The tab bar (46px, better-tabs): the active space's tabs, each with its program's icon and
     a name that follows what runs in it (an agent's title, a shell's folder), + for the new
@@ -43,9 +47,8 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
     Crews (herdcrew: each crew's members, the messages waiting for your OK, and its talk),
     Search (project-search), PRs (branch-pr), Issues (branch-issue), Automations. 8px margin on
     the right.
-  - The status row (28px): herdline's chips filling the left (the focused checkout's folder,
-    branch, ↑ ↓, changed, staged, conflicts, stashes), then back and forward (76px), then the
-    usage gauge (34px).
+  - The status row (28px): herdline's chips (the focused checkout's folder, branch, ↑ ↓,
+    changed, staged, conflicts, stashes).
 
 ## How it behaves
 
@@ -97,34 +100,38 @@ keys.json                 the keys its mods expect
 scripts/demo/             the staged window the preview is shot from
 ```
 
-The tree (`root`, a row): `sidebar` (column, 268px, min 44, max 480) holds `sidebar-top`
-(`sheet-side` `{part: "top"}`, 46px), `sidebar-lists` (`herdrail` `{view: "lists", menu:
-"herdgrid-menu"}`) and `sidebar-footer` (`sheet-side` `{part: "foot"}`, 32px). `work` (column)
-holds `tabs` (`better-tabs`, 46px, with `buttonLabels: false`, `rememberPanels` and seven panel
-buttons on `panel` / `panel-body`, the Artifacts button's icon `mods/herdshelf/shapes.svg` and
-the Crews button's `mods/herdcrew/users.svg`), `work-body` (a row: a hidden 8px
-`sheet-left-margin`, `sheet` with Herdr's `main` and the hidden `panel` column, 368px, whose
-`panel-body` stack has `files` (`file-explorer` `{bare: true}`), `changes` (`git-panel` `{bare:
-true}`), `artifacts` (`herdshelf`), `search` (`project-search` `{back: {stack: "panel-body",
-child: "files"}}`), `pull-requests` (`branch-pr`), `linear-issues` (`branch-issue`) and
-`automations` (`automations`), then an 8px `sheet-right-margin`), `status-row` (row, 28px:
-`herdline` (weight 1), `back-forward` (`back-and-forward`, 76px), `status` (`usage-status`,
-34px)), a 0px `search-keys` (`project-search` `{keys: true, show: {panel, stack, child:
-"search"}}`), a 0px `dock-badge` (`cria-dock-badge`), a 0px `focus-keys` (`herdgrid-focus`) and
-a 0px `alerts` (`better-alerts`) and a 0px `crew-engine` (`herdcrew` `{engine: true}`). The
-root's `link_handlers` is `["editor-links"]`, and its `preview` `layouts/herdgrid.svg`.
+The tree (`root`, a row): `sidebar` (column, 268px, min 44, max 480) holds `sidebar-top` (a row,
+46px, `window_drag`: `back-forward` (`back-and-forward` `{top: true}`, weight 1) and
+`sidebar-toggle` (`sheet-side` `{part: "top"}`, 36px)), `sidebar-lists` (`herdrail` `{view:
+"lists", menu: "herdgrid-menu"}`) and `sidebar-footer` (a row, 32px: `sidebar-machines`
+(`herdrail` `{view: "machines"}`, weight 1), `status` (`usage-status` `{hairline: true, anchor:
+"bottom_left"}`, 32px) and `sidebar-settings` (`herdrail` `{view: "settings"}`, 36px)). `work`
+(column) holds `tabs` (`better-tabs`, 46px, with `buttonLabels: false`, `rememberPanels` and
+seven panel buttons on `panel` / `panel-body`, the Artifacts button's icon
+`mods/herdshelf/shapes.svg` and the Crews button's `mods/herdcrew/users.svg`), `work-body` (a
+row: a hidden 8px `sheet-left-margin`, `sheet` with Herdr's `main` and the hidden `panel`
+column, 368px, whose `panel-body` stack has `files` (`file-explorer` `{bare: true}`), `changes`
+(`git-panel` `{bare: true}`), `artifacts` (`herdshelf`), `search` (`project-search` `{back:
+{stack: "panel-body", child: "files"}}`), `pull-requests` (`branch-pr`), `linear-issues`
+(`branch-issue`) and `automations` (`automations`), then an 8px `sheet-right-margin`),
+`status-row` (row, 28px: `herdline`, weight 1), a 0px `search-keys` (`project-search` `{keys:
+true, show: {panel, stack, child: "search"}}`), a 0px `dock-badge` (`cria-dock-badge`), a 0px
+`focus-keys` (`herdgrid-focus`) and a 0px `alerts` (`better-alerts`) and a 0px `crew-engine`
+(`herdcrew` `{engine: true}`). The root's `link_handlers` is `["editor-links"]`, and its
+`preview` `layouts/herdgrid.svg`.
 
 Mods, by source:
 
-- Ours: `herdrail`, `herdline`, `herdtrees`, `herdshelf`, `herdcrew` (this repo; each has its
-  RECIPE.md),
+- Ours: `herdrail` (its `machines` and `settings` views are the footer's ends), `herdline`,
+  `herdtrees`, `herdshelf`, `herdcrew` (this repo; each has its RECIPE.md),
   and `herdgrid-focus` in `mods/`, which hides the nodes its props name (`hide`, default
   `sidebar`, `status-row`, `panel`) and shows the hidden ones (`show`, default
   `sheet-left-margin`) on `herdgrid-focus.toggle`, keeping what it changed in shared
   `herdgrid-focus` to undo exactly that.
 - [herdr-powertools](https://github.com/stefanoginella/herdr-powertools) at `25cb4bc`
   (Apache 2.0; back-and-forward MIT): `file-explorer`, `git-panel`, `git-diff`,
-  `project-search`, `go-to-file`, `back-and-forward`, `file-editor`, `editor-links`.
+  `project-search`, `go-to-file`, `back-and-forward` (`Local:` `top`, for a top bar: right-aligned,
+  lowered, and drawing nothing in a block too narrow for its arrows), `file-editor`, `editor-links`.
 - [munza/herdr-mods](https://github.com/munza/herdr-mods) at `35425e6` (Apache 2.0):
   `better-tabs` (its `+` opens `herdgrid-new-menu`, one `Local:` line in `views/tab-bar.js`; and
   with `buttonLabels: false` its toolbar draws icons alone and fits one per 36px, not 100,
@@ -134,7 +141,8 @@ Mods, by source:
 - [herdr-cria](https://github.com/gsydler/herdr-cria) at `382ec64` (Apache 2.0):
   `cria-dock-badge`.
 - [herdr-usage-status](https://github.com/werlang/herdr-usage-status) at `f599fa2` (MIT):
-  `usage-status`, drawing only the gauge (`Local:` in `render()`), and naming the signed-in
+  `usage-status`, drawing only the gauge (`Local:` in `render()`, with `hairline` and `anchor`
+  props for its place in the footer), and naming the signed-in
   account after Claude, Codex and GitHub Copilot in its panel (`Local:`: `account()` in
   `usage.py`, `codex-usage.py` and `copilot-usage.mjs`, and `detailsSection`'s `account`).
 - [herdr-automations](https://github.com/DnzzL/herdr-automations) at `05e4629` (MIT):
@@ -142,7 +150,8 @@ Mods, by source:
 - Herdr's own (Apache 2.0), copied because shipped mods are read-only: `herdgrid-new-menu`
   (`new-menu`, whose New worktree… opens `herdtrees`) and `herdgrid-menu` (`menu`, whose New
   worktree opens it for a space; `herdrail`'s `menu` prop names it).
-- Shipped and used as they are: `sheet-side` (top and footer), `sheet-pane` (pane headers) and
+- Shipped and used as they are: `sheet-side` (the fold button, and its machines popup, which
+  Herdrail's picker opens), `sheet-pane` (pane headers) and
   `picker` (Herdrail's search).
 
 Programs: `git` everywhere; `gh` for pull requests (Herdrail's icons, git-panel, Herdtrees,
@@ -194,8 +203,9 @@ agent.focus`; for Artifacts, read-only `git` and `sh` with `date -r`; for Crews,
 ## Done when
 
 - `herdr-app check` passes for every folder in `mods/` and our five, and `layout.switch
-  {name: "herdgrid"}` shows the sidebar, the tab bar with its seven panel icons, and the status
-  row with the chips, back and forward, and the gauge.
+  {name: "herdgrid"}` shows the sidebar (back and forward before its fold button, the gauge
+  before Settings in its footer), the tab bar with its seven panel icons, and the status row
+  with the chips.
 - Each panel button shows its panel and lights; again hides it. cmd-shift-f shows Search.
 - cmd-shift-n, the + menu's New worktree… and a space's menu's New worktree open Herdtrees.
 - A space with an open pull request shows its icon in the theme's green (`ansi2`; red for

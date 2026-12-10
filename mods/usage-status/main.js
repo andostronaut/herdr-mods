@@ -1,6 +1,6 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, v_flex, Popover } from "gpui-base";
-import { spaces, agents, theme, run, window, keys, exec, appHome, notify } from "herdr";
+import { spaces, agents, theme, run, window, keys, exec, appHome, notify, props } from "herdr";
 import * as fs from "fs/promises";
 
 // Claude moves fastest (5-hour window), Copilot changes per request, and
@@ -744,11 +744,15 @@ export default class UsageStatus extends View {
         if (!open) this.resetConfirm = null;
         cx.notify();
       })
-      // Local: bottom_right (upstream bottom_left), so the panel opens leftward from the edge.
-      .anchor("bottom_right")
+      // Local: bottom_right (upstream bottom_left), so the panel opens leftward from the edge;
+      // `anchor` in the props picks another, as bottom_left for a gauge near the left edge.
+      .anchor(props()?.anchor ?? "bottom_right")
       .trigger(button)
       .content(this.detailsPanel(t));
+    // Local: `hairline: true` draws the footer's line across the top, for a gauge between the
+    // sidebar footer's blocks.
     return h_flex().size_full().items_center().justify_center().text_size(11.8).text_color(t.muted)
+      .when(Boolean(props()?.hairline), (el) => el.bg(t.chrome).border_t(1).border_color(t.border))
       .when(Boolean(this.modsButton(t)), el => el.child(this.modsButton(t)))
       .when(Boolean(usage), el => el.child(usage));
   }

@@ -44,9 +44,11 @@ repository's own (MIT).
 The mods in [`mods/`](mods) are copies of their authors' published mods, at the commits above,
 with their licenses and notices beside them. Changed: `better-tabs` (its `+` opens
 `herdgrid-new-menu`, one `Local:` line in `views/tab-bar.js`; with `buttonLabels: false` its toolbar
-draws icons alone, `Local:` in `views/menu.js` and `views/arrangement.js`), `better-alerts` (it sets no Dock
+draws icons alone, `Local:` in `views/menu.js` and `views/arrangement.js`), `back-and-forward` (its
+`top` prop places the arrows in a top bar, `Local:` in `render()`), `better-alerts` (it sets no Dock
 badge, `Local:` in `updateBadge`), `usage-status` (its bar draws only the gauge, `Local:` in
-`render()`, and its panel names the signed-in Claude, Codex and Copilot accounts, `Local:` in `usage.py`,
+`render()`, with `hairline` and `anchor` props for its place in the footer, and its panel names the
+signed-in Claude, Codex and Copilot accounts, `Local:` in `usage.py`,
 `codex-usage.py`, `copilot-usage.mjs` and `detailsSection`), and Herdr's `new-menu` and `menu`, copied as
 `herdgrid-new-menu` and `herdgrid-menu` so their New worktree opens `herdtrees`. The rest are
 unchanged. `layouts/herdgrid.json` is a changed clone of Herdr's `main` layout (Apache 2.0).

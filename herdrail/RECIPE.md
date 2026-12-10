@@ -119,6 +119,7 @@ herdrail/
     git/checkouts.js  git/pr-status.js
     views/lists.js  views/spaces.js  views/agents.js  views/rail.js
     views/footer.js  views/panel-toggle.js  views/ui.js  views/find-node.js  views/shortcut.js
+    views/bar.js
     views/demo.js  views/source.js
     icons/*.svg (Better Sidebar's 23, and Herdr's search.svg)
     LICENSE-better-sidebar.txt  NOTICE-better-sidebar.txt
@@ -129,11 +130,19 @@ herdrail/
 The block, in the sidebar column (`"min": 44` or less, so it can fold):
 
 ```json
-{ "id": "sidebar-lists", "type": "block", "content": { "mod": "herdrail", "props": { "view": "lists", "menu": "zen-menu" } } }
+{ "id": "sidebar-lists", "type": "block", "content": { "mod": "herdrail", "props": { "view": "lists", "menu": "herdgrid-menu" } } }
 ```
 
 `menu` is optional. The other views are Better Sidebar's, by `props.view`: none (the spaces
-list), `agents`, `footer`, `panel-toggle`.
+list), `agents`, `footer`, `panel-toggle`; and Herdrail's `machines` and `settings`
+(`views/bar.js`), the ends of Herdr's sidebar footer as blocks of their own, each with the
+footer's hairline (`border_t` in `border`) on `chrome`. `machines`: a 28px row, 8px in, rounded 7,
+12.5px `muted` (`hover`, `foreground` under the pointer): `monitor` (or `server` for another
+machine, 15px), the active space's machine or "This computer", `chevron-down` (13px); a click
+opens Herdr's machines popup (`openOverlay({mod: "sheet-side", kind: "popup", width: 220,
+height: 320, props: {menu: "machines"}})`); nothing while the `sidebar` node is under 160px.
+`settings`: a 26px `settings` button (15px, `dim`), 8px in from the right, with a 5px `accent`
+dot at its top right while an app update waits (`updates()`); a click runs `app.settings`.
 
 Changes from Better Sidebar:
 
