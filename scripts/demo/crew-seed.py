@@ -1,5 +1,5 @@
 """Herdcrew's demo crew: pollock's Claude Code and stingray's Codex, a made-up talk between them,
-a note, and one message still held for your OK. `crew-seed.py <state folder> <pollock> <stingray>`,
+their statuses, two notes, and one message still held for your OK. `crew-seed.py <state folder> <pollock> <stingray>`,
 the two being the agents' terminal addresses. It writes what the panel and `crew` read."""
 import json
 import os
@@ -24,6 +24,7 @@ with open(os.path.join(state, "crews.json"), "w", encoding="utf-8") as f:
     json.dump({"crews": [crew]}, f, indent=2)
 
 note = "Sign-in keeps ?next= now: send people to /checkout?step=payment after they log in."
+plan = "The review step shows for orders over $500; Checkout.tsx owns the list of steps, so ask before changing it."
 log = [
     {"id": "m1", "at": ago(14), "from": "herdcrew", "to": pollock, "kind": "intro", "text": "(introduction)"},
     {"event": "delivered", "id": "m1", "to": pollock, "at": ago(14)},
@@ -38,6 +39,9 @@ log = [
     {"event": "approved", "id": "m4", "at": ago(8)},
     {"event": "delivered", "id": "m4", "to": pollock, "at": ago(8)},
     {"id": "m5", "at": ago(7), "from": stingray, "to": "*", "kind": "post", "text": note},
+    {"id": "s1", "at": ago(6), "from": pollock, "to": "*", "kind": "status", "text": "Wiring the review step into Checkout.tsx"},
+    {"id": "m7", "at": ago(5), "from": pollock, "to": "*", "kind": "post", "text": plan},
+    {"id": "s2", "at": ago(2), "from": stingray, "to": "*", "kind": "status", "text": "Adding the /checkout?step=payment login test"},
     {"id": "m6", "at": ago(1), "from": pollock, "to": stingray, "kind": "tell",
      "text": "Can you add a test that /checkout?step=payment survives the login? I'll wire the review step after it."},
 ]
@@ -45,4 +49,5 @@ with open(os.path.join(state, "log-cdemo.jsonl"), "w", encoding="utf-8") as f:
     for record in log:
         f.write(json.dumps(record) + "\n")
 with open(os.path.join(state, "notes-cdemo.md"), "w", encoding="utf-8") as f:
-    f.write(f"# pollock+stingray\n\n## stingray · {time.strftime('%Y-%m-%d %H:%M', time.localtime(ago(7) / 1000))}\n\n{note}\n")
+    stamp = lambda minutes: time.strftime("%Y-%m-%d %H:%M", time.localtime(ago(minutes) / 1000))
+    f.write(f"# pollock+stingray\n\n## stingray · {stamp(7)}\n\n{note}\n\n## pollock · {stamp(5)}\n\n{plan}\n")

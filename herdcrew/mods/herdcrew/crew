@@ -1,26 +1,34 @@
 #!/usr/bin/env python3
-"""crew: talk with your crewmates from an agent's terminal in Herdr (Herdcrew).
+"""crew: work with your crewmates from an agent's terminal in Herdr (Herdcrew).
 
-  crew who                        your crew, its members, and whether messages wait for your person
+  crew context                    the crew's shared context: each mate's branch, changed files
+                                  and status, files two of you changed, the notes, the messages
+  crew status <what you're on>    say what you're on, for your mates and your person
+  crew peek <mate> [--lines N]    a mate's screen and recent output, without interrupting it
   crew tell <mate|all> <message>  send a message; it arrives when the mate is free
   crew reply <message>            answer the last message you got
   crew post <note>                add a note to the crew's shared notes
   crew notes                      read the shared notes
+  crew who                        the crew, its members and their status
   crew inbox                      the last messages to you
 
-A message or note of "-" is read from stdin. In more than one crew, --crew <name> picks one.
-
-This only writes down what you say. Herdr's Crews panel delivers it into the mate's terminal once
-the mate is free, and, while the crew holds messages, once your person approved it.
+A message, note or status of "-" is read from stdin. In more than one crew, --crew <name> picks
+one. Herdr's Crews panel delivers messages into the mate's terminal once the mate is free and,
+while the crew holds messages, once your person approved them. Status, notes and peeks never
+interrupt anyone.
 """
 import argparse
 import json
 import os
+import re
+import subprocess
 import sys
 import time
 
 STATE = os.environ.get("HERDCREW_STATE") or os.path.join(os.path.expanduser("~"), ".local", "state", "herdcrew")
 SYSTEM = "herdcrew"
+QUIET = ("post", "status")  # written down for all to read, never delivered
+ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()][A-Za-z0-9]")
 
 
 def fail(message):
@@ -46,7 +54,7 @@ def load_crews():
 
 
 def read_log(cid):
-    """The crew's messages, oldest first, each with what happened to it."""
+    """The crew's messages, notes and statuses, oldest first, each with what happened to it."""
     try:
         with open(log_path(cid), encoding="utf-8") as f:
             lines = f.read().splitlines()
@@ -82,8 +90,8 @@ def recipients(m, crew):
     return [m.get("to")]
 
 
-def status(m, crew):
-    if m.get("kind") == "post":
+def status_of(m, crew):
+    if m.get("kind") in QUIET:
         return "posted"
     if m.get("dropped"):
         return "dropped by your person"
@@ -103,6 +111,15 @@ def name_of(crew, address):
         if x["address"] == address:
             return x.get("name") or address
     return address
+
+
+def latest_status(log, address):
+    """The member's last status line, as (text, at), or None."""
+    found = None
+    for m in log:
+        if m.get("kind") == "status" and m.get("from") == address:
+            found = (m["text"], m.get("at", 0))
+    return found
 
 
 def append(cid, record):
@@ -128,6 +145,17 @@ def words(parts):
     return text
 
 
+def ago(at):
+    s = max(0, int(time.time() - at / 1000))
+    if s < 60:
+        return "just now"
+    if s < 3600:
+        return f"{s // 60}m ago"
+    if s < 86400:
+        return f"{s // 3600}h ago"
+    return f"{s // 86400}d ago"
+
+
 def pick(mine, name):
     """The crew to use: the one named, or the only one."""
     if name:
@@ -140,11 +168,11 @@ def pick(mine, name):
     return mine[0]
 
 
-def find_mate(mine, me, who, crew_name):
+def find_mate(mine, me, who, crew_name, allow_all=True):
     """(crew, address) for a mate named by name, space, tab or address; address "*" for all."""
-    crews = [pick(mine, crew_name)] if crew_name or who.lower() in ("all", "*") else mine
-    if who.lower() in ("all", "*"):
-        return crews[0], "*"
+    if allow_all and who.lower() in ("all", "*"):
+        return pick(mine, crew_name), "*"
+    crews = [pick(mine, crew_name)] if crew_name else mine
     found = []
     for crew in crews:
         for x in crew["members"]:
@@ -167,20 +195,110 @@ def when(crew, address):
     return f"it arrives when {mate} free."
 
 
+def run(args, cwd=None, timeout=15):
+    try:
+        r = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        return r.stdout if r.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def worktrees():
+    """Each terminal's folder, from herdr-core: {address: cwd}."""
+    out = run(["hc", "ls", "--json"])
+    try:
+        data = json.loads(out or "{}")
+    except ValueError:
+        return {}
+    rows = data if isinstance(data, list) else data.get("terminals") or []
+    return {r["address"]: r["cwd"] for r in rows if isinstance(r, dict) and r.get("address") and r.get("cwd")}
+
+
+READ = ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "core.quotePath=false"]
+MARK = {"??": "new", "A": "added", "M": "changed", "D": "deleted", "R": "renamed", "C": "copied", "U": "conflict"}
+
+
+def checkout(cwd):
+    """A folder's git state: {top, repo, branch, ahead, behind, files: [(path, what)]}, or None."""
+    if not cwd:
+        return None
+    top = (run(READ + ["rev-parse", "--show-toplevel"], cwd=cwd) or "").strip()
+    if not top:
+        return None
+    # Asked from the top folder, where a relative answer is relative to: worktrees share it.
+    common = (run(READ + ["rev-parse", "--git-common-dir"], cwd=top) or "").strip()
+    repo = os.path.realpath(os.path.join(top, common)) if common else top
+    raw = run(READ + ["status", "--porcelain=v1", "-z", "-b", "--untracked-files=normal"], cwd=top)
+    if raw is None:
+        return None
+    state = {"top": top, "repo": repo, "branch": "?", "ahead": 0, "behind": 0, "files": []}
+    recs = raw.split("\0")
+    i = 0
+    while i < len(recs):
+        rec = recs[i]
+        i += 1
+        if rec.startswith("## "):
+            head = rec[3:]
+            state["branch"] = "detached" if head.startswith("HEAD (no branch)") else re.split(r"\.\.\.| ", head.replace("No commits yet on ", ""))[0]
+            state["ahead"] = int((re.search(r"ahead (\d+)", head) or [0, 0])[1])
+            state["behind"] = int((re.search(r"behind (\d+)", head) or [0, 0])[1])
+            continue
+        if len(rec) < 4:
+            continue
+        xy, path = rec[:2], rec[3:]
+        if xy[0] in "RC":
+            i += 1  # the old path follows
+        code = "??" if xy == "??" else "U" if "U" in xy or xy in ("AA", "DD") else next((c for c in xy if c != " "), "M")
+        state["files"].append((path, MARK.get(code, "changed")))
+    return state
+
+
+def recent_notes(text, room=3000):
+    """The notes, or when they're long the latest entries that fit in `room` characters."""
+    if len(text) <= room:
+        return text
+    entries = re.split(r"(?m)^(?=## )", text)[1:]
+    if not entries:
+        return "…" + text[-room:]
+    shown = []
+    for e in reversed(entries):
+        if shown and sum(map(len, shown)) + len(e) > room:
+            break
+        shown.insert(0, e)
+    left = len(entries) - len(shown)
+    lead = f"({left} earlier {'note' if left == 1 else 'notes'} left out: `crew notes` shows all)\n\n" if left else ""
+    return lead + "".join(shown).strip()
+
+
+def show_files(files, limit=12):
+    shown = ", ".join(f"{p} ({w})" for p, w in files[:limit])
+    more = len(files) - limit
+    return shown + (f", and {more} more" if more > 0 else "")
+
+
 def main():
     parser = argparse.ArgumentParser(prog="crew", description=__doc__.split("\n\n")[0])
     parser.add_argument("--crew", help="the crew, when you're in more than one")
+    either = argparse.ArgumentParser(add_help=False)  # --crew after the command, too
+    either.add_argument("--crew", default=argparse.SUPPRESS, help="the crew, when you're in more than one")
     sub = parser.add_subparsers(dest="command")
-    sub.add_parser("who", help="your crew and its members")
-    tell = sub.add_parser("tell", help="send a message to a mate, or to all")
+    command = lambda name, help: sub.add_parser(name, parents=[either], help=help)
+    command("context", "the crew's shared context")
+    status = command("status", "say what you're on")
+    status.add_argument("text", nargs="+")
+    peek = command("peek", "a mate's screen and recent output")
+    peek.add_argument("mate")
+    peek.add_argument("--lines", type=int, default=40, help="lines of output above the screen (default 40)")
+    tell = command("tell", "send a message to a mate, or to all")
     tell.add_argument("mate")
     tell.add_argument("message", nargs="+")
-    reply = sub.add_parser("reply", help="answer the last message you got")
+    reply = command("reply", "answer the last message you got")
     reply.add_argument("message", nargs="+")
-    post = sub.add_parser("post", help="add a note to the crew's shared notes")
+    post = command("post", "add a note to the crew's shared notes")
     post.add_argument("note", nargs="+")
-    sub.add_parser("notes", help="read the shared notes")
-    sub.add_parser("inbox", help="the last messages to you")
+    command("notes", "read the shared notes")
+    command("who", "your crew, its members and their status")
+    command("inbox", "the last messages to you")
     args = parser.parse_args()
 
     me = os.environ.get("HC_TERMINAL_ID")
@@ -189,16 +307,91 @@ def main():
     mine = [c for c in load_crews() if any(x["address"] == me for x in c.get("members", []))]
     if not mine:
         fail("you're not in a crew; your person makes crews in Herdr's Crews panel")
-    command = args.command or "who"
+    command = args.command or "context"
 
     if command == "who":
         for crew in mine:
+            log = read_log(crew["id"])
             mode = "messages wait for your person's OK" if crew.get("hold") else "messages go when the mate is free"
             print(f'Crew "{crew["name"]}" ({mode}):')
             for x in crew["members"]:
                 tab = f' · "{x["tab"]}"' if x.get("tab") and x.get("tab") != x.get("space") else ""
                 you = "  (you)" if x["address"] == me else ""
                 print(f'  {x.get("name")} · {x.get("program")}{tab} · {x["address"]}{you}')
+                st = latest_status(log, x["address"])
+                if st:
+                    print(f"      on: {st[0]} ({ago(st[1])})")
+        print("\nCommands: context, status, peek, tell, reply, post, notes, inbox (`crew --help`).")
+        return
+
+    if command == "context":
+        crew = pick(mine, args.crew)
+        log = read_log(crew["id"])
+        cwds = worktrees()
+        mode = "messages wait for your person's OK" if crew.get("hold") else "messages go when the mate is free"
+        print(f'Crew "{crew["name"]}" ({mode})\n')
+        states = {x["address"]: checkout(cwds.get(x["address"])) for x in crew["members"]}
+        folders = {}  # folder -> addresses: mates in one folder share one checkout
+        for address, state in states.items():
+            if state:
+                folders.setdefault(state["top"], []).append(address)
+        touched = {}  # (repo, path) -> {folder: addresses}
+        for x in crew["members"]:
+            you = " (you)" if x["address"] == me else ""
+            state = states[x["address"]]
+            branch = f' · branch {state["branch"]}' if state else ""
+            print(f'{x.get("name")}{you} · {x.get("program")}{branch}')
+            st = latest_status(log, x["address"])
+            print(f"  status: {st[0]} ({ago(st[1])})" if st else "  status: none yet")
+            if state is None:
+                print("  checkout: not found (no terminal, or not in a git repository)")
+            else:
+                sync = [f"{state['ahead']} ahead" if state["ahead"] else "", f"{state['behind']} behind" if state["behind"] else ""]
+                sync = ", ".join(s for s in sync if s)
+                print(f"  folder: {state['top']}" + (f" ({sync} of its upstream)" if sync else ""))
+                shared = [name_of(crew, a) for a in folders[state["top"]] if a != x["address"]]
+                if shared:
+                    print(f"  shares this folder with {', '.join(shared)}: git can't tell whose changes are whose")
+                print(f"  changed: {show_files(state['files'])}" if state["files"] else "  changed: nothing uncommitted")
+                for path, _ in state["files"]:
+                    touched.setdefault((state["repo"], path), {}).setdefault(state["top"], []).append(x["address"])
+        # Only the same file in two checkouts: within one, every change shows for everyone in it.
+        both = [(path, [name_of(crew, a) for f in by.values() for a in f]) for (_, path), by in touched.items() if len(by) > 1]
+        if both:
+            print("\nChanged by more than one of you (talk before you touch these):")
+            for path, names in both:
+                print(f"  {path}: {', '.join(names)}")
+        try:
+            with open(notes_path(crew["id"]), encoding="utf-8") as f:
+                notes = f.read().strip()
+        except OSError:
+            notes = ""
+        print("\nShared notes:")
+        print(recent_notes(notes) if notes else '  none yet (`crew post "…"` adds one)')
+        said = [m for m in log if m.get("kind") in ("tell", "reply")][-8:]
+        print("\nRecent messages:")
+        if not said:
+            print("  none yet")
+        for m in said:
+            stamp = time.strftime("%H:%M", time.localtime(m.get("at", 0) / 1000))
+            print(f"  [{stamp}] {name_of(crew, m['from'])} → {name_of(crew, m['to'])} ({status_of(m, crew)}): {m['text']}")
+        return
+
+    if command == "status":
+        crew = pick(mine, args.crew)
+        text = words(args.text)
+        append(crew["id"], {"id": new_id(), "from": me, "to": "*", "kind": "status", "text": text[:200]})
+        print(f'Your status in "{crew["name"]}": {text[:200]}')
+        return
+
+    if command == "peek":
+        crew, address = find_mate(mine, me, args.mate, args.crew, allow_all=False)
+        out = run(["hc", "read", address, "--lines", str(max(0, min(args.lines, 400)))], timeout=20)
+        if out is None:
+            fail(f"couldn't read {name_of(crew, address)}'s screen (its terminal may have ended)")
+        text = ANSI.sub("", out).rstrip()
+        print(f"{name_of(crew, address)}'s screen, and up to {args.lines} lines above it (read-only; it wasn't interrupted):\n")
+        print(text if text else "(empty)")
         return
 
     if command == "tell":
@@ -255,7 +448,7 @@ def main():
             print("No messages to you yet.")
         for at, crew, m in sorted(shown, key=lambda x: x[0])[-10:]:
             stamp = time.strftime("%H:%M", time.localtime(at / 1000))
-            print(f"[{stamp}] {name_of(crew, m['from'])} ({status(m, crew)}): {m['text']}")
+            print(f"[{stamp}] {name_of(crew, m['from'])} ({status_of(m, crew)}): {m['text']}")
         return
 
 

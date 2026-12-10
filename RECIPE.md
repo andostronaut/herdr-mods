@@ -44,7 +44,8 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
   - The terminals (Herdr's `main` block), and on the right, hidden until a button opens it, a
     368px panel (280 to 900) holding one of: Files (file-explorer), Changes (git-panel),
     Artifacts (herdshelf: the worktree's notes, images, pages, tables and PDFs, newest first),
-    Crews (herdcrew: each crew's members, the messages waiting for your OK, and its talk),
+    Crews (herdcrew: each crew's members and their status, the messages waiting for your OK, its
+    talk and its latest notes),
     Search (project-search), PRs (branch-pr), Issues (branch-issue), Automations. 8px margin on
     the right.
   - The status row (28px): herdline's chips (the focused checkout's folder, branch, ↑ ↓,
@@ -75,7 +76,8 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
 - In Artifacts, a click opens the file in the tab's editor (once in a passing tab, twice to
   keep it, Alt for the other side), and the file the editor shows is lit.
 - In Crews, `+ Crew` pairs the agents you pick (or makes a crew of more) and introduces them;
-  they talk with the `crew` command. An agent's message waits for `Send` while the crew is on
+  they share their context and talk with the `crew` command (`context`, `status`, `peek`, `tell`,
+  `reply`, `post`). An agent's message waits for `Send` while the crew is on
   Hold, then arrives in its mate's terminal once the mate is free; `Auto` skips the wait.
 - A space's chevron folds its tabs and agents away, and a main checkout's worktrees with them;
   folded, it shows how many agents it hides, in the most urgent one's color.

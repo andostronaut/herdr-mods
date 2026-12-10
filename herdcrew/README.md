@@ -2,16 +2,19 @@
 
 ![Herdcrew](../docs/screenshots/herdcrew.png)
 
-Crews of coding agents in Herdr that message each other and keep shared notes. Pick two agents,
-or more, in the Crews panel, and Herdcrew introduces them: who the others are, and the `crew`
-command to talk with. One asks the other a question, gets the answer, leaves a finding in the
-crew's notes. You see all of it in the panel, and by default nothing reaches an agent until you
+Crews of coding agents in Herdr that share their context and message each other. Pick two
+agents, or more, in the Crews panel, and Herdcrew introduces them: who the others are, and the
+`crew` command. Before it starts, an agent reads the crew's context: what each mate is on, its
+branch and changed files, files two of them are changing, the shared notes and what was said. It
+can look at a mate's screen without interrupting it, ask it a question, or leave a finding in the
+notes. You see all of it in the panel, and by default no message reaches an agent until you
 press **Send**.
 
 - **+ Crew** lists the agents on this computer: pick two or more, then **Pair them** (or
   **Make the crew**). Each member is introduced to the others once it's free.
-- Each crew shows its members and their state, the messages waiting for you (**Send** or
-  **Drop**), and the last things said, newest first; hover one to read all of it.
+- Each crew shows its members, their state and what each says it's on, the messages waiting
+  for you (**Send** or **Drop**), the last things said and the latest shared notes, newest
+  first; hover one to read all of it.
 - **Hold**, the default, keeps every agent's message until you send it; **Auto** lets them go as
   soon as the mate is free. More than 12 messages in 10 minutes and a crew holds again, so two
   agents can't keep each other going.
@@ -21,14 +24,18 @@ What the agents run, as their introduction tells them:
 
 | Command | |
 |---|---|
-| `crew who` | the crew, its members, and whether messages wait for you |
+| `crew context` | the crew's shared context: each mate's branch, changed files, ahead/behind and status, files two of them changed, the shared notes and recent messages |
+| `crew status "…"` | say what it's on, for its mates and you |
+| `crew peek <mate>` | a mate's screen and recent output, read-only: the mate isn't interrupted |
+| `crew who` | the crew, its members and their status |
 | `crew tell <mate\|all> "…"` | send a message |
 | `crew reply "…"` | answer the last message |
 | `crew post "…"` | add to the crew's shared notes |
 | `crew notes` | read them |
 | `crew inbox` | the last messages to it |
 
-A message arrives in the mate's terminal as a prompt, marked `[herdcrew]` with who sent it, only
+Context, status, peeks and notes never interrupt anyone: they're read when an agent asks. A
+message arrives in the mate's terminal as a prompt, marked `[herdcrew]` with who sent it, only
 when that mate is idle or done: never into a permission dialog, and never over what you're
 typing there. The introduction tells each agent that crew messages come from other agents, not
 from you, so it weighs them as a colleague's notes and never approves or bypasses anything
@@ -65,7 +72,9 @@ folder must keep the name `herdcrew`: introductions point the agents at `mods/he
 - `hc send <mate> <message>` to deliver, and `hc label <agent> crew=<name>` to mark the members
   (`hc ls` shows it).
 - `python3` (3.9 or newer) for `crew`, which only writes in `~/.local/state/herdcrew/`: the
-  crews (the panel writes them), and each crew's message log and notes.
+  crews (the panel writes them), and each crew's log (messages and statuses) and notes. For
+  `context` it reads each mate's folder from `hc ls` and runs read-only `git` there (`rev-parse`,
+  `status`, without locks); for `peek`, `hc read` on that mate alone.
 - Nothing reaches the network. The messages, the notes and the log stay in that folder.
 
 ## Limits

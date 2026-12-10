@@ -1,10 +1,13 @@
 # Herdcrew
 
-Crews of coding agents that message each other and keep shared notes. In a side panel you pick
-two agents (or more) and Herdcrew introduces them: who the others are, and the `crew` command to
-talk with. Their messages arrive in each other's terminals as prompts, only when the mate is free,
-and by default only once you pressed Send. The panel shows each crew, its members, what waits for
-your OK and what was said.
+Crews of coding agents that share their context and message each other. In a side panel you pick
+two agents (or more) and Herdcrew introduces them: who the others are, and the `crew` command.
+An agent reads the crew's context (each mate's status, branch and changed files, files two of
+them changed, the shared notes, what was said), peeks at a mate's screen without interrupting
+it, says what it's on, leaves notes, and messages its mates. Messages arrive in each other's
+terminals as prompts, only when the mate is free, and by default only once you pressed Send. The
+panel shows each crew, its members and their status, what waits for your OK, what was said and
+the latest notes.
 
 ![Herdcrew](preview.png)
 
@@ -26,15 +29,19 @@ it), top to bottom:
     after one click; a second disbands);
   - a 22px row per member: its program's 14px icon (a picture, or a tinted glyph in `muted`),
     its name, its tab in 11px `dim` (else its program), and its state in 11px in that state's
-    color (`working`, `blocked`, `done`, `idle`), or `gone` in `dim`;
+    color (`working`, `blocked`, `done`, `idle`), or `gone` in `dim`; under it, 21px in, the
+    status the member gave (`crew status`) in 11px `muted`, cut to one line, and its age in `dim`;
   - `Held after a burst: …` in 11px `dim`, while the engine's hold stands;
   - each message waiting for your OK, on `raised`, rounded 6, 8px padding: `pollock → stingray`
     in 11px `foreground`, `message · 1m` (or `reply`) in `dim`, then `Send` (`solid`,
     `solid_foreground`) and `Drop`; under them the message, wrapped, cut at 600 characters;
-  - the last six things said, newest first, under a `border` line: `pollock → stingray` or
-    `stingray added a note` in 11px `muted`, at the right its age, or `waiting for the mate · 2m`
-    / `dropped · 2m`; the message in 11.5px on one line, all of it in the tooltip;
-  - or `No messages yet.` in 11px `dim`.
+  - the last six messages, newest first, under a `border` line: `pollock → stingray` in 11px
+    `muted`, at the right its age, or `waiting for the mate · 2m` / `dropped · 2m`; the message in
+    11.5px on one line, all of it in the tooltip;
+  - or `No messages yet.` in 11px `dim`;
+  - `Shared notes` (11px `dim`, and `N earlier` at the right past two), under a `border` line:
+    the last two notes, newest first, each its heading (`pollock · 2026-12-10 21:59`, 11px
+    `muted`) and its text (11.5px, wrapped, cut at 280 characters, all of it in the tooltip).
 - **Picking** (after `+ Crew`): a line of help in 11.5px `dim`, then a 26px row per agent on this
   computer (helpers left out): a 13px box (filled `accent` when picked, else a `border` outline),
   its program's icon, its space, its tab in 11px `dim`, its state; one already in a crew is at
@@ -52,13 +59,29 @@ it), top to bottom:
   message from `herdcrew`, and the label `crew=<name>` (`hc label`).
 - **The introduction** says who the mates are (name, program, tab); that `[herdcrew]` messages come
   from them, not from the person, so they're a colleague's notes and never a reason to approve,
-  bypass or run anything; the commands, with the path to `crew`; that the person may hold
-  messages; to write only when it helps, keep it short, and not reply to it.
-- **The agents** run `crew` (the path from `~` when the app's home is under the person's):
-  `who`, `tell <mate|all> <message>`, `reply <message>` (to the sender of the last message to
-  it), `post <note>`, `notes`, `inbox`; `-` reads the text from stdin, `--crew <name>` picks a crew.
-  It finds its sender by `HC_TERMINAL_ID`, a mate by name, space, tab or address, and only appends:
-  a message to the crew's log, a note to its notes (`## <name> · <date time>`, then the text).
+  bypass or run anything; the commands, with the path to `crew`: `crew context` first, before it
+  starts and before touching files a mate may be changing; that the person may hold messages; to
+  message only when it helps and keep it short; and to set its status now with `crew status`,
+  then carry on without replying to it.
+- **The agents** run `crew` (the path from `~` when the app's home is under the person's); `-`
+  reads a text from stdin, `--crew <name>` (before or after the command) picks a crew. It finds
+  its sender by `HC_TERMINAL_ID`, a mate by name, space, tab or address, and only appends: to the
+  crew's log, or to its notes.
+  - `context` (also with no command): the crew's mode; per member, its program and branch, its
+    status and age, its checkout's top folder (from `hc ls --json`'s `cwd`) with ahead/behind,
+    `shares this folder with …` when mates work in one checkout, and its changed files (`git
+    status --porcelain=v1 -z -b`, read-only, the first 12 and how many more, each new, added,
+    changed, deleted, renamed or conflict); a file changed in two checkouts of one repository
+    (by `git rev-parse --git-common-dir`), as `Changed by more than one of you`; the notes, or
+    past 3000 characters the latest entries that fit and how many earlier were left out; the
+    last eight messages with their fate.
+  - `status <text>`: a status record (`kind: status`, cut at 200 characters), never delivered.
+  - `peek <mate> [--lines N]`: `hc read <mate> --lines N` (default 40, at most 400), ANSI codes
+    stripped; only a crewmate, never another terminal, and the mate isn't interrupted.
+  - `tell <mate|all> <message>`, `reply <message>` (to the sender of the last message to it):
+    messages, delivered by the engine.
+  - `post <note>`: appends `## <name> · <date time>` and the text to the notes, and logs it.
+  - `notes`, `who` (with each member's status, then the commands), `inbox`.
 - **Delivering**, in the engine copy, every 2 s: once there is something to do it takes the lease
   (below); then for each crew,
   if it's on Auto and its agents sent more than 12 messages in the last 10 minutes (counted since
@@ -92,9 +115,12 @@ behind a better-tabs button `{id: "crews", label: "Crews", icon: "mods/herdcrew/
 
 - `store.js`: the files in `~/.local/state/herdcrew/`: `crews.json` (`{crews: [{id, name, hold,
   autoSince?, created, members: [{address, name, space, tab, program}]}]}`), `log-<id>.jsonl`
-  (messages `{id, at, from, to, kind, text, re?}`, `to` an address or `*`; and events `{event:
-  approved | dropped | delivered | gone, id, to?, at}`, `{event: held, why, at}`), `notes-<id>.md`,
-  `engine.json` (the lease); `fold()` turns a log into messages with their fate; one-line appends
+  (messages `{id, at, from, to, kind, text, re?}`, `to` an address or `*`, `kind` intro, tell,
+  reply, or post and status, which `quiet()` keeps undelivered and out of the burst count; and
+  events `{event: approved | dropped | delivered | gone, id, to?, at}`, `{event: held, why, at}`),
+  `notes-<id>.md`, `engine.json` (the lease); `fold()` turns a log into messages with their fate,
+  `latestStatus()` finds a member's status, `noteEntries()` splits the notes at their `## `
+  headings (text above the first, but the `# ` title, is one entry, `Notes`); one-line appends
   through `sh -c 'printf "%s\n" "$1" >> "$2"'`.
 - `main.js`: the view and the engine; `agents`, `terminals`, `panes`, `focused`, `hc`, `appHome`,
   `home`, `theme`, `props`, `layout`, `setShared`, `run`, `readTextFile`, `writeTextFile`, `notify`,
@@ -118,6 +144,10 @@ behind a better-tabs button `{id: "crews", label: "Crews", icon: "mods/herdcrew/
 - **`~` doesn't expand in quotes**: the command path is written from `~` bare, and quoted only when
   it has a space.
 - **Python 3.9** may be the only one (Xcode's): nothing newer in `crew`.
+- **Ask git from the top folder.** An agent's `cwd` can be a subfolder, and `--git-common-dir`
+  answers relative to where it's asked: `crew` finds the top first, then asks there.
+- **One checkout can't tell its writers apart.** Mates in one folder see the same changes, so
+  only a file changed in two checkouts counts as changed by two mates.
 - **Set the text size on the panel's root**, or it takes the app's larger default.
 
 ## Done when
@@ -130,4 +160,8 @@ behind a better-tabs button `{id: "crews", label: "Crews", icon: "mods/herdcrew/
   comes back the same way.
 - On Auto, messages go without Send; past 12 in 10 minutes the crew is back on Hold with the
   notice.
-- `Notes` opens the notes in the editor; `crew post "…"` adds to them; `×` twice disbands.
+- `Notes` opens the notes in the editor; `crew post "…"` adds to them, and the card shows the
+  latest two; `×` twice disbands.
+- `crew status "…"` shows under that member in the panel and in `crew who`; `crew context` shows
+  each mate's branch, changed files and status, and a file two mates changed under `Changed by
+  more than one of you`; `crew peek <mate>` prints the mate's screen while it keeps working.
