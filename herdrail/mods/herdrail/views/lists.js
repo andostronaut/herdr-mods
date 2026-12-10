@@ -2,7 +2,7 @@
 // each space's tabs and agents under it, and Agents. With `combined: false` in the settings: the
 // two lists one above the other, as two blocks of this mod would draw them.
 import { v_flex, h_flex } from "gpui-base";
-import { theme } from "herdr";
+import { theme, props } from "herdr";
 // Herdrail: reads and writes go through source.js, so a demo copy can stand in for them.
 import { focused, setAgentOrder, demo, store } from "./source.js";
 import { Spaces } from "./spaces.js";
@@ -31,8 +31,9 @@ export class Lists {
 
   render() {
     const t = theme();
-    // Herdrail: a demo copy draws the expanded list and the rail side by side (views/demo.js).
-    if (demo()) return this.demo(t);
+    // Herdrail: `demo` draws views/demo.js's made-up world as the list and rail normally do;
+    // with `pair` too, the expanded list and the rail side by side, for Herdrail's preview.
+    if (demo() && props()?.pair) return this.demo(t);
     const root = this.frame(t).on_size_change((size, cx) => this.spaces.resized(size, cx));
     // Herdrail: folded, the rail of machine cards, space squares and agents (views/rail.js);
     // upstream drew both lists there, as numbers.
@@ -44,8 +45,8 @@ export class Lists {
     return v_flex().id("herdrail-lists").size_full().min_h(0).bg(t.chrome).text_size(TEXT.body);
   }
 
-  // Herdrail: the demo, `props.demo`: the expanded list (268px) and the rail (76px, as on
-  // macOS) side by side on the theme's background, for screenshots such as the preview.
+  // Herdrail: `demo` with `pair`: the expanded list (268px) and the rail (76px, as on macOS)
+  // side by side on the theme's background, for screenshots such as Herdrail's preview.
   demo(t) {
     const panel = (id, width, child) =>
       v_flex()

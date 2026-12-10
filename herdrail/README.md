@@ -65,13 +65,14 @@ Everything else is Better Sidebar's: its settings in `mod.json`, its other views
 
 ## Demo
 
-`"demo": true` in the props draws made-up spaces, agents and pull requests: the expanded list
-beside the rail, as in the picture above. A demo copy runs nothing and writes nothing, so it
-leaves your sidebar, its saved choices and Herdr's state alone. Open one in a tab for
-screenshots:
+`"demo": true` in the props draws made-up spaces, agents and pull requests, expanded or folded
+as the block's width says (Herdgrid's preview uses it in its sidebar). Add `"pair": true` for
+the expanded list beside the rail, as in the picture above. A demo copy runs nothing and writes
+nothing, so it leaves your sidebar, its saved choices and Herdr's state alone. Open the pair in
+a tab for screenshots:
 
 ```sh
-herdr-app do tab.new '{"mod":"herdrail","props":{"view":"lists","demo":true}}'
+herdr-app do tab.new '{"mod":"herdrail","props":{"view":"lists","demo":true,"pair":true}}'
 ```
 
 ## What it runs

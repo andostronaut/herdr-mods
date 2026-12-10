@@ -10,6 +10,14 @@ parts, and the original notices are kept here as the licenses require.
 | `herdline/mods/herdline/status.js` (the chips, `where`, `parseStatus`, `reveal`) | [session-bar](https://github.com/cybertron288/herdr-mods/tree/main/session-bar) at `2ac65c0` | MIT | (c) 2026 cybertron288 |
 | `new-worktree/mods/new-worktree/*.svg` (`git-branch`, `cloud`) and `herdline/mods/herdline/*.svg` (`folder`, `git-branch`, `arrow-up`, `arrow-down`, `pencil`, `plus`, `archive`, and `triangle-exclamation-point` as `triangle-alert`) | [Lucide](https://lucide.dev) icons at `c7977ad` | ISC, with some icons from Feather under MIT (`LICENSE-lucide.txt` beside them) | (c) 2026 Lucide Icons and Contributors; (c) 2013-present Cole Bemis |
 | `herdrail/mods/herdrail/`, all but `views/rail.js` | [Better Sidebar](https://github.com/munza/herdr-mods/tree/main/better-sidebar) at `35425e6`, which adapts code and icons from Herdr's shipped spaces and agents mods | Apache-2.0 (`LICENSE-better-sidebar.txt` and `NOTICE-better-sidebar.txt` beside it) | Copyright 2026 Tawsif Aqib; the Herdr authors |
+| `layouts/herdgrid.json` | Herdr's `main` layout, 0.1.21, cloned and changed | Apache-2.0 | the Herdr authors |
+| `mods/herdgrid-new-menu/`, `mods/herdgrid-menu/` | Herdr's shipped `new-menu` and `menu`, 0.1.21 | Apache-2.0 (`LICENSE-herdr.txt` beside each) | the Herdr authors |
+| `mods/file-explorer/`, `git-panel/`, `git-diff/`, `project-search/`, `go-to-file/`, `file-editor/`, `editor-links/` | [herdr-powertools](https://github.com/stefanoginella/herdr-powertools) at `25cb4bc`, unchanged | Apache-2.0 (`mods/herdr-powertools.LICENSE`, `.NOTICE`) | Copyright 2026 Stefano Ginella |
+| `mods/back-and-forward/` | herdr-powertools at `25cb4bc`, unchanged | MIT (`LICENSE` in its folder) | (c) 2026 PostHog Inc. |
+| `mods/better-tabs/`, `mods/branch-pr/`, `mods/branch-issue/`, `helpers/` | [munza/herdr-mods](https://github.com/munza/herdr-mods) at `35425e6` | Apache-2.0 (`mods/munza-herdr-mods.LICENSE`, `.NOTICE`) | Copyright 2026 Tawsif Aqib |
+| `mods/cria-dock-badge/` | [herdr-cria](https://github.com/gsydler/herdr-cria) at `382ec64`, unchanged | Apache-2.0 (`mods/herdr-cria.LICENSE`, `.NOTICE`) | the herdr-cria authors (gsydler) |
+| `mods/usage-status/` | [herdr-usage-status](https://github.com/werlang/herdr-usage-status) at `f599fa2` | MIT (`mods/herdr-usage-status.LICENSE`) | (c) 2026 Pablo Werlang |
+| `mods/automations/` | [herdr-automations](https://github.com/DnzzL/herdr-automations) at `05e4629`, unchanged | MIT (`mods/herdr-automations.LICENSE`) | (c) 2026 Thomas Legrand |
 
 ## Apache-2.0 (Herdr's shipped mods)
 
@@ -30,6 +38,15 @@ notice [`NOTICE-better-sidebar.txt`](herdrail/mods/herdrail/NOTICE-better-sideba
 copied from munza/herdr-mods. Its files were modified: renamed for Herdrail, in compact sizes,
 with the space menu named by a prop, and with the rail in `views/rail.js`, which is this
 repository's own (MIT).
+
+## Herdgrid's other mods
+
+The mods in [`mods/`](mods) are copies of their authors' published mods, at the commits above,
+with their licenses and notices beside them. Changed: `better-tabs` (its `+` opens
+`herdgrid-new-menu`, one `Local:` line in `views/tab-bar.js`), `usage-status` (its bar draws only
+the gauge, `Local:` in `render()`), and Herdr's `new-menu` and `menu`, copied as
+`herdgrid-new-menu` and `herdgrid-menu` so their New worktree opens `new-worktree`. The rest are
+unchanged. `layouts/herdgrid.json` is a changed clone of Herdr's `main` layout (Apache 2.0).
 
 ## MIT license text (session-bar)
 

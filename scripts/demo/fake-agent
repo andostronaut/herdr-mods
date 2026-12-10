@@ -1,0 +1,15 @@
+#!/bin/sh
+# A stand-in agent for the demo stage, named after the program it plays (claude, codex):
+# `<name> <state> <title> [screen line…]`. It prints the lines, sets the terminal's title,
+# reports its state to Herdr (OSC 7501, as agents do) and waits. The idea is herdr-t3's.
+app=$(basename "$0") state=$1 title=$2
+shift 2
+printf '\033]2;%s\007' "$title"
+for line in "$@"; do printf '%s\n' "$line"; done
+msg=$(printf '%s' "$title" | base64 | tr -d '\n')
+if [ "$state" = blocked ]; then
+  printf '\033]7501;state=blocked:kind=permission:app=%s:msg=%s\033\\' "$app" "$msg"
+else
+  printf '\033]7501;state=%s:app=%s:msg=%s\033\\' "$state" "$app" "$msg"
+fi
+exec sleep 86400
