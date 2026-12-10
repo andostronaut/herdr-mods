@@ -135,8 +135,8 @@ Mods, by source:
   `cria-dock-badge`.
 - [herdr-usage-status](https://github.com/werlang/herdr-usage-status) at `f599fa2` (MIT):
   `usage-status`, drawing only the gauge (`Local:` in `render()`), and naming the signed-in
-  account after Claude and Codex in its panel (`Local:`: `account()` in `usage.py` and
-  `codex-usage.py`, and `detailsSection`'s `account`).
+  account after Claude, Codex and GitHub Copilot in its panel (`Local:`: `account()` in
+  `usage.py`, `codex-usage.py` and `copilot-usage.mjs`, and `detailsSection`'s `account`).
 - [herdr-automations](https://github.com/DnzzL/herdr-automations) at `05e4629` (MIT):
   `automations`.
 - Herdr's own (Apache 2.0), copied because shipped mods are read-only: `herdgrid-new-menu`
@@ -174,7 +174,8 @@ agent.focus`; for Artifacts, read-only `git` and `sh` with `date -r`; for Crews,
   `mod-manager` mod installed (Herdgrid has none), it also shows a Mods button and checks
   herdr.dev's mods index and GitHub's API for updates once a day. The account it names is read
   on this computer: Claude Code's `oauthAccount.emailAddress` in `~/.claude.json`, Codex's id
-  token in `auth.json`.
+  token in `auth.json`, the Copilot CLI's `last_logged_in_user` in `~/.copilot/config.json` (a
+  GitHub login). OpenCode and Antigravity keep no account it can read, so their rows show none.
 - **Writing a commit message sends the diff.** git-panel's write button runs `claude -p` or
   `codex exec` with the staged diff in the prompt, so the diff goes to that program's provider.
 - **Key commands reach shown blocks only.** A block's mod starts the first time it shows, and

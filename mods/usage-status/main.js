@@ -635,7 +635,7 @@ export default class UsageStatus extends View {
     const rows = quota.unlimited ? [] : [
       this.detailsRow(t, "Premium", 100 - (quota.remaining ?? 100), `${quota.used ?? 0} of ${quota.entitlement ?? 0} used`),
     ];
-    return this.detailsSection(t, "icons/copilot.svg", t.muted, "GitHub Copilot", status, rows);
+    return this.detailsSection(t, "icons/copilot.svg", t.muted, "GitHub Copilot", status, rows, false, null, provider.data.account);
   }
 
   opencodeDetails(t) {
