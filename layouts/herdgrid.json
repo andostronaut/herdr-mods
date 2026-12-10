@@ -330,6 +330,7 @@
             "mod": "better-tabs",
             "props": {
               "buttonLabels": false,
+              "bottomBorder": false,
               "rememberPanels": {
                 "container": "panel",
                 "stack": "panel-body"

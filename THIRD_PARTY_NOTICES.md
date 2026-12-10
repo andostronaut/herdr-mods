@@ -44,7 +44,8 @@ repository's own (MIT).
 The mods in [`mods/`](mods) are copies of their authors' published mods, at the commits above,
 with their licenses and notices beside them. Changed: `better-tabs` (its `+` opens
 `herdgrid-new-menu`, one `Local:` line in `views/tab-bar.js`; with `buttonLabels: false` its toolbar
-draws icons alone, `Local:` in `views/menu.js` and `views/arrangement.js`), `back-and-forward` (its
+draws icons alone, `Local:` in `views/menu.js` and `views/arrangement.js`; with `bottomBorder:
+false` its bar has no line under it, `Local:` in `views/tab-bar.js`), `back-and-forward` (its
 `top` prop places the arrows in a top bar, `Local:` in `render()`), `better-alerts` (it sets no Dock
 badge, `Local:` in `updateBadge`), `usage-status` (its bar draws only the gauge, `Local:` in
 `render()`, with `hairline` and `anchor` props for its place in the footer, and its panel names the

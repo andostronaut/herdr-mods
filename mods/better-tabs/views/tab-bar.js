@@ -1,7 +1,7 @@
 // The bar: tabs that wrap onto more lines, the + after them, then the toolbar and ⋮.
 import { div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings } from "herdr";
+import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings, props } from "herdr";
 import { find } from "../actions/engine.js";
 import { TEXT, Icon, IconButton, DropLine } from "./ui.js";
 
@@ -199,8 +199,9 @@ export const tabBarMethods = {
       .gap(TAB_GAP)
       .items_start()
       .bg(t.chrome)
-      .border_b(1)
-      .border_color(t.border)
+      // Local: `bottomBorder: false` in the block's props draws the bar without its bottom line,
+      // for a layout whose panes have frames of their own.
+      .when(props()?.bottomBorder !== false, (el) => el.border_b(1).border_color(t.border))
       .on_size_change((size, cx) => {
         if (this.width !== size.width) {
           this.width = size.width;

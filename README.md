@@ -112,7 +112,7 @@ The others in [mods/](mods), as their authors published them (changes say `Local
 | file-editor | herdr-powertools | An editor pane beside the terminal: tabs, two sides, previews of Markdown, images, PDF, CSV, SVG and HTML |
 | editor-links | herdr-powertools | Cmd-click on a path in a terminal opens it in file-editor |
 | back-and-forward | herdr-powertools | Back and forward through the spaces and tabs you looked at, before the sidebar's fold button |
-| better-tabs | munza/herdr-mods | The tab bar: draggable tabs that name themselves, and the panel buttons, here as icons (`buttonLabels: false`); its + opens herdgrid-new-menu |
+| better-tabs | munza/herdr-mods | The tab bar: draggable tabs that name themselves, and the panel buttons, here as icons (`buttonLabels: false`) over no bottom line (`bottomBorder: false`); its + opens herdgrid-new-menu |
 | branch-pr | munza/herdr-mods | The PRs panel: the branch's and the repo's pull requests, checks, comments, files, merge and close |
 | branch-issue | munza/herdr-mods | The Issues panel: the branch's Linear issues, their state, comments and worktrees |
 | cria-dock-badge | herdr-cria | How many agents wait on you, sub-agents too, on Herdr's Dock icon |
