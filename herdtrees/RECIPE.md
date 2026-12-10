@@ -1,13 +1,13 @@
-# New Worktree
+# Herdtrees
 
-A New worktree dialog for Herdr with four ways to make one: **Random** names the folder, and
+Herdtrees, a New worktree dialog for Herdr with four ways to make one: **Random** names the folder, and
 so the space, after a sea creature (`pollock`, `stingray`…) as Orca does, and the branch after
 it, with no prefix; **Prefixed** takes a name for the folder and puts your prefix (`you/`) in
 front of it for the branch; **Manual** takes the branch as typed and names the folder after
 it, like Herdr's own dialog; **Branch** lists the repo's local and remote branches to check
 one out, or to go to the worktree one is already in.
 
-![New Worktree](preview.png)
+![Herdtrees](preview.png)
 
 ## What you see
 
@@ -79,14 +79,14 @@ It shows no agents: the dialog looks the same whether agents are working, blocke
 idle.
 
 **Opening.** The palette entry `New Worktree…` (group Git) and the key in `keys.json`,
-`cmd-shift-n`, run `mod.open {name: "new-worktree"}`; running it again closes the dialog, and
+`cmd-shift-n`, run `mod.open {name: "herdtrees"}`; running it again closes the dialog, and
 so does Esc. The field has the keyboard. A menu can open the dialog with
-`openOverlay({mod: "new-worktree", kind: "dialog", width: 540, height: 360, props: {space, folder}})`.
+`openOverlay({mod: "herdtrees", kind: "dialog", width: 540, height: 360, props: {space, folder}})`.
 
 **Modes.** Clicking a segment, or Tab anywhere in the dialog, changes the mode (Tab goes
 Random → Prefixed → Manual → Branch → Random, Shift-Tab the other way), keeps the text and
 gives the field the keyboard. Not while it works. The mode is saved in shared state
-`new-worktree` as `{mode}`, and the next dialog opens in it; the first time, Random.
+`herdtrees` as `{mode}`, and the next dialog opens in it; the first time, Random.
 
 **Which repo.** Opened with props `{space, folder}`, the dialog works for that space, else
 for the shown one. It tries these folders in order and takes the first inside a git repo:
@@ -176,37 +176,37 @@ view.
 A mod, no layout. The folder, as herdr.dev/mods lists it:
 
 ```text
-new-worktree/
+herdtrees/
   RECIPE.md      this brief
   preview.png    the screenshot
   README.md      for people; not needed to build
   keys.json      the key it expects
-  mods/new-worktree/
+  mods/herdtrees/
     mod.json  main.js  dialog.js  git.js
     git-branch.svg  cloud.svg
     LICENSE-herdr.txt  LICENSE-lucide.txt
 ```
 
-`mods/new-worktree/mod.json`:
+`mods/herdtrees/mod.json`:
 
 ```json
 {
   "place": "none",
-  "title": "New Worktree",
+  "title": "Herdtrees",
   "overlay": { "kind": "dialog", "width": 540, "height": 360 },
   "palette": [
     {
       "title": "New Worktree…",
       "command": "mod.open",
-      "args": { "name": "new-worktree" },
+      "args": { "name": "herdtrees" },
       "group": "Git",
-      "words": "worktree branch orca random prefix space checkout"
+      "words": "herdtrees worktree branch orca random prefix space checkout"
     }
   ]
 }
 ```
 
-`keys.json`: `{ "global": { "cmd-shift-n": "mod.open:new-worktree" } }`.
+`keys.json`: `{ "global": { "cmd-shift-n": "mod.open:herdtrees" } }`.
 
 **Props.** None from the key or the palette: `mod.open` opens the dialog as an overlay. A
 menu's `openOverlay` can pass `{space, folder}`. Herdr adds `overlay`, the id it closes
@@ -257,12 +257,12 @@ this computer) and `space.select {id}`.
 - `sh -c 'printf %s "$HOME"'`, on another machine only.
 
 It reads `<app home>/settings.json` for `worktrees.directory` (default
-`~/.herdr/worktrees`) and keeps the mode in shared state `new-worktree`. It reaches the
+`~/.herdr/worktrees`) and keeps the mode in shared state `herdtrees`. It reaches the
 network only through `git fetch`, when `↻ fetch` is clicked; `git worktree add` runs the
 repo's hooks, which can.
 
 **Art.** Two Lucide icons (ISC, `LICENSE-lucide.txt`), drawn with
-`svg("mods/new-worktree/<name>.svg")`, so they take the text color. Each file is one line,
+`svg("mods/herdtrees/<name>.svg")`, so they take the text color. Each file is one line,
 this wrapper:
 
 ```svg
@@ -294,7 +294,7 @@ cloud.svg           <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9"
 - **The field isn't drawn until the repo is found.** Give it the keyboard again after
   (`cx.timer.after`).
 - **Handle Esc in the view too**, as Herdr's own `worktree` dialog does.
-- **The folder must be called `new-worktree`.** The icons are read from `mods/new-worktree/`.
+- **The folder must be called `herdtrees`.** The icons are read from `mods/herdtrees/`.
 - **Pass `machine` to `space.new` every time**, `""` for this computer: left out, Herdr
   picks a default (the focused space's machine for keys and clicks), which may not be the
   repo's.
@@ -315,7 +315,7 @@ cloud.svg           <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9"
 
 ## Done when
 
-- `herdr-app check ~/.config/herdr-app/mods/new-worktree` passes.
+- `herdr-app check ~/.config/herdr-app/mods/herdtrees` passes.
 - `cmd-shift-n` opens the dialog and pressing it again closes it; the palette's
   `New Worktree…` opens it too.
 - In a repo, the dialog says `New worktree of <repo>` with the four segments, the mode

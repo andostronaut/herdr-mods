@@ -88,7 +88,7 @@ done
 cat <<MSG
 
 Done. Show Herdgrid with ctrl-shift-l, or: herdr-app do layout.switch '{"name":"herdgrid"}'
-Its mods expect the keys in keys.json: add them to $home_dir/keys.json (new-worktree's
-cmd-shift-n is also in new-worktree/keys.json). herdline and herdrail are in the layout already;
+Its mods expect the keys in keys.json: add them to $home_dir/keys.json (herdtrees'
+cmd-shift-n is also in herdtrees/keys.json). herdline and herdrail are in the layout already;
 on their own, see their READMEs.
 MSG
