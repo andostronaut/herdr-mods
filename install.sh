@@ -60,5 +60,6 @@ done
 cat <<MSG
 
 Done. Add each mod's keys from its folder's keys.json to $home_dir/keys.json
-(worktrees: cmd-shift-n), or open it from the palette.
+(new-worktree: cmd-shift-n), or open it from the palette. worktree-status has no
+keys: put its block in a status row of your layout (see its README).
 MSG

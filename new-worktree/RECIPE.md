@@ -1,22 +1,17 @@
-# worktrees
+# New Worktree
 
-Git worktrees in Herdr, in two parts. A New worktree dialog with four ways to make one:
-**Random** names the folder, and so the space, after a sea creature (`pollock`,
-`stingray`…) as Orca does, and the branch after it, with no prefix; **Prefixed** takes a
-name for the folder and puts your prefix (`you/`) in front of it for the branch; **Manual**
-takes the branch as typed and names the folder after it, like Herdr's own dialog; **Branch**
-lists the repo's local and remote branches to check one out, or to go to the worktree one is
-already in. And a row of status chips: the worktree the focused pane is in, its branch,
-commits to push and pull, changed, staged and conflicted files, and stashes.
+A New worktree dialog for Herdr with four ways to make one: **Random** names the folder, and
+so the space, after a sea creature (`pollock`, `stingray`…) as Orca does, and the branch after
+it, with no prefix; **Prefixed** takes a name for the folder and puts your prefix (`you/`) in
+front of it for the branch; **Manual** takes the branch as typed and names the folder after
+it, like Herdr's own dialog; **Branch** lists the repo's local and remote branches to check
+one out, or to go to the worktree one is already in.
 
-![worktrees](preview.png)
+![New Worktree](preview.png)
 
 ## What you see
 
-The preview uses a made-up repo, `acme-web`: the chips on top, then the dialog in each of
-its four modes.
-
-### The dialog
+The preview uses a made-up repo, `acme-web`: the dialog in each of its four modes.
 
 A dialog overlay, 540 × 360, inside the frame Herdr draws for dialogs. The mod fills it:
 16px padding, 10px between rows, 13px text, on the theme's `popover`. Top to bottom:
@@ -78,45 +73,20 @@ While it looks for the repo, rows 2 to 4 are one `…` in `muted`. Outside git t
 `<folder> is not in a git repository.` in `muted`, `~` for home. If the lookup itself fails
 (no `git`, say), its error shows in `blocked` instead.
 
-### The status chips
-
-A row filling its block: 8px side padding, 4px gaps, centered vertically, 12px `muted`
-text, clipped, and no background of its own, so the row's shows through. Each chip is 20px
-high, with 7px side padding, 5px gaps, 5px corners, 11.5px text and an 11px icon first, the
-icon in the chip's color unless the table gives it one. Left to right, each only when it
-has something to show:
-
-| Chip | Icon | Color | Text | Tooltip |
-|---|---|---|---|---|
-| worktree | `folder`, `accent` | `foreground` | the checkout's folder name, at most 180px | `Worktree of <repo> · <path> · click to copy`, the first part only in a linked worktree, `~` for home |
-| branch | `git-branch`, `accent` | `foreground` | the branch, at most 260px (140px when narrow) | `Tracks <upstream> · click to copy`, or `Click to copy` |
-| ahead | `arrow-up` | `ansi6` | the number of commits to push | `<n> to push · open Changes` |
-| behind | `arrow-down` | `ansi4` | the number of commits to pull | `<n> to pull · open Changes` |
-| changed | `pencil` | `ansi11` (else `ansi3`) | the number of changed files, untracked included | `<n> uncommitted (<u> untracked) · open Changes` |
-| staged | `plus` | `ansi2` | the number of staged files | `<n> staged` |
-| conflicts | `triangle-alert` | `ansi1` | the number of conflicted files | `<n> with conflicts · open Changes` |
-| stashes | `archive` | `dim` | the number of stashes | `<n> stash` or `<n> stashes` |
-
-Under 420px wide, staged and stashes are hidden and the branch is cut at 140px. Until git
-answers, and outside git, the worktree chip shows the focused folder's name (`~` for home)
-and the branch chip whatever branch Herdr itself reports for the pane or space, if any.
-
 ## How it behaves
 
-Neither part shows agents: the dialog and the chips look the same whether agents are
-working, blocked, done or idle.
-
-### The dialog
+It shows no agents: the dialog looks the same whether agents are working, blocked, done or
+idle.
 
 **Opening.** The palette entry `New Worktree…` (group Git) and the key in `keys.json`,
-`cmd-shift-n`, run `mod.open {name: "worktrees"}`; running it again closes the dialog, and
+`cmd-shift-n`, run `mod.open {name: "new-worktree"}`; running it again closes the dialog, and
 so does Esc. The field has the keyboard. A menu can open the dialog with
-`openOverlay({mod: "worktrees", kind: "dialog", width: 540, height: 360, props: {space, folder}})`.
+`openOverlay({mod: "new-worktree", kind: "dialog", width: 540, height: 360, props: {space, folder}})`.
 
 **Modes.** Clicking a segment, or Tab anywhere in the dialog, changes the mode (Tab goes
 Random → Prefixed → Manual → Branch → Random, Shift-Tab the other way), keeps the text and
 gives the field the keyboard. Not while it works. The mode is saved in shared state
-`worktrees` as `{mode}`, and the next dialog opens in it; the first time, Random.
+`new-worktree` as `{mode}`, and the next dialog opens in it; the first time, Random.
 
 **Which repo.** Opened with props `{space, folder}`, the dialog works for that space, else
 for the shown one. It tries these folders in order and takes the first inside a git repo:
@@ -201,67 +171,34 @@ and `↻ fetch` while it fetches. The only motion: the braille spinner beside `f
 `working…` (`⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`, 90 ms a frame), and the list scrolling to keep the chosen row in
 view.
 
-### The status chips
-
-**Which checkout.** The focused pane's folder, on the shown space's machine. A focused
-terminal that isn't in a pane (a layout terminal block, a window) uses its own folder and
-the machine in its address (`vps/t7` runs on `vps`). With no folder, the shown space's.
-
-**Reading git.** In that folder, with `--no-optional-locks -c core.fsmonitor=false`:
-`rev-parse --show-toplevel`, `rev-parse --path-format=absolute --git-common-dir` and
-`rev-parse --absolute-git-dir`, then `status --porcelain=v1 -z -b --untracked-files=normal`
-and `rev-list --walk-reflogs --count refs/stash`. From the status's `## ` record: the
-branch (`detached` for a detached HEAD), the upstream, ahead and behind. Every other record
-of 4 characters or more counts as changed, and also as untracked when it starts `??`, as a
-conflict when its two status letters hold a `U` or are `AA` or `DD`, and otherwise as
-staged when its first letter isn't a space. The worktree is the top level's folder name;
-it is linked when the common dir's checkout isn't the top level, and its repo is named as
-in the dialog. Outside git there is no git state.
-
-**When it reads.** When the focused folder or machine changes (looked at each time it
-draws), every 8 s, and, on this machine, when anything changes under the top level, or
-under the git dir when that lies outside it, as a linked worktree's does: 600 ms after a
-change, it reads again. One read runs at a time; a change during it queues one more.
-
-**Clicks and hovers.** Every chip shows its tooltip on hover. The worktree chip copies the
-top level's path, and the branch chip the branch, each with a 1.5 s notification
-`Copied path` or `Copied branch` with the text under it. Ahead, behind, changed and
-conflicts show the Changes panel: the layout block running `git-panel`, else `changes`,
-chosen in every stack on its way, with every node above it shown (`layout.select`,
-`layout.show`); with neither in the layout, an info notification
-`No Changes panel in this layout` for 2.5 s. These clickable chips show a pointer cursor
-and take `hover`, and a press on one doesn't reach what's under the row. Staged and
-stashes do nothing on click. Nothing moves.
-
 ## Built from
 
 A mod, no layout. The folder, as herdr.dev/mods lists it:
 
 ```text
-worktrees/
+new-worktree/
   RECIPE.md      this brief
   preview.png    the screenshot
   README.md      for people; not needed to build
   keys.json      the key it expects
-  mods/worktrees/
-    mod.json  main.js  dialog.js  status.js  git.js
-    folder.svg  git-branch.svg  cloud.svg  arrow-up.svg  arrow-down.svg
-    pencil.svg  plus.svg  triangle-alert.svg  archive.svg
+  mods/new-worktree/
+    mod.json  main.js  dialog.js  git.js
+    git-branch.svg  cloud.svg
     LICENSE-herdr.txt  LICENSE-lucide.txt
 ```
 
-`mods/worktrees/mod.json`:
+`mods/new-worktree/mod.json`:
 
 ```json
 {
   "place": "none",
-  "title": "Worktrees",
+  "title": "New Worktree",
   "overlay": { "kind": "dialog", "width": 540, "height": 360 },
   "palette": [
     {
       "title": "New Worktree…",
       "command": "mod.open",
-      "args": { "name": "worktrees" },
+      "args": { "name": "new-worktree" },
       "group": "Git",
       "words": "worktree branch orca random prefix space checkout"
     }
@@ -269,42 +206,27 @@ worktrees/
 }
 ```
 
-`keys.json`: `{ "global": { "cmd-shift-n": "mod.open:worktrees" } }`.
+`keys.json`: `{ "global": { "cmd-shift-n": "mod.open:new-worktree" } }`.
 
-**Props.** One mod, two parts, chosen by `props().part`:
+**Props.** None from the key or the palette: `mod.open` opens the dialog as an overlay. A
+menu's `openOverlay` can pass `{space, folder}`. Herdr adds `overlay`, the id it closes
+with: `closeOverlay(props().overlay)`.
 
-- No `part`: the dialog, opened as an overlay by `mod.open` (no props) or by a menu's
-  `openOverlay` (props `{space, folder}`). Herdr adds `overlay`, the id it closes with:
-  `closeOverlay(props().overlay)`.
-- `{"part": "status"}`: the chips, as a block in a status row (28px in the author's
-  layout):
-
-  ```json
-  { "id": "worktree-status", "type": "block", "size": { "weight": 1 }, "content": { "mod": "worktrees", "props": { "part": "status" } } }
-  ```
-
-**Shipped mods.** None runs inside it. Herdr draws the dialog's frame, `notify` goes to the
-layout's notification mod (`toast` unless the layout names another), and the Changes chips
-show a block running herdr-powertools' `git-panel` or Herdr's `changes`. `git.js`'s
-`place`, `root`, `tilde`, `slug`, `git` and `repoOf`, and the way `dialog.js` makes a
-checkout and opens a space on it, come from Herdr's shipped `worktree` mod (Apache 2.0,
-`LICENSE-herdr.txt`); the chips, `where`, `parseStatus` and `reveal` from cybertron288's
-session-bar (MIT).
+**Shipped mods.** None runs inside it; Herdr draws the dialog's frame. `git.js`'s `place`,
+`root`, `tilde`, `slug`, `git` and `repoOf`, and the way `dialog.js` makes a checkout and
+opens a space on it, come from Herdr's shipped `worktree` mod (Apache 2.0,
+`LICENSE-herdr.txt`).
 
 **Modules.**
 
-- `main.js`: the View. `init` picks the part, `status.js` when `props().part` is
-  `"status"`, else `dialog.js`, and hands `init(view, cx)` and `render(view, cx)` to it.
+- `main.js`: the View. `init` and `render` call `dialog.js`'s `init(view, cx)` and
+  `render(view, cx)`.
 - `dialog.js`: the dialog. From `gpui-kit`: `div`, `svg`. From `gpui-base`: `v_flex`,
   `h_flex`, `InputState`, `Input`, `ScrollHandle`. From `herdr`: `run`, `props`,
   `closeOverlay`, `theme`, `spaces`, `panes`, `exec`, `home`, `checking`, `shared`,
   `setShared`.
-- `status.js`: the chips. From `gpui-kit`: `div`, `svg`. From `gpui-base`: `h_flex`. From
-  `herdr`: `spaces`, `panes`, `focused`, `exec`, `watchFolder`, `theme`, `home`, `layout`,
-  `run`, `notify`, `checking`.
-- `git.js`: what both share: `READ` (the read-only flags), `place`, `root`, `tilde`,
-  `slug`, `git`, `repoName`, `repoOf`, `prefixOf`. From `herdr`: `panes`, `exec`,
-  `appHome`, `readTextFile`.
+- `git.js`: its helpers, `place`, `root`, `tilde`, `slug`, `git`, `repoName`, `repoOf` and
+  `prefixOf`. From `herdr`: `panes`, `exec`, `appHome`, `readTextFile`.
 
 The dialog's root keeps a `cx.focus_handle()` (`track_focus`) and handles `escape`, `tab`,
 and in Branch `up` and `down`, in `on_key_down`, stopping propagation for all but
@@ -313,18 +235,14 @@ released, the text and cursor carried over), listening to `change`, `submit`, `f
 `blur`. The branch list is an `overflow_y_scrollbar` column with a `ScrollHandle` made in
 `init` and attached with `track_scroll`; `scroll_to_item(index)` counts the headers as
 children. The repo lookup runs in `cx.spawn`, and `cx.timer.after(100, …)` gives the field
-the keyboard once it is drawn. Spinners are `div().frames(SPINNER, 90)`. The chips read in
-`cx.spawn`, refresh on `cx.timer.every(8000, …)`, take their width from `on_size_change`
-(redrawing when it moves by more than 8px), and keep each `watchFolder` promise to
-`cancel()` it.
+the keyboard once it is drawn. Spinners are `div().frames(SPINNER, 90)`.
 
 **Herdr commands**, through `run`: `space.new {folder, machine}` (`machine` is `""` for
-this computer), `space.select {id}`, `layout.select {stack, child}`, `layout.show {id}`.
+this computer) and `space.select {id}`.
 
-**Programs**, through `exec`, on the space's machine (for the chips, the focused
-checkout's):
+**Programs**, through `exec`, on the space's machine:
 
-- `git`, for the dialog: `rev-parse --show-toplevel`,
+- `git`: `rev-parse --show-toplevel`,
   `rev-parse --path-format=absolute --git-common-dir`, `worktree list --porcelain`,
   `config --get herdr.branchPrefix`, `check-ref-format --branch`,
   `show-ref --verify --quiet`, `worktree add`, and on `↻ fetch`, through `env`,
@@ -334,18 +252,17 @@ checkout's):
   git for-each-ref --sort=-committerdate --format='%(refname)%09%(upstream:short)%09%(committerdate:unix)%09%(worktreepath)' refs/heads refs/remotes
   ```
 
-  For the chips, the read-only commands above.
 - `gh config get -h github.com user`, for the prefix.
 - `test -e <path>`, for free folder names.
 - `sh -c 'printf %s "$HOME"'`, on another machine only.
 
 It reads `<app home>/settings.json` for `worktrees.directory` (default
-`~/.herdr/worktrees`), keeps the mode in shared state `worktrees`, and watches the focused
-checkout with `watchFolder`. It reaches the network only through `git fetch`, when
-`↻ fetch` is clicked; `git worktree add` runs the repo's hooks, which can.
+`~/.herdr/worktrees`) and keeps the mode in shared state `new-worktree`. It reaches the
+network only through `git fetch`, when `↻ fetch` is clicked; `git worktree add` runs the
+repo's hooks, which can.
 
-**Art.** Nine Lucide icons (ISC, `LICENSE-lucide.txt`), drawn with
-`svg("mods/worktrees/<name>.svg")`, so they take the text color. Each file is one line,
+**Art.** Two Lucide icons (ISC, `LICENSE-lucide.txt`), drawn with
+`svg("mods/new-worktree/<name>.svg")`, so they take the text color. Each file is one line,
 this wrapper:
 
 ```svg
@@ -355,15 +272,8 @@ this wrapper:
 around:
 
 ```text
-folder.svg          <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
 git-branch.svg      <path d="M15 6a9 9 0 0 0-9 9V3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
 cloud.svg           <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9"/>
-arrow-up.svg        <path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>
-arrow-down.svg      <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
-pencil.svg          <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>
-plus.svg            <path d="M5 12h14"/><path d="M12 5v14"/>
-triangle-alert.svg  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>
-archive.svg         <rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>
 ```
 
 ## Watch out
@@ -384,42 +294,28 @@ archive.svg         <rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 
 - **The field isn't drawn until the repo is found.** Give it the keyboard again after
   (`cx.timer.after`).
 - **Handle Esc in the view too**, as Herdr's own `worktree` dialog does.
-- **The folder must be called `worktrees`.** The icons are read from `mods/worktrees/`.
+- **The folder must be called `new-worktree`.** The icons are read from `mods/new-worktree/`.
 - **Pass `machine` to `space.new` every time**, `""` for this computer: left out, Herdr
   picks a default (the focused space's machine for keys and clicks), which may not be the
   repo's.
-- **Watching a checkout sees everything.** On macOS and Windows the watch is recursive and
-  includes ignored folders, so an install in `node_modules` is a stream of changes: wait
-  after each one and keep one read running at a time.
-- **A linked worktree's index lives in the main repo** (`.git/worktrees/<name>`), so watch
-  its git dir as well, or a commit there won't show until the timer.
-- **Cancel the old watches** when the focused checkout changes.
-- **A rename takes two fields in `-z` status output**: `R  <new path>`, then the old path
-  on its own. These files read the old path as one more record, so a staged rename counts
-  twice in ✎, and its second count lands in + (or in ⚠ when the old name has a `U` in its
-  first two characters, `Utils.js` say). A fresh build should skip the field after an `R`
-  or `C` record.
 - **Herdr's own entries stay.** The `+` menu's and the space menu's New worktree… open the
   shipped `worktree` mod. This mod doesn't replace them; it has its own key and palette
   entry. A copy of those menus can open it instead, with the props and size above.
 - **New branches start from the current checkout's HEAD**, like Herdr's dialog. Random,
   Prefixed and Manual count only local branches as existing, so a branch that is only on a
   remote gets a new local branch of that name from HEAD: Branch is for those. Remote
-  branches are as git last fetched them, and so are ↑ and ↓; the chips never fetch.
+  branches are as git last fetched them.
 - **A hook can take minutes.** `git worktree add` runs post-checkout hooks, so it gets 10
   minutes, the most `exec` allows.
 - **Names are per repo.** Two repos can each have a `pollock`.
 - **Limits.** 65 creatures, then `anchovy-2`, `anchovy-3`…; at most 200 branch rows (type
-  to narrow); under 420px the chips drop + and ▣. No control is a placeholder; + and ▣ only
-  have tooltips.
+  to narrow). No control is a placeholder.
 - **What it assumes.** git 2.23 or newer on the space's machine; gh there only for the
-  prefix; Herdr's `worktrees.directory` setting (default `~/.herdr/worktrees`); a status row
-  to put the chips in, and a `git-panel` or `changes` block for them to open. On another
-  machine the chips refresh only on the 8 s timer, since `watchFolder` works only here.
+  prefix; Herdr's `worktrees.directory` setting (default `~/.herdr/worktrees`).
 
 ## Done when
 
-- `herdr-app check ~/.config/herdr-app/mods/worktrees` passes.
+- `herdr-app check ~/.config/herdr-app/mods/new-worktree` passes.
 - `cmd-shift-n` opens the dialog and pressing it again closes it; the palette's
   `New Worktree…` opens it too.
 - In a repo, the dialog says `New worktree of <repo>` with the four segments, the mode
@@ -450,11 +346,3 @@ archive.svg         <rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 
 - `a..b` in Manual shows `"a..b" is not a valid branch name.` and makes nothing.
 - From a folder outside git, in a space whose folder is outside git, it says
   `<folder> is not in a git repository.` and `esc close`.
-- In a status row, focused in a linked worktree `pollock` on `you/checkout-flow` that is 3
-  ahead and 1 behind, with 3 modified files, 2 staged new ones, 1 untracked and 1 stash, the
-  chips read `pollock`, `you/checkout-flow`, `↑ 3`, `↓ 1`, `✎ 6`, `+ 2`, `▣ 1`, and the
-  worktree's tooltip starts `Worktree of <repo>`.
-- Editing a file there changes ✎ within a second; committing there updates it too.
-- Focusing a pane in another repo switches the chips to it; in a folder outside git only
-  the folder chip shows.
-- Clicking the branch copies it; clicking ✎ shows the Changes panel.

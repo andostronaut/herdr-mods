@@ -11,13 +11,16 @@ Each folder is one mod as [herdr.dev/mods](https://herdr.dev/mods) lists it:
 
 | Mod | What it does | Add it |
 |---|---|---|
-| [worktrees](worktrees) | New worktree four ways: Random (a sea creature, as Orca does: `pollock`, `stingray`…), Prefixed (`you/<name>`), Manual (like Herdr's dialog), or Branch, picked from the repo's local and remote branches. Plus status chips: the worktree you're in, its branch, ↑ ↓, changed, staged and stashes | [herdr.dev/mods/andostronaut/worktrees](https://herdr.dev/mods/andostronaut/worktrees) |
+| [new-worktree](new-worktree) | New worktree four ways: Random (a sea creature, as Orca does: `pollock`, `stingray`…), Prefixed (`you/<name>`), Manual (like Herdr's dialog), or Branch, picked from the repo's local and remote branches | [herdr.dev/mods/andostronaut/herdr-mods--new-worktree](https://herdr.dev/mods/andostronaut/herdr-mods--new-worktree) |
+| [worktree-status](worktree-status) | Status chips: the worktree you're in, its branch, ↑ ↓, changed, staged and stashes | [herdr.dev/mods/andostronaut/herdr-mods--worktree-status](https://herdr.dev/mods/andostronaut/herdr-mods--worktree-status) |
 
 ## A closer look
 
-[![worktrees](docs/screenshots/worktrees.png)](worktrees)
+[![new-worktree](docs/screenshots/new-worktree.png)](new-worktree)
 
-The screenshots use made-up projects: the status chips, then the dialog's four modes.
+[![worktree-status](docs/screenshots/worktree-status.png)](worktree-status)
+
+The screenshots use a made-up project: New Worktree's four modes, then the status chips.
 
 ## Install
 
@@ -26,7 +29,7 @@ The screenshots use made-up projects: the status chips, then the dialog's four m
 Paste this into Claude Code (or any agent) inside Herdr, with the mod's name:
 
 ```text
-Read ~/.config/herdr-app/AGENTS.md, then add this mod: herdr.dev/mods/andostronaut/<name>
+Read ~/.config/herdr-app/AGENTS.md, then add this mod: herdr.dev/mods/andostronaut/herdr-mods--<name>
 ```
 
 The agent reads the mod, tells you what it touches, copies it into
@@ -48,12 +51,13 @@ doesn't touch your keys: add them from each folder's `keys.json`.
 ### One mod by hand
 
 ```sh
-cp -R worktrees/mods/* ~/.config/herdr-app/mods/
-herdr-app check ~/.config/herdr-app/mods/worktrees
+cp -R new-worktree/mods/* ~/.config/herdr-app/mods/
+herdr-app check ~/.config/herdr-app/mods/new-worktree
 ```
 
 ## License
 
-MIT, see [LICENSE](LICENSE). worktrees adapts the `worktree` mod shipped with the Herdr
-app (Apache-2.0) and cybertron288's session-bar (MIT), and uses Lucide's icons (ISC); see
+MIT, see [LICENSE](LICENSE). new-worktree adapts the `worktree` mod shipped with the Herdr
+app (Apache-2.0), worktree-status adapts cybertron288's session-bar (MIT) and takes one
+helper from that Herdr mod, and both use Lucide's icons (ISC); see
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

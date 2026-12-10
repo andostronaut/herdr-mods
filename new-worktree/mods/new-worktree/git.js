@@ -1,10 +1,7 @@
-// Git and folder helpers the parts share. place(), root(), tilde(), slug(), git()
+// The dialog's git and folder helpers. place(), root(), tilde(), slug(), git()
 // and repoOf() are the shipped Herdr `worktree` mod's (Apache License 2.0,
 // LICENSE-herdr.txt beside this file).
 import { panes, exec, appHome, readTextFile } from "herdr";
-
-// Read-only git that doesn't take locks or wake an fsmonitor.
-export const READ = ["--no-optional-locks", "-c", "core.fsmonitor=false"];
 
 // Where a space is now: its first terminal's live folder, else where it was made.
 export function place(s, all = panes()) {
