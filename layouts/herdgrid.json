@@ -269,6 +269,7 @@
           "content": {
             "mod": "better-tabs",
             "props": {
+              "buttonLabels": false,
               "rememberPanels": {
                 "container": "panel",
                 "stack": "panel-body"
@@ -294,6 +295,13 @@
                   "icon": "mods/herdshelf/shapes.svg",
                   "group": "panels",
                   "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "artifacts" }
+                },
+                {
+                  "id": "crews",
+                  "label": "Crews",
+                  "icon": "mods/herdcrew/users.svg",
+                  "group": "panels",
+                  "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "crews" }
                 },
                 {
                   "id": "prs",
@@ -404,6 +412,13 @@
                           "type": "block",
                           "content": {
                             "mod": "herdshelf"
+                          }
+                        },
+                        {
+                          "id": "crews",
+                          "type": "block",
+                          "content": {
+                            "mod": "herdcrew"
                           }
                         },
                         {
@@ -565,6 +580,19 @@
           "type": "block",
           "content": {
             "mod": "better-alerts"
+          },
+          "size": {
+            "px": 0
+          }
+        },
+        {
+          "id": "crew-engine",
+          "type": "block",
+          "content": {
+            "mod": "herdcrew",
+            "props": {
+              "engine": true
+            }
           },
           "size": {
             "px": 0

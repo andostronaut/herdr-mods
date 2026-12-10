@@ -4,6 +4,7 @@
 #   stage.sh up     build the scene in $DEMO (default /private/tmp/herdgrid-demo), open its window
 #   stage.sh shot   save that window to $DEMO/shot.png
 #   stage.sh down   close the window, stop its core and delete $DEMO
+#   stage.sh crew   then a second agent and a made-up crew, for Herdcrew's preview
 #   stage.sh do …   run a command as the demo: stage.sh do herdr-app status
 # Nothing of yours goes in: the agents are stand-ins (fake-agent), the project is made by
 # repos.sh, usage-status reads usage-stub.py instead of a Claude login, and the sidebar runs
@@ -104,6 +105,30 @@ scene() {
   demo herdr-app do layout.select '{"stack":"panel-body","child":"changes"}' >/dev/null
 }
 
+# Herdcrew's preview, after the scene: a Codex in stingray, idle, and a made-up crew of the two
+# agents (crew-seed.py), with the Crews panel shown.
+crew_scene() {
+  wt=$H/worktrees/acme-web/stingray
+  argv=$(jq -nc '$ARGS.positional' --args "$B/codex" idle "Fix login redirect" \
+    "› Keep the return URL through the login redirect." "" \
+    "• The redirect dropped ?next= when the session expired: fixed in src/auth/redirect.ts." "" \
+    "• Added a test for the expired session; all 12 auth tests pass.")
+  demo herdr-app do space.new "$(jq -nc --arg f "$wt" --argjson a "$argv" \
+    '{name: "stingray", folder: $f, tab: "Fix login redirect", argv: $a}')" >/dev/null
+  for _ in $(seq 20); do
+    ls=$(demo hc ls --json)
+    a=$(echo "$ls" | jq -r '[.terminals[] | select(.cwd | endswith("/pollock")) | select(.agent == "claude")][0].address // empty')
+    b=$(echo "$ls" | jq -r '[.terminals[] | select(.cwd | endswith("/stingray")) | select(.agent == "codex")][0].address // empty')
+    [ -n "$a" ] && [ -n "$b" ] && break
+    sleep 1
+  done
+  [ -n "$a" ] && [ -n "$b" ] || { echo "the demo's agents didn't come up" >&2; exit 1; }
+  python3 -I "$here/crew-seed.py" "$H/.local/state/herdcrew" "$a" "$b"
+  demo herdr-app do layout.show '{"id":"panel"}' >/dev/null
+  demo herdr-app do layout.select '{"stack":"panel-body","child":"crews"}' >/dev/null
+  echo "crew: pollock is $a, stingray is $b"
+}
+
 up() {
   [ -e "$D" ] && { echo "$D exists: stage.sh down first" >&2; exit 1; }
   [ -n "$app_bin" ] || { echo "Herdr.app not found" >&2; exit 1; }
@@ -149,6 +174,7 @@ case ${1:-} in
   up) up ;;
   shot) shot ;;
   down) down ;;
+  crew) ours || { echo "no demo window: stage.sh up first" >&2; exit 1; }; crew_scene ;;
   do) shift; demo "$@" ;;
-  *) echo "usage: stage.sh up | shot | down | do <command…>" >&2; exit 2 ;;
+  *) echo "usage: stage.sh up | crew | shot | down | do <command…>" >&2; exit 2 ;;
 esac
