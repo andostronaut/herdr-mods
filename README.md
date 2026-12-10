@@ -92,7 +92,7 @@ Ours, each also listed on its own:
 | [herdtrees](herdtrees) | New worktree four ways: Random (a sea creature, as Orca does: `pollock`, `stingray`…), Prefixed (`you/<name>`), Manual (like Herdr's dialog), or Branch, picked from the repo's local and remote branches | [herdr.dev/mods/andostronaut/herdr-mods--herdtrees](https://herdr.dev/mods/andostronaut/herdr-mods--herdtrees) |
 | [herdline](herdline) | Status chips: the worktree you're in, its branch, ↑ ↓, changed, staged and stashes | [herdr.dev/mods/andostronaut/herdr-mods--herdline](https://herdr.dev/mods/andostronaut/herdr-mods--herdline) |
 | [herdshelf](herdshelf) | The worktree's artifacts in a side panel, newest first: the plans, notes, reviews, screenshots and reports your agents wrote; a click opens one in the file editor | [herdr.dev/mods/andostronaut/herdr-mods--herdshelf](https://herdr.dev/mods/andostronaut/herdr-mods--herdshelf) |
-| [herdcrew](herdcrew) | Crews of agents that share their context (status, branch, changed files, notes, a peek at a mate's screen) and message each other: pick two or more, and Herdcrew introduces them and the `crew` command; messages wait for your OK by default | [herdr.dev/mods/andostronaut/herdr-mods--herdcrew](https://herdr.dev/mods/andostronaut/herdr-mods--herdcrew) |
+| [herdcrew](herdcrew) | Crews of agents that share their context (status, branch, changed files, notes, a peek at a mate's screen) and message each other: pick two or more, and Herdcrew introduces them and the `crew` command; messages wait for your OK by default, and a notification tells you when one does | [herdr.dev/mods/andostronaut/herdr-mods--herdcrew](https://herdr.dev/mods/andostronaut/herdr-mods--herdcrew) |
 | [herdrail](herdrail) | Your sidebar with a rail of its own: expanded, munza's Better Sidebar, with a chevron that folds a space; folded, a card per machine, each space a colored letter square with its PR, needs-you count and work in progress, and its agents' icons beneath | [herdr.dev/mods/andostronaut/herdr-mods--herdrail](https://herdr.dev/mods/andostronaut/herdr-mods--herdrail) |
 
 The others in [mods/](mods), as their authors published them (changes say `Local:`), from
@@ -120,7 +120,7 @@ The others in [mods/](mods), as their authors published them (changes say `Local
 | automations | herdr-automations | The Automations panel: scheduled agent prompts, what ran while you were away, run one now, pause them all; flat here (`bare: true`) |
 | herdgrid-new-menu | Herdr | The tab bar's + menu: Herdr's `new-menu`, whose New worktree… opens Herdtrees |
 | herdgrid-menu | Herdr | A space's menu: Herdr's `menu`, whose New worktree opens Herdtrees for that space |
-| better-alerts | munza/herdr-mods | Desktop notifications when an agent needs you or finishes while you're elsewhere; a click opens it (its Dock badge is left to cria-dock-badge) |
+| better-alerts | munza/herdr-mods | Desktop notifications when an agent needs you or finishes while you're elsewhere; a click opens it (its Dock badge is left to cria-dock-badge). Its notifier also posts Herdcrew's, whose click opens the Crews |
 | herdgrid-focus | Herdgrid | Focus mode: cmd-. or the palette hides the sidebar, status row and panel, and brings them back |
 
 ## A closer look

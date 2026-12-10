@@ -6,7 +6,8 @@
 //                     { id, at, from, to, kind, text, re? } (`to` an address, or "*" for everyone
 //                     but the sender; `kind` intro, tell, reply, post or status, the last two
 //                     written down for all to read and never delivered), or what happened to one
-//                     { event, id, to?, at }: approved, dropped, delivered (to one mate) or gone
+//                     { event, id, to?, at }: approved, dropped, delivered (to one mate), gone,
+//                     or notified (the person was told it waits for their OK)
 //                     (that mate's terminal ended); and { event: "held", at, why } when the
 //                     engine held a crew after a burst
 //   notes-<id>.md     the crew's shared notes, which `crew post` adds to
@@ -75,8 +76,9 @@ export function fold(text) {
       if (r.event === "approved") m.approved = true;
       else if (r.event === "dropped") m.dropped = true;
       else if (r.event === "delivered" || r.event === "gone") m.done.add(r.to);
+      else if (r.event === "notified") m.notified = true;
     } else if (r.id && typeof r.text === "string") {
-      byId.set(r.id, { ...r, approved: false, dropped: false, done: new Set() });
+      byId.set(r.id, { ...r, approved: false, dropped: false, notified: false, done: new Set() });
     }
   }
   return { messages: [...byId.values()], holds };

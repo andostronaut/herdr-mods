@@ -19,6 +19,10 @@ press **Send**.
   soon as the mate is free. More than 12 messages in 10 minutes and a crew holds again, so two
   agents can't keep each other going.
 - **Notes** opens the crew's shared notes in the editor; **×** disbands the crew.
+- **When it needs you**, it tells you once: an agent's message held for your **Send**, or a crew
+  put back on Hold after a burst. A notification while you're in another app, a toast while
+  you're in Herdr, nothing while the Crews panel is on screen. A click on either opens the
+  Crews panel, as **Crews** in the command palette does.
 
 What the agents run, as their introduction tells them:
 
@@ -71,6 +75,9 @@ folder must keep the name `herdcrew`: introductions point the agents at `mods/he
 
 - `hc send <mate> <message>` to deliver, and `hc label <agent> crew=<name>` to mark the members
   (`hc ls` shows it).
+- To tell you something waits: on macOS Better Alerts' `HerdrAlerts.app` when it's built (with
+  Herdr's icon, and a click that opens the Crews), else `osascript` (no click); on Linux
+  `notify-send`.
 - `python3` (3.9 or newer) for `crew`, which only writes in `~/.local/state/herdcrew/`: the
   crews (the panel writes them), and each crew's log (messages and statuses) and notes. For
   `context` it reads each mate's folder from `hc ls` and runs read-only `git` there (`rev-parse`,

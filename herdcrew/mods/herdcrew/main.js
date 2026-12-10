@@ -8,9 +8,15 @@
 // that mate is idle or done, and, while the crew holds messages, once you pressed Send. More than
 // 12 agent messages in a crew within 10 minutes and it holds the crew again, so two agents can't
 // keep each other going. One engine delivers across Herdr windows (store.leasePath()).
+//
+// When something waits for you (an agent's message held for your OK, or a crew held after a
+// burst), the engine tells you once: a system notification while Herdr isn't in front (through
+// Better Alerts' HerdrAlerts.app when it's built, else osascript; notify-send on Linux), a toast
+// while it is, and nothing while the Crews panel is on screen. A click runs herdcrew.open, which
+// shows the panel.
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { agents, terminals, panes, focused, hc, appHome, home, theme, props, layout, setShared, run, readTextFile, writeTextFile, notify, checking } from "herdr";
+import { agents, terminals, panes, focused, hc, exec, appHome, home, theme, props, layout, setShared, run, readTextFile, writeTextFile, notify, checking, window, nextCommand } from "herdr";
 import * as store from "./store.js";
 
 const MOD = "herdcrew";
@@ -22,6 +28,25 @@ const TICK = 2000;
 const LEASE = 10000;
 const BURST = { count: 12, ms: 10 * 60 * 1000 };
 const FREE = new Set(["idle", "done"]);
+
+// Telling the person. A click opens the Crews panel: herdcrew.open. On macOS through Better Alerts'
+// HerdrAlerts.app when it's built (Herdr's icon; on a click it runs the target's command, then
+// brings Herdr forward; macOS lets only an app it launched post), else osascript, without the
+// click. $1 the app, $2 the title, $3 the subtitle, $4 the body, $5 the click's target.
+const OPEN = { command: `${MOD}.open` };
+const MAC_SCRIPT = `
+herdr=$(command -v herdr-app || true)
+[ -d "$1" ] && exec open -g -n "$1" --args post "$2" "$3" "$4" "$5" "$herdr"
+exec osascript -e 'on run argv' -e 'display notification (item 3 of argv) with title (item 1 of argv) subtitle (item 2 of argv)' -e 'end run' "$2" "$3" "$4"
+`;
+// On Linux, notify-send, detached so that a click still works after exec's limit. $1 the title,
+// $2 the body.
+const LINUX_SCRIPT = `
+action=$(notify-send -a Herdr -i herdr-app -A default=Open -- "$1" "$2")
+[ "$action" = default ] && herdr-app do ${MOD}.open
+`;
+const DETACH = `setsid -f sh -c "$1" sh "$2" "$3" >/dev/null 2>&1 </dev/null`;
+const escapeMarkup = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 // The command as an agent types it: from ~ when the app's home is under the person's (a quoted
 // ~ wouldn't expand), quoted only when the path has a space.
@@ -40,8 +65,9 @@ function ago(at, now) {
 }
 
 // Whether the panel shows: nothing above it hidden, and it the chosen child of every stack. The
-// engine's block doesn't count; a copy outside the layout tree (a pane) always shows.
-function shown() {
+// engine's block doesn't count; a copy outside the layout tree (a pane) always shows. Strict, a
+// layout without the panel (or one that can't be read) counts as not showing it.
+function shown(strict = false) {
   let inLayout = false;
   const visit = (n, open) => {
     if (!n || typeof n !== "object") return false;
@@ -60,9 +86,27 @@ function shown() {
   try {
     seen = visit(layout(), true);
   } catch {
-    return true;
+    return !strict;
   }
-  return inLayout ? seen : true;
+  return inLayout ? seen : !strict;
+}
+
+const oneLine = (text, n) => {
+  const s = String(text ?? "").replace(/\s+/g, " ").trim();
+  return s.length > n ? `${s.slice(0, n - 1)}…` : s;
+};
+
+// What a notification says about messages waiting for the person's OK: { title, subtitle, body }.
+function heldWords(items) {
+  const pair = ({ crew, m }) => `${store.nameOf(crew, m.from)} → ${store.nameOf(crew, m.to)}`;
+  const crews = [...new Set(items.map((x) => x.crew.name))];
+  const where = crews.length === 1 ? `Crew "${crews[0]}"` : `${crews.length} crews`;
+  if (items.length === 1) return { title: `${pair(items[0])} waits for your OK`, subtitle: where, body: oneLine(items[0].m.text, 200) };
+  return {
+    title: `${items.length} messages wait for your OK`,
+    subtitle: where,
+    body: items.slice(0, 3).map((x) => `${pair(x)}: ${oneLine(x.m.text, 70)}`).join("\n"),
+  };
 }
 
 const slug = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
@@ -134,6 +178,34 @@ export default class Herdcrew extends View {
       if (!this.engine) await this.refresh(cx, true);
     });
     cx.timer.every(TICK, (cx) => cx.spawn(async (cx) => (this.engine ? this.deliver() : this.refresh(cx))));
+    // herdcrew.open, from a notification's click or the palette: each shown copy hears it.
+    cx.spawn(async () => {
+      for (;;) if ((await nextCommand()) === "open") this.open();
+    });
+  }
+
+  // Shows the Crews panel: its block chosen in its stack, and whatever hides it shown.
+  open() {
+    let path = null;
+    const walk = (n, trail) => {
+      if (path || !n || typeof n !== "object") return;
+      if (n.content?.mod === MOD && !n.content.props?.engine) {
+        path = [...trail, n];
+        return;
+      }
+      for (const k of n.children ?? []) walk(k, [...trail, n]);
+    };
+    try {
+      walk(layout(), []);
+    } catch {
+      return;
+    }
+    if (!path) return;
+    path.forEach((n, i) => {
+      const parent = path[i - 1];
+      if (parent?.type === "stack" && parent.active !== n.id) run("layout.select", { stack: parent.id, child: n.id });
+    });
+    for (const n of path) if (n.hidden && n.id) run("layout.show", { id: n.id });
   }
 
   // ── The panel ──────────────────────────────────────────────────────────────
@@ -247,8 +319,17 @@ export default class Herdcrew extends View {
       if (!work || !(await this.lead())) return;
       if (work.hold) {
         const next = crews.map((c) => (c.id === work.crew.id ? { ...c, hold: true } : c));
-        if (await store.writeCrews(text, next))
+        if (await store.writeCrews(text, next)) {
           await store.append(work.crew.id, { event: "held", why: `more than ${BURST.count} messages in 10 minutes` });
+          await this.alert({
+            title: `Crew "${work.crew.name}" is on Hold`,
+            subtitle: `More than ${BURST.count} messages in 10 minutes`,
+            body: "Its messages wait for your OK now; Auto sends them again.",
+          });
+        }
+      } else if (work.notify) {
+        for (const { crew, m } of work.notify) await store.append(crew.id, { event: "notified", id: m.id });
+        await this.alert(heldWords(work.notify));
       } else if (work.gone) {
         await store.append(work.crew.id, { event: "gone", id: work.m.id, to: work.to });
       } else {
@@ -261,15 +342,19 @@ export default class Herdcrew extends View {
   }
 
   // What to do first: hold a crew after a burst, or the first message neither held nor delivered
-  // whose mate is free (or whose mate's terminal ended).
+  // whose mate is free (or whose mate's terminal ended); then tell the person, in one
+  // notification, about every message held for their OK that they weren't told about.
   async next(crews) {
     const live = new Map(agents().map((a) => [a.address, a]));
     const alive = new Set(terminals().map((t) => t.address));
+    const unseen = [];
     for (const crew of crews) {
       const { messages } = await store.readLog(crew.id);
       if (!crew.hold && this.burst(messages, crew)) return { hold: true, crew };
       for (const m of messages) {
-        if (store.status(m, crew) !== "queued") continue;
+        const s = store.status(m, crew);
+        if (s === "held" && !m.notified) unseen.push({ crew, m });
+        if (s !== "queued") continue;
         for (const to of store.recipients(m, crew)) {
           if (m.done.has(to)) continue;
           const mate = live.get(to);
@@ -278,7 +363,25 @@ export default class Herdcrew extends View {
         }
       }
     }
-    return null;
+    return unseen.length ? { notify: unseen } : null;
+  }
+
+  // Tells the person something waits for them: nothing while the Crews panel is in front of them,
+  // a toast while Herdr is, a system notification otherwise. A click opens the Crews.
+  async alert(words) {
+    const w = window();
+    if (w?.active && shown(true)) return;
+    const toast = () =>
+      notify({ title: words.title, body: `${words.subtitle}: ${words.body}`, level: "info", timeout: 15000, action: { name: `${MOD}.open` } });
+    if (w?.active || (w?.platform !== "macos" && w?.platform !== "linux")) return void toast();
+    const args = w.platform === "macos"
+      ? ["-c", MAC_SCRIPT, "sh", `${appHome()}/mods/better-alerts/bin/HerdrAlerts.app`, words.title, words.subtitle, words.body, JSON.stringify(OPEN)]
+      : ["-c", DETACH, "sh", LINUX_SCRIPT, words.title, escapeMarkup(`${words.subtitle}\n${words.body}`)];
+    try {
+      await exec("sh", args);
+    } catch {
+      toast();
+    }
   }
 
   burst(messages, crew) {

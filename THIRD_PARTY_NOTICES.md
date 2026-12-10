@@ -50,7 +50,9 @@ false` its bar has no line under it, `Local:` in `views/tab-bar.js`), `branch-pr
 `views/ui.js`), `automations` (the same `bare`, `Local:` in `render()` and `header()`),
 `back-and-forward` (its
 `top` prop places the arrows in a top bar, `Local:` in `render()`), `better-alerts` (it sets no Dock
-badge, `Local:` in `updateBadge`), `usage-status` (its bar draws only the gauge, `Local:` in
+badge, `Local:` in `updateBadge`; and its helper runs a `{"command": …}` target's command on a
+click, `Local:` in `helpers/better-alerts/main.swift`), `usage-status` (its bar draws only the
+gauge, `Local:` in
 `render()`, with `hairline` and `anchor` props for its place in the footer, and its panel names the
 signed-in Claude, Codex and Copilot accounts, `Local:` in `usage.py`,
 `codex-usage.py`, `copilot-usage.mjs` and `detailsSection`), and Herdr's `new-menu` and `menu`, copied as
