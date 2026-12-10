@@ -4,8 +4,8 @@
 
 Your Herdr sidebar, with a rail of its own. Expanded, it is munza's
 [Better Sidebar](https://github.com/munza/herdr-mods/tree/main/better-sidebar) without its tree
-lines: each space with its branch and pull request, its tabs, agents and worktrees indented
-under it, and Spaces and Agents tabs. Folded,
+lines and with a search button: each space with its branch and pull request, its tabs, agents
+and worktrees indented under it, and Spaces and Agents tabs. Folded,
 it becomes a rail that puts three sidebars' rails together:
 
 - **A card per machine**, as falcon-sidebar's rail has: This computer first, then each other
@@ -19,7 +19,11 @@ it becomes a rail that puts three sidebars' rails together:
 - **Each agent** under its space, as its program's icon: a spinner while it works, a dot when it
   is blocked or done, dimmed when idle.
 - Hover anything for its name; a space's also gives its branch and pull request.
-- `+` at the top makes a space; `»` at the bottom unfolds the sidebar.
+- On top, search and `+`, which makes a space; `»` at the bottom unfolds the sidebar.
+
+Search, in the tab bar (before the sort and `+` buttons) and on the rail, opens Herdr's picker,
+the one ⌘P opens: type part of a space's or tab's name and go there. Its tooltip names the key
+bound to it.
 
 | On the rail | Click | Other |
 |---|---|---|

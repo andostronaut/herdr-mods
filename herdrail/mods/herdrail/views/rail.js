@@ -3,7 +3,8 @@
 // color, each agent its icon and state, named on hover), with Better Sidebar's pull request
 // and attention marks. It draws from the lists view's own models: nothing is fetched or run
 // for it.
-//   + at the top makes a space; » at the bottom unfolds the sidebar.
+//   On top, search (the picker ⌘P opens) and + to make a space; » at the bottom unfolds the
+//   sidebar.
 //   Pinned agents first, in a card with a pin.
 //   A card per machine, This computer first, then the others A to Z: the machine's icon (with
 //   a connection dot for another machine; click folds the card to a count), then its spaces in
@@ -76,7 +77,16 @@ export class HerdRail {
       .size_full()
       .min_h(0)
       .bg(t.chrome)
-      .child(h_flex().h(32).flex_none().justify_center().items_center().child(this.spaces.newSpaceButton()))
+      .child(
+        v_flex()
+          .pt(3)
+          .pb(3)
+          .gap(2)
+          .flex_none()
+          .items_center()
+          .child(this.spaces.searchButton())
+          .child(this.spaces.newSpaceButton()),
+      )
       .child(
         v_flex()
           .id("herdrail-list")
