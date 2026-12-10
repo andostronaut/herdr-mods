@@ -46,7 +46,8 @@ with their licenses and notices beside them. Changed: `better-tabs` (its `+` ope
 `herdgrid-new-menu`, one `Local:` line in `views/tab-bar.js`; with `buttonLabels: false` its toolbar
 draws icons alone, `Local:` in `views/menu.js` and `views/arrangement.js`), `better-alerts` (it sets no Dock
 badge, `Local:` in `updateBadge`), `usage-status` (its bar draws only the gauge, `Local:` in
-`render()`), and Herdr's `new-menu` and `menu`, copied as
+`render()`, and its panel names the signed-in Claude and Codex accounts, `Local:` in `usage.py`,
+`codex-usage.py` and `detailsSection`), and Herdr's `new-menu` and `menu`, copied as
 `herdgrid-new-menu` and `herdgrid-menu` so their New worktree opens `herdtrees`. The rest are
 unchanged. `layouts/herdgrid.json` is a changed clone of Herdr's `main` layout (Apache 2.0).
 
