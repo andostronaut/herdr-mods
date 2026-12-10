@@ -59,7 +59,8 @@ it), top to bottom:
   it), `post <note>`, `notes`, `inbox`; `-` reads the text from stdin, `--crew <name>` picks a crew.
   It finds its sender by `HC_TERMINAL_ID`, a mate by name, space, tab or address, and only appends:
   a message to the crew's log, a note to its notes (`## <name> · <date time>`, then the text).
-- **Delivering**, in the engine copy, every 2 s: it takes the lease (below), then for each crew,
+- **Delivering**, in the engine copy, every 2 s: once there is something to do it takes the lease
+  (below); then for each crew,
   if it's on Auto and its agents sent more than 12 messages in the last 10 minutes (counted since
   it was last switched to Auto), it switches the crew to Hold and logs why. Else it delivers the
   first message that's neither held nor delivered to a mate who is `idle` or `done`, with `hc send
@@ -106,7 +107,9 @@ behind a better-tabs button `{id: "crews", label: "Crews", icon: "mods/herdcrew/
 - **The engine must be a shown block.** A hidden block never starts its mod, and the panel copy
   doesn't deliver. Keep it 0px, not hidden.
 - **Two Herdr windows, one engine.** Each window runs its own copy; a lease in `engine.json`
-  (written only over what was read, renewed each tick, given up after 10 s) lets one deliver.
+  (written only over what was read, taken when there is something to do, given up after 10 s)
+  lets one deliver. With nothing to deliver the engine only reads: it writes no lease, so an
+  idle Herdr doesn't write every 2 s.
 - **Never `--force`.** `hc send` won't type into an agent that is blocked on a dialog, and waits for
   a person's unfinished draft; with `--force` it would answer the dialog. An agent must never
   approve another's tool use.

@@ -230,42 +230,50 @@ export default class Herdcrew extends View {
     }
   }
 
-  // At most one message a tick, so a mate's new status is seen before the next one.
+  // At most one thing a tick (a delivery, a hold, a mate gone), so a mate's new status is seen
+  // before the next. Nothing is written, the lease included, until there is something to do.
   async deliver() {
     if (this.busy) return;
     this.busy = true;
     try {
-      if (!(await this.lead())) return;
       const { text, crews } = await store.readCrews();
-      const live = new Map(agents().map((a) => [a.address, a]));
-      const alive = new Set(terminals().map((t) => t.address));
-      for (const crew of crews) {
-        const { messages } = await store.readLog(crew.id);
-        if (!crew.hold && this.burst(messages, crew)) {
-          const next = crews.map((c) => (c.id === crew.id ? { ...c, hold: true } : c));
-          if (await store.writeCrews(text, next))
-            await store.append(crew.id, { event: "held", why: `more than ${BURST.count} messages in 10 minutes` });
-          return;
-        }
-        for (const m of messages) {
-          if (store.status(m, crew) !== "queued") continue;
-          for (const to of store.recipients(m, crew)) {
-            if (m.done.has(to)) continue;
-            const mate = live.get(to);
-            if (!mate) {
-              if (!alive.has(to)) await store.append(crew.id, { event: "gone", id: m.id, to });
-              continue;
-            }
-            if (!FREE.has(mate.status)) continue;
-            const r = await hc(["send", to, say(m, crew)]).catch(() => null);
-            if (r?.code === 0) await store.append(crew.id, { event: "delivered", id: m.id, to });
-            return;
-          }
-        }
+      if (!crews.length) return;
+      const work = await this.next(crews);
+      if (!work || !(await this.lead())) return;
+      if (work.hold) {
+        const next = crews.map((c) => (c.id === work.crew.id ? { ...c, hold: true } : c));
+        if (await store.writeCrews(text, next))
+          await store.append(work.crew.id, { event: "held", why: `more than ${BURST.count} messages in 10 minutes` });
+      } else if (work.gone) {
+        await store.append(work.crew.id, { event: "gone", id: work.m.id, to: work.to });
+      } else {
+        const r = await hc(["send", work.to, say(work.m, work.crew)]).catch(() => null);
+        if (r?.code === 0) await store.append(work.crew.id, { event: "delivered", id: work.m.id, to: work.to });
       }
     } finally {
       this.busy = false;
     }
+  }
+
+  // What to do first: hold a crew after a burst, or the first message neither held nor delivered
+  // whose mate is free (or whose mate's terminal ended).
+  async next(crews) {
+    const live = new Map(agents().map((a) => [a.address, a]));
+    const alive = new Set(terminals().map((t) => t.address));
+    for (const crew of crews) {
+      const { messages } = await store.readLog(crew.id);
+      if (!crew.hold && this.burst(messages, crew)) return { hold: true, crew };
+      for (const m of messages) {
+        if (store.status(m, crew) !== "queued") continue;
+        for (const to of store.recipients(m, crew)) {
+          if (m.done.has(to)) continue;
+          const mate = live.get(to);
+          if (!mate && !alive.has(to)) return { gone: true, crew, m, to };
+          if (mate && FREE.has(mate.status)) return { crew, m, to };
+        }
+      }
+    }
+    return null;
   }
 
   burst(messages, crew) {

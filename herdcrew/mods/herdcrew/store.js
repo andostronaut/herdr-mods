@@ -9,7 +9,8 @@
 //                     (that mate's terminal ended); and { event: "held", at, why } when the
 //                     engine held a crew after a burst
 //   notes-<id>.md     the crew's shared notes, which `crew post` adds to
-//   engine.json       { id, at }: the Herdr window whose engine delivers, so two windows don't
+//   engine.json       { id, at }: the Herdr window whose engine delivers, so two windows don't;
+//                     taken only when there is something to deliver
 import { exec, home, readTextFile, writeTextFile } from "herdr";
 
 export const SYSTEM = "herdcrew";
