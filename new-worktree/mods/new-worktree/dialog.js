@@ -34,7 +34,7 @@ const MODES = [
 // Branch mode draws at most this many rows; typing narrows the rest.
 const MAX_ROWS = 200;
 const SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
-const ICON = (name) => `mods/worktrees/${name}.svg`;
+const ICON = (name) => `mods/new-worktree/${name}.svg`;
 const base = (path) => path.replace(/[\\/]+$/, "").split(/[\\/]/).pop();
 
 // How long ago a unix time was, in one short unit.
@@ -86,7 +86,7 @@ export function init(v, cx) {
   v.error = "";
   v.busy = false;
   // The way you named the last one.
-  const last = shared("worktrees")?.mode;
+  const last = shared("new-worktree")?.mode;
   v.mode = MODES.some((m) => m.id === last) ? last : "random";
   v.inputFocused = true;
   makeInput(v, "");
@@ -158,7 +158,7 @@ function makeInput(v, value) {
 function setMode(v, mode, cx) {
   if (v.busy || mode === v.mode) return;
   v.mode = mode;
-  setShared("worktrees", { ...(shared("worktrees") ?? {}), mode });
+  setShared("new-worktree",{ ...(shared("new-worktree") ?? {}), mode });
   makeInput(v, v.text);
   v.error = "";
   v.sel = 0;
@@ -416,7 +416,7 @@ export function render(v) {
           ? "No prefix: sign in to gh, or set git config herdr.branchPrefix."
           : branchMode ? p.need : "The branch is what you type.";
   return v_flex()
-    .id("worktrees")
+    .id("new-worktree")
     .track_focus(v.handle)
     .on_key_down((e, cx) => key(v, e, cx))
     .size_full()
