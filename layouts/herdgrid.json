@@ -215,17 +215,40 @@
       "children": [
         {
           "id": "sidebar-top",
-          "type": "block",
-          "content": {
-            "mod": "sheet-side",
-            "props": {
-              "part": "top"
-            }
-          },
+          "type": "row",
+          "resizable": false,
           "size": {
             "px": 46
           },
-          "window_drag": true
+          "window_drag": true,
+          "children": [
+            {
+              "id": "back-forward",
+              "type": "block",
+              "content": {
+                "mod": "back-and-forward",
+                "props": {
+                  "top": true
+                }
+              },
+              "size": {
+                "weight": 1
+              }
+            },
+            {
+              "id": "sidebar-toggle",
+              "type": "block",
+              "content": {
+                "mod": "sheet-side",
+                "props": {
+                  "part": "top"
+                }
+              },
+              "size": {
+                "px": 36
+              }
+            }
+          ]
         },
         {
           "id": "sidebar-lists",
@@ -240,16 +263,53 @@
         },
         {
           "id": "sidebar-footer",
-          "type": "block",
-          "content": {
-            "mod": "sheet-side",
-            "props": {
-              "part": "foot"
-            }
-          },
+          "type": "row",
+          "resizable": false,
           "size": {
             "px": 32
-          }
+          },
+          "children": [
+            {
+              "id": "sidebar-machines",
+              "type": "block",
+              "content": {
+                "mod": "herdrail",
+                "props": {
+                  "view": "machines"
+                }
+              },
+              "size": {
+                "weight": 1
+              }
+            },
+            {
+              "id": "status",
+              "type": "block",
+              "content": {
+                "mod": "usage-status",
+                "props": {
+                  "hairline": true,
+                  "anchor": "bottom_left"
+                }
+              },
+              "size": {
+                "px": 32
+              }
+            },
+            {
+              "id": "sidebar-settings",
+              "type": "block",
+              "content": {
+                "mod": "herdrail",
+                "props": {
+                  "view": "settings"
+                }
+              },
+              "size": {
+                "px": 36
+              }
+            }
+          ]
         }
       ],
       "size": {
@@ -513,26 +573,6 @@
               },
               "size": {
                 "weight": 1
-              }
-            },
-            {
-              "id": "back-forward",
-              "type": "block",
-              "content": {
-                "mod": "back-and-forward"
-              },
-              "size": {
-                "px": 76
-              }
-            },
-            {
-              "id": "status",
-              "type": "block",
-              "content": {
-                "mod": "usage-status"
-              },
-              "size": {
-                "px": 34
               }
             }
           ]
