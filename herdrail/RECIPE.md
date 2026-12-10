@@ -83,14 +83,15 @@ bottom:
   default).
 - Next-agent keys go in the rail's order (`setAgentOrder`).
 - Only the spinners move.
-- **Demo.** With `"demo": true` in the props, the lists view draws the expanded list (268px)
-  and the rail (76px) side by side, each 552px tall, rounded 10, with a 1px `border` line, 24px
+- **Demo.** With `"demo": true` in the props, the lists view draws a made-up world (below)
+  as it draws the real one, expanded or folded by width. With `"pair": true` too, it draws the
+  expanded list (268px) and the rail (76px) side by side, each 552px tall, rounded 10, with a 1px `border` line, 24px
   apart and 24px in from the edges, on `background`, from a made-up world: acme-web with its
   worktrees pollock (shown; an agent working, 2 ahead, PR #42 ready to merge), stingray (an
   agent that needs you, draft #57) and marlin (an idle Codex, merged #38); api-gateway (a
   finished Codex, #61 with failed checks); design-docs (a shell); and on devbox, ml-eval (an
   agent working, open #7). Agents' tabs carry their titles. Clicks do nothing. Open one with
-  `herdr-app do tab.new '{"mod":"herdrail","props":{"view":"lists","demo":true}}'`.
+  `herdr-app do tab.new '{"mod":"herdrail","props":{"view":"lists","demo":true,"pair":true}}'`.
 
 ## Built from
 
@@ -141,7 +142,7 @@ Changes from Better Sidebar:
   ones, and then drops `run`, `setShared`, `openOverlay` and `setAgentOrder` and reads and writes
   no local storage (`store` in place of `localStorage`). In demo mode the spaces view's `init`
   seeds its git facts, PR entries and machines (`seedSpaces`) and starts no timers; the agents
-  view takes made-up state times (`agentTimes`) and stays expanded; `lists.js`'s `demo()` lays
+  view takes made-up state times (`agentTimes`) and stays expanded; `lists.js`'s `demo()`, for `pair`, lays
   out the two panels, drawing the expanded list through `expanded()` and the rail as folded.
 - Search: `spaces.searchButton()` (an `IconButton`), first in `headerButtons()` and before the
   agents' sort menu on the Agents tab, and on the rail. `views/shortcut.js` holds Herdr's

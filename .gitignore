@@ -2,3 +2,8 @@
 gpui-kit.d.ts
 jsconfig.json
 *.error
+
+# Built on each machine or written by the mods at run time: never published.
+mods/*/bin/
+.cache-*.json
+__pycache__/

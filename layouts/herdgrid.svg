@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 92">
+  <!-- Herdgrid's card in Settings, in the manner of the shipped cards (mods/sheet-tabs/preview.svg):
+       black and white at a few opacities, so it suits any theme. Herdrail's spaces with their
+       worktrees, one agent lit; the tab bar, a tab and the panel buttons with Changes lit; the
+       terminal beside the Changes panel and its commit graph; the status row's chips below. -->
+  <rect width="144" height="92" rx="8" fill="black"/>
+  <rect width="144" height="92" rx="8" fill="white" opacity=".11"/>
+  <rect x="34" y="18" width="104" height="62" rx="6" fill="white" opacity=".18"/>
+  <path fill="none" stroke="black" opacity=".45" d="M100 18v62"/>
+  <g fill="white" opacity=".18">
+    <rect x="36" y="5" width="28" height="9" rx="3"/>
+    <rect x="111" y="5" width="17" height="9" rx="3"/>
+    <rect x="4" y="30" width="27" height="7" rx="2"/>
+  </g>
+  <path fill="none" stroke="white" opacity=".28" d="M106 32v28"/>
+  <g fill="white" opacity=".5">
+    <rect x="6" y="6" width="11" height="6" rx="2"/>
+    <rect x="6" y="19" width="4" height="4" rx="1"/>
+    <rect x="6" y="52" width="4" height="4" rx="1"/>
+    <rect x="6" y="65" width="4" height="4" rx="1"/>
+    <circle cx="14" cy="33.5" r="1.5"/>
+    <path d="M12 20h15v2H12zm6 13h10v2H18zm-6 20h16v2H12zm0 13h13v2H12zM40 9h18v2H40zm28 0h9v2h-9zm45 0h13v2h-13zM39 23h26v2H39zm66 0h18v2h-18zM37 85h10v2H37zm13 0h17v2H50z"/>
+    <g transform="translate(106 0)"><circle cy="32" r="1.5"/><circle cy="39" r="1.5"/><circle cy="46" r="1.5"/><circle cy="53" r="1.5"/><circle cy="60" r="1.5"/></g>
+  </g>
+  <g fill="white" opacity=".28">
+    <path d="M21 8h8v2h-8zM12 26h12v2H12zm0 14h14v2H12zm4 6h11v2H16zm0 13h12v2H16zM6 85h14v2H6zm19 0h4v2h-4zM96 9h8v2h-8zm35 0h6v2h-6zM39 31h44v2H39zm0 6h33v2H39zm3 6h38v2H42zm0 6h29v2H42zm-3 6h36v2H39zm0 12h22v2H39zm71-36h20v2h-20zm0 7h15v2h-15zm0 7h21v2h-21zm0 7h17v2h-17zm0 7h13v2h-13zm-5 11h16v2h-16zm0 5h19v2h-19zM70 85h5v2h-5zm8 0h5v2h-5zm46 0h3v2h-3zm6 0h3v2h-3z"/>
+  </g>
+</svg>

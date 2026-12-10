@@ -1,13 +1,17 @@
 #!/bin/sh
-# Puts every Herdr mod in this repo (each <folder>/mods/<name>/) into the Herdr
-# app home and checks it. A mod you already have is skipped unless --force.
+# Puts Herdgrid and every mod in this repo into the Herdr app home and checks the mods: the
+# layout (layouts/herdgrid.json, and its card in Settings), the other authors' mods it uses (mods/<name>/) and our own
+# (<folder>/mods/<name>/). A mod or layout you already have is skipped unless --force.
 #
-#   ./install.sh           copy the mods
-#   ./install.sh --link    link them instead, so edits in this clone reach Herdr
-#   ./install.sh --force   replace mods of the same names
+#   ./install.sh           copy them
+#   ./install.sh --link    link the mods instead, so edits in this clone reach Herdr. The layout
+#                          is copied all the same: Herdr applies a layout's edits when its own
+#                          folder changes, so through a link they arrive late.
+#   ./install.sh --force   replace mods and the layout of the same names
 #
-# HERDR_APP_HOME picks another app home (default ~/.config/herdr-app). Keys
-# aren't merged: each folder's keys.json lists the ones its mod expects.
+# With Go, it first builds branch-pr's and branch-issue's helpers from helpers/. HERDR_APP_HOME
+# picks another app home (default ~/.config/herdr-app). Keys aren't merged: keys.json lists the
+# ones the layout's mods expect.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -26,9 +30,19 @@ if [ ! -d "$home_dir" ]; then
   echo "No Herdr app home at $home_dir. Start the Herdr app once, then run this again." >&2
   exit 1
 fi
-mkdir -p "$home_dir/mods"
+mkdir -p "$home_dir/mods" "$home_dir/layouts"
 
-for mod in "$here"/*/mods/*/; do
+# The helpers first, so the mods carry them when they're copied.
+if command -v go >/dev/null 2>&1; then
+  (cd "$here/helpers/branch-pr" && go build -trimpath -o ../../mods/branch-pr/bin/herdr-pr .) \
+    && echo "built  mods/branch-pr/bin/herdr-pr"
+  (cd "$here/helpers/branch-issue" && go build -trimpath -o ../../mods/branch-issue/bin/herdr-linear .) \
+    && echo "built  mods/branch-issue/bin/herdr-linear"
+else
+  echo "no Go: the PRs and Issues panels need their helpers built (README, What it needs)"
+fi
+
+for mod in "$here"/mods/*/ "$here"/*/mods/*/; do
   mod=${mod%/}
   name=$(basename "$mod")
   target="$home_dir/mods/$name"
@@ -50,17 +64,31 @@ for mod in "$here"/*/mods/*/; do
     cp -R "$mod" "$target"
     echo "added  $target"
   fi
+  # The check writes its environment out byte by byte, at background priority: with a small
+  # one it takes a second, even while something else keeps the disk busy.
   if command -v herdr-app >/dev/null 2>&1; then
-    herdr-app check "$target" >/dev/null 2>&1 \
+    env -i HOME="$HOME" PATH="$PATH" ${HERDR_APP_HOME:+"HERDR_APP_HOME=$HERDR_APP_HOME"} \
+      herdr-app check "$target" >/dev/null 2>&1 \
       && echo "       check passed" \
       || echo "       check FAILED: run herdr-app check $target"
   fi
 done
 
+# The layout and the card Settings shows for it (layouts/herdgrid.svg).
+for layout in "$here"/layouts/*.json "$here"/layouts/*.svg; do
+  target="$home_dir/layouts/$(basename "$layout")"
+  if [ -e "$target" ] && [ "$force" -eq 0 ]; then
+    echo "skip   $target (exists; --force replaces it)"
+    continue
+  fi
+  cp "$layout" "$target"
+  echo "added  $target"
+done
+
 cat <<MSG
 
-Done. Add each mod's keys from its folder's keys.json to $home_dir/keys.json
-(new-worktree: cmd-shift-n), or open it from the palette. herdline and
-herdrail have no keys: put herdline's block in a status row of your layout, and
-herdrail's in place of its sidebar's spaces block (see their READMEs).
+Done. Show Herdgrid with ctrl-shift-l, or: herdr-app do layout.switch '{"name":"herdgrid"}'
+Its mods expect the keys in keys.json: add them to $home_dir/keys.json (new-worktree's
+cmd-shift-n is also in new-worktree/keys.json). herdline and herdrail are in the layout already;
+on their own, see their READMEs.
 MSG
