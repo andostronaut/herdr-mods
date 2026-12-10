@@ -1,7 +1,7 @@
 # Herdrail
 
 Herdr's sidebar with a rail of its own. Expanded, it is munza's Better Sidebar without its tree
-lines: each space with its branch and pull request, worktrees under their checkout, and Spaces
+lines and with a search button: each space with its branch and pull request, worktrees under their checkout, and Spaces
 and Agents tabs with each space's tabs and agents indented beneath it. Folded under 160px, it becomes a rail that brings together
 falcon-sidebar's card per machine, over9k-sidebar's lettered squares with each agent's icon and
 state, and Better Sidebar's pull request and attention marks.
@@ -13,12 +13,16 @@ state, and Better Sidebar's pull request and attention marks.
 Expanded: Better Sidebar's lists view, as its RECIPE.md describes it
 (github.com/munza/herdr-mods, `better-sidebar/`), in compact sizes: space rows 26px (24px
 nested), group headers 26px, the tab bar 4px above and below with 2px under its line. No tree lines: a nested row keeps a
-24px indent per level, and nothing is drawn in it.
+24px indent per level, and nothing is drawn in it. At the tab bar's right end, before the sort
+menu and New space (on Agents, before the agents' sort menu): search, a 26px button with Herdr's
+14px `search` icon in `dim` (`foreground` and `hover` under the pointer), its tooltip "Search
+spaces and tabs" with the key bound to `mod.open:picker` in `global` ("(⌘P)").
 
 Folded, the sidebar column under 160px wide (44px, or 76px on macOS), on `chrome`, top to
 bottom:
 
-1. A 32px row with `+`, Better Sidebar's New space button (26px, `dim` until hovered).
+1. On top, 3px above and below and 2px apart: search (as in the tab bar) and `+`, Better
+   Sidebar's New space button (26px buttons, `dim` until hovered).
 2. A column that scrolls, its cards centered, 6px apart, 8px below the last:
    - **Pinned agents**, when there are any: a card topped by a `pin` icon, 11px, `dim`, then
      the agents (below).
@@ -69,6 +73,8 @@ bottom:
 - A click on a machine's icon folds or unfolds its card. It is the expanded list's fold, kept
   in localStorage `machines.folded`, so both views agree wherever the expanded list shows
   machine headers (once another machine is known).
+- Search, in the tab bar or on the rail, opens Herdr's picker (`mod.open {name: "picker"}`),
+  the one ⌘P opens, to find a space or tab by name and go to it; running it again closes it.
 - `+` makes a space (`space.new`); a machine's empty `+` makes one there (`{machine}`, `""` for
   this computer). `»` widens the sidebar to the width it had (`shared("sidebar.width")`, 268 by
   default).
@@ -88,8 +94,8 @@ herdrail/
     main.js  mod.json  mod.schema.json  defaults.js  settings.js
     git/checkouts.js  git/pr-status.js
     views/lists.js  views/spaces.js  views/agents.js  views/rail.js
-    views/footer.js  views/panel-toggle.js  views/ui.js  views/find-node.js
-    icons/*.svg (Better Sidebar's 23)
+    views/footer.js  views/panel-toggle.js  views/ui.js  views/find-node.js  views/shortcut.js
+    icons/*.svg (Better Sidebar's 23, and Herdr's search.svg)
     LICENSE-better-sidebar.txt  NOTICE-better-sidebar.txt
 ```
 
@@ -117,6 +123,10 @@ Changes from Better Sidebar:
   `groups` (pinned), `model` and `label`.
 - `views/spaces.js` exports `AVATAR_COLORS` and imports `props` for the menu prop;
   `views/agents.js` exports `icon` and `toggleSidebar`.
+- Search: `spaces.searchButton()` (an `IconButton`), first in `headerButtons()` and before the
+  agents' sort menu on the Agents tab, and on the rail. `views/shortcut.js` holds Herdr's
+  `new-menu` `formatShortcut` for its tooltip; `icons/search.svg` is Herdr's
+  (`workspace-chrome`).
 - Compact sizes, each marked `Herdrail:`: rows 26 / 24 (`rowHeight`), `SIZE.group` 26, the tab
   bar 4 / 4 / 2.
 - No tree lines: `ui.js`'s `Rail` returns its 24px step blank (upstream draws `│`, `├` and `└`
@@ -124,8 +134,8 @@ Changes from Better Sidebar:
 
 Herdr: Better Sidebar's (spaces, panes, machines, agents, terminals, focused, theme, exec, hc,
 watchFolder, window, layout, shared / setShared, localStorage, openOverlay, timers, size
-callbacks), with `setAgentOrder`, and `run`: `space.select`, `space.new`, `space.move`,
-`pane.focus`, `layout.resize`. Programs, all Better Sidebar's: `git` (ref metadata only, 10 s
+callbacks), with `setAgentOrder` and `keys`, and `run`: `space.select`, `space.new`, `space.move`,
+`pane.focus`, `layout.resize`, `mod.open` (the picker). Programs, all Better Sidebar's: `git` (ref metadata only, 10 s
 timeouts), `gh` (pull requests, the local sign-in, `--repo` given), `hc` (machines). Art:
 Better Sidebar's icons, among them `pin`, `monitor`, `server`, `spinner`, `layers`,
 `pull-request`, `draft`, `merged`, `closed`.
@@ -166,3 +176,5 @@ Better Sidebar's icons, among them `pin`, `monitor`, `server`, `spinner`, `layer
   other machines known, the expanded list shows that machine folded too (with this computer
   alone it has no machine headers to fold).
 - Clicking an agent focuses it; `»` brings the sidebar back to its width.
+- Search, expanded on either tab or on the rail, opens the picker; typing a space's name and
+  Enter shows it. Hovering it says "Search spaces and tabs (⌘P)" while ⌘P opens the picker.

@@ -149,6 +149,11 @@ export class Lists {
           .child(tab("spaces", "Spaces", null))
           .child(tab("agents", "Agents", view.count)),
       )
-      .child(this.tab === "spaces" ? this.spaces.headerButtons() : this.agents.sortMenu());
+      // Herdrail: search on both tabs; upstream had only the agents' sort menu on Agents.
+      .child(
+        this.tab === "spaces"
+          ? this.spaces.headerButtons()
+          : h_flex().gap(2).items_center().child(this.spaces.searchButton()).child(this.agents.sortMenu()),
+      );
   }
 }

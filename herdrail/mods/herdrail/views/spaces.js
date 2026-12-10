@@ -24,6 +24,7 @@ import { loadSettings, duration } from "../settings.js";
 import { DEFAULT_SETTINGS } from "../defaults.js";
 import { findNode } from "./find-node.js";
 import { TEXT, Icon, IconButton, Badge, Rail, Menu, MenuLabel, MenuOption } from "./ui.js";
+import { shortcut } from "./shortcut.js";
 
 // How the spaces list is ordered, picked from the menu beside New space and kept in shared
 // state like the agents' sort. Manual is Herdr's own order, the one dragging changes.
@@ -1199,11 +1200,27 @@ export class Spaces {
     });
   }
 
-  // The sort menu, then New space, for the header and the lists view's tab bar.
+  // Herdrail: search, as Herdr's own sidebar has it: the picker that its global key (⌘P)
+  // opens, to find a space or tab by name and go to it.
+  searchButton() {
+    const key = shortcut("mod.open:picker");
+    return IconButton({
+      id: "space-search",
+      icon: "search",
+      label: key ? `Search spaces and tabs (${key})` : "Search spaces and tabs",
+      iconSize: 14,
+      muted: true,
+      onClick: () => run("mod.open", { name: "picker" }),
+    });
+  }
+
+  // Search (Herdrail), the sort menu, then New space, for the header and the lists view's
+  // tab bar.
   headerButtons(collapsed = false) {
     return h_flex()
       .gap(2)
       .items_center()
+      .child(this.searchButton())
       .when(!collapsed, (el) => el.child(this.sortMenu()))
       .child(this.newSpaceButton());
   }
