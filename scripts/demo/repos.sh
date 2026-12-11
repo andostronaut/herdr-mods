@@ -132,6 +132,33 @@ aged 6 NOTES.md
 aged 42 docs/payment-flow.svg
 aged 95 docs/checkout-plan.md
 
+# Herdpad's notes for pollock's space, out of git like the real ones.
+put .herdpad/.gitignore <<'EOF'
+# Herdpad: the notes stay out of git.
+*
+EOF
+put .herdpad/review-checklist.md <<'EOF'
+# Review checklist
+
+- Totals match the cart after a coupon
+- The address form keeps what was typed when payment fails
+- Keyboard order: address, then payment, then Pay
+EOF
+put .herdpad/payment-provider.md <<'EOF'
+# Payment provider
+
+Test cards only: 4242 4242 4242 4242 succeeds, 4000 0000 0000 0002 is declined. Webhooks reach
+/api/payments/hook through the local tunnel.
+EOF
+put .herdpad/copy.md <<'EOF'
+# Copy for the one-page checkout
+
+Pay button: "Pay $total". Error: "Your card was declined. Try another one."
+EOF
+aged 4 .herdpad/review-checklist.md
+aged 33 .herdpad/payment-provider.md
+aged 180 .herdpad/copy.md
+
 # stingray and marlin: branches of their own, pushed.
 cd "$work/acme-web"
 git worktree add -q -b you/fix-login-redirect "$trees/stingray" main
