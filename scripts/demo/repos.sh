@@ -155,6 +155,7 @@ put .herdpad/copy.md <<'EOF'
 
 Pay button: "Pay $total". Error: "Your card was declined. Try another one."
 EOF
+printf '["review-checklist.md"]\n' > .herdpad/.pins.json
 aged 4 .herdpad/review-checklist.md
 aged 33 .herdpad/payment-provider.md
 aged 180 .herdpad/copy.md

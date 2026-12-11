@@ -2,18 +2,24 @@
 // `.herdpad/` in its folder, so the agents working there read and write them like any other file
 // (in Claude Code, `@.herdpad/plan.md`). A `.gitignore` of `*` in that folder keeps them out of
 // git: out of commits, Changes, Artifacts and Herdcrew's context. The panel lists the shown
-// space's notes, newest first, each by its first heading. + Note names one and opens it in the
-// file editor; a click opens one, @ copies its path for an agent's prompt, and × twice moves it to
-// the Trash. Spaces on this computer only.
+// space's notes, newest first, each by its first heading. + Note writes one named by the date
+// (11-12-2026) and opens it in the file editor. Under the pointer a note offers Send (to the
+// space's agents, as a prompt), @ (copy its path for a prompt), Rename (its file and heading),
+// the pin (pinned notes come first, kept in `.herdpad/.pins.json`) and × twice (to the Trash).
+// Spaces on this computer only.
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex, InputState, Input } from "gpui-base";
-import { spaces, panes, focused, exec, theme, layout, setShared, run, window, readTextFile, notify, appHome, checking } from "herdr";
+import { spaces, panes, agents, terminals, focused, exec, hc, theme, layout, setShared, run, window, readTextFile, writeTextFile, notify, appHome, checking } from "herdr";
 
 const MOD = "herdpad";
 const DIR = ".herdpad";
 const EDITOR = "file-editor";
 // The panel rereads the shown space's notes this often while it shows.
 const TICK = 3000;
+// A note longer than this goes to the agents as its path, not its text.
+const INLINE = 6000;
+// The pinned notes' file names, the latest pinned first, beside the notes.
+const PINS = ".pins.json";
 const ICON = (name) => `mods/${MOD}/${name}.svg`;
 
 // Whether the panel shows: nothing above it hidden, and it the chosen child of every stack. A
@@ -42,7 +48,7 @@ function shown() {
   return inLayout ? seen : true;
 }
 
-// A note's file name from what the person typed: lowercase words joined by dashes.
+// A note's file name from its name: lowercase words joined by dashes.
 const slug = (s) =>
   String(s ?? "")
     .trim()
@@ -54,6 +60,12 @@ const slug = (s) =>
     .replace(/^[-.]+|[-.]+$/g, "")
     .slice(0, 60);
 
+// Today, day first: 11-12-2026.
+function today() {
+  const d = new Date(), two = (n) => String(n).padStart(2, "0");
+  return `${two(d.getDate())}-${two(d.getMonth() + 1)}-${d.getFullYear()}`;
+}
+
 function ago(at, now) {
   const s = Math.max(0, Math.round((now - at) / 1000));
   if (s < 60) return "now";
@@ -62,13 +74,19 @@ function ago(at, now) {
   return `${Math.floor(s / 86400)}d`;
 }
 
+// The agents of a space, without sub-agents (their parent gets the note).
+function agentsOf(space) {
+  const subs = new Set(terminals().filter((t) => t?.parent).map((t) => t.address));
+  return agents().filter((a) => a.space === space && !subs.has(a.address));
+}
+
 export default class Herdpad extends View {
   init(_props, cx) {
     this.notes = [];
     this.key = null;
     this.titles = new Map();
     this.loading = false;
-    this.adding = null;
+    this.renaming = null;
     this.confirm = null;
     this.hovered = null;
     this.editor = true;
@@ -94,7 +112,7 @@ export default class Herdpad extends View {
       const key = s ? `${s.id}|${s.folder}|${s.machine ?? ""}` : null;
       const notes = ok ? await this.list(s.folder) : [];
       if (key !== this.key) {
-        this.adding = null;
+        this.renaming = null;
         this.confirm = null;
       }
       const changed = key !== this.key || JSON.stringify(notes) !== JSON.stringify(this.notes);
@@ -124,7 +142,47 @@ export default class Herdpad extends View {
       const file = line.slice(tab + 1), abs = `${dir}/${file}`, at = Number(line.slice(0, tab)) * 1000;
       notes.push({ file, abs, at, title: await this.title(abs, at, file) });
     }
-    return notes.sort((a, b) => b.at - a.at);
+    const pins = await this.pins(dir);
+    for (const n of notes) n.pin = pins.indexOf(n.file);
+    // Pinned first, the latest pinned on top; then the rest, newest first.
+    return notes.sort((a, b) => (a.pin < 0) - (b.pin < 0) || (a.pin >= 0 ? a.pin - b.pin : b.at - a.at));
+  }
+
+  // The pinned file names, or none.
+  async pins(dir) {
+    const text = await readTextFile(`${dir}/${PINS}`).catch(() => null);
+    try {
+      const list = JSON.parse(text ?? "[]");
+      return Array.isArray(list) ? list.filter((x) => typeof x === "string") : [];
+    } catch {
+      return [];
+    }
+  }
+
+  // Changes the pins, written only over what was read (once more if they changed meanwhile).
+  async editPins(dir, change) {
+    for (let tries = 0; tries < 2; tries++) {
+      const text = await readTextFile(`${dir}/${PINS}`).catch(() => null);
+      let list = [];
+      try {
+        list = JSON.parse(text ?? "[]");
+      } catch {}
+      if (!Array.isArray(list)) list = [];
+      const next = change(list.filter((x) => typeof x === "string"));
+      if (JSON.stringify(next) === JSON.stringify(list)) return true;
+      try {
+        await writeTextFile(`${dir}/${PINS}`, `${JSON.stringify(next, null, 2)}\n`, text);
+        return true;
+      } catch {}
+    }
+    return false;
+  }
+
+  async togglePin(note, cx) {
+    const dir = note.abs.slice(0, note.abs.lastIndexOf("/"));
+    const ok = await this.editPins(dir, (list) => (list.includes(note.file) ? list.filter((x) => x !== note.file) : [note.file, ...list]));
+    if (!ok) notify({ title: "Couldn't pin the note", level: "error", timeout: 4000 });
+    await this.reload(cx, true);
   }
 
   // A note's first heading, read again only when the file changed.
@@ -138,28 +196,91 @@ export default class Herdpad extends View {
     return title;
   }
 
-  // + Note: the folder with its .gitignore, then the note with its heading (an existing one is
-  // kept, never written over), opened in the editor.
-  async create(name, cx) {
+  // + Note: one named by today's date (11-12-2026, then 11-12-2026-2…), in the folder with its
+  // .gitignore, never written over, then opened in the editor. Rename names it later.
+  async create(cx) {
     const { s, ok } = this.space();
-    const base = slug(name);
-    if (!ok || !base) return;
-    const dir = `${s.folder}/${DIR}`, abs = `${dir}/${base}.md`;
+    if (!ok) return;
+    const dir = `${s.folder}/${DIR}`, date = today();
     const r = await exec("sh", [
       "-c",
-      `mkdir -p "$1" && set -C && { [ -e "$1/.gitignore" ] || printf '%s\\n' '# Herdpad: the notes stay out of git.' '*' > "$1/.gitignore"; } && { [ -e "$2" ] || printf '# %s\\n\\n' "$3" > "$2"; }`,
+      `mkdir -p "$1" && set -C && { [ -e "$1/.gitignore" ] || printf '%s\\n' '# Herdpad: the notes stay out of git.' '*' > "$1/.gitignore"; } && ` +
+        `n=1; name="$2"; while [ -e "$1/$name.md" ]; do n=$((n + 1)); name="$2-$n"; done; printf '# %s\\n\\n' "$name" > "$1/$name.md" && printf '%s' "$1/$name.md"`,
       "sh",
       dir,
-      abs,
-      String(name).trim(),
+      date,
     ]).catch(() => null);
-    if (r?.code !== 0) {
+    if (r?.code !== 0 || !r.stdout) {
       notify({ title: `Couldn't write the note in ${DIR}`, body: r?.stderr?.trim() || s.folder, level: "error", timeout: 5000 });
       return;
     }
-    this.adding = null;
     await this.reload(cx, true);
-    this.open({ abs });
+    this.open({ abs: r.stdout.trim() });
+  }
+
+  // Rename: the heading becomes the new name (written only over what was read) and the file its
+  // slug (never over another note); an editor showing it follows the move.
+  async rename(note, name, cx) {
+    const title = String(name ?? "").trim(), base = slug(title);
+    this.renaming = null;
+    cx.notify();
+    if (!base) return;
+    const text = await readTextFile(note.abs).catch(() => null);
+    if (text === null) return void notify({ title: "Couldn't read the note", body: note.abs, level: "error", timeout: 4000 });
+    const lines = text.split("\n"), i = lines.findIndex((l) => l.trim());
+    if (i >= 0 && /^#{1,6}\s/.test(lines[i])) lines[i] = `# ${title}`;
+    else lines.unshift(`# ${title}`, "");
+    const next = lines.join("\n");
+    if (next !== text) {
+      try {
+        await writeTextFile(note.abs, next, text);
+      } catch {
+        return void notify({ title: "The note changed meanwhile: rename it again", level: "error", timeout: 4000 });
+      }
+    }
+    const to = `${note.abs.slice(0, note.abs.lastIndexOf("/") + 1)}${base}.md`;
+    if (to !== note.abs) {
+      const r = await exec("sh", ["-c", '[ -e "$2" ] && exit 3; mv -n "$1" "$2"', "sh", note.abs, to]).catch(() => null);
+      if (r?.code === 3) notify({ title: `A note called ${base}.md is here already`, body: "Its heading changed; its file kept its name.", level: "error", timeout: 5000 });
+      else if (r?.code !== 0) notify({ title: "Couldn't rename the note", body: r?.stderr?.trim() || note.abs, level: "error", timeout: 5000 });
+      else {
+        setShared(`${EDITOR}.moved`, { from: note.abs, to, on: null, at: Date.now() });
+        const dir = note.abs.slice(0, note.abs.lastIndexOf("/")), file = to.slice(to.lastIndexOf("/") + 1);
+        if (note.pin >= 0) await this.editPins(dir, (list) => list.map((x) => (x === note.file ? file : x)));
+      }
+    }
+    await this.reload(cx, true);
+  }
+
+  // Send: the note to every agent of the space, as a prompt, through hc send (which waits for a
+  // draft the person left there). One waiting for the person (blocked) is left alone: never
+  // --force, which would answer its dialog. A working one gets it as its next prompt.
+  async send(note, cx) {
+    const { s } = this.space();
+    const list = s ? agentsOf(s.id) : [];
+    if (!list.length) return void notify({ title: "No agent in this space to send it to", level: "info", timeout: 3000 });
+    const text = await readTextFile(note.abs).catch(() => null);
+    if (text === null) return void notify({ title: "Couldn't read the note", body: note.abs, level: "error", timeout: 4000 });
+    const path = `${DIR}/${note.file}`;
+    const body = text.trim();
+    const prompt =
+      body.length > INLINE
+        ? `[herdpad] Your person sent you a note for this space, too long to paste: read ${path} ("${note.title}") and take it into account.`
+        : `[herdpad] Your person sent you a note for this space (it lives in ${path}, where you can read it again or add to it):\n\n${body}`;
+    const sent = [], skipped = [];
+    for (const a of list) {
+      const who = a.tab_name || a.space_name || a.address;
+      if (a.status === "blocked") {
+        skipped.push(who);
+        continue;
+      }
+      const r = await hc(["send", a.address, prompt]).catch(() => null);
+      (r?.code === 0 ? sent : skipped).push(who);
+    }
+    const names = (xs) => (xs.length === 1 ? xs[0] : `${xs.length} agents`);
+    if (sent.length) notify({ title: `Sent "${note.title}" to ${names(sent)}`, body: skipped.length ? `Not to ${skipped.join(", ")}: waiting for you, or out of reach.` : undefined, level: "success", timeout: 3500 });
+    else notify({ title: "Not sent", body: `${skipped.join(", ")}: waiting for you, or out of reach.`, level: "info", timeout: 4000 });
+    cx.notify();
   }
 
   // × twice: the note goes to the Trash, so a slip can be undone.
@@ -168,6 +289,7 @@ export default class Herdpad extends View {
     const mac = window()?.platform === "macos";
     const r = await exec(mac ? "trash" : "gio", mac ? [note.abs] : ["trash", note.abs]).catch(() => null);
     if (r?.code !== 0) notify({ title: "Couldn't move the note to the Trash", body: r?.stderr?.trim() || note.abs, level: "error", timeout: 5000 });
+    else if (note.pin >= 0) await this.editPins(note.abs.slice(0, note.abs.lastIndexOf("/")), (list) => list.filter((x) => x !== note.file));
     await this.reload(cx, true);
   }
 
@@ -189,10 +311,11 @@ export default class Herdpad extends View {
     else run("pane.split", { pane: beside.pane, direction: "right", mod: EDITOR, props: { tab } });
   }
 
-  startAdding(cx) {
-    const field = InputState.new({ placeholder: "Name the note", value: "" });
-    field.on("submit", (_e, cx) => cx.spawn(async (cx) => this.create(field.value(), cx)));
-    this.adding = field;
+  startRename(note, cx) {
+    const field = InputState.new({ placeholder: "Name the note", value: note.title });
+    field.on("submit", (_e, cx) => cx.spawn(async (cx) => this.rename(note, field.value(), cx)));
+    this.renaming = { abs: note.abs, field };
+    this.confirm = null;
     cx.notify();
     cx.timer.after(60, () => field.focus());
   }
@@ -232,8 +355,8 @@ export default class Herdpad extends View {
       .when(Boolean(s), (e) => e.child(div().flex_shrink(1).min_w(0).truncate().text_size(11.5).text_color(t.dim).child(s.name)))
       .child(div().flex_1())
       .when(this.notes.length > 0, (e) => e.child(div().flex_none().text_size(11.5).text_color(t.dim).child(String(this.notes.length))))
-      .when(ok && !this.adding, (e) =>
-        e.child(this.button(t, "pad-new", "+ Note", "A note for this space, which its agents can read", (cx) => this.startAdding(cx))),
+      .when(ok, (e) =>
+        e.child(this.button(t, "pad-new", "+ Note", `A note named by today's date (${today()}); Rename names it`, (cx) => cx.spawn(async (cx) => this.create(cx)))),
       );
     const body = !s
       ? this.empty(t, "No space is shown.")
@@ -245,11 +368,10 @@ export default class Herdpad extends View {
             .min_h(0)
             .overflow_y_scrollbar()
             .pb(8)
-            .when(Boolean(this.adding), (e) => e.child(this.nameField(t)))
-            .when(this.notes.length === 0 && !this.adding, (e) =>
+            .when(this.notes.length === 0, (e) =>
               e.child(this.empty(t, `No notes in this space yet. + Note writes one, in ${DIR}/ in its folder, where its agents read it.`)),
             )
-            .children(this.notes.map((n) => this.row(n, t, now)))
+            .children(this.notes.map((n) => (this.renaming?.abs === n.abs ? this.nameField(t) : this.row(n, t, now))))
             .when(this.notes.length > 0, (e) =>
               e.child(
                 div()
@@ -257,7 +379,7 @@ export default class Herdpad extends View {
                   .pt(8)
                   .text_size(11)
                   .text_color(t.dim)
-                  .child(`This space's agents read these in ${DIR}/. @ copies a note's path for a prompt.`),
+                  .child(`This space's agents read these in ${DIR}/. Send gives one to them as a prompt, @ copies its path, the pin keeps it on top.`),
               ),
             );
     return v_flex().id("herdpad").size_full().min_h(0).text_size(12.5).text_color(t.foreground).child(head).child(body);
@@ -267,16 +389,17 @@ export default class Herdpad extends View {
     return div().px(14).pt(4).text_size(12).text_color(t.dim).child(text);
   }
 
-  // The name field: Enter makes the note, Escape or × leaves it.
+  // The rename field, in the note's place: Enter renames, Escape or × leaves it.
   nameField(t) {
+    const { field, abs } = this.renaming;
+    const note = this.notes.find((n) => n.abs === abs);
     const close = (cx) => {
-      this.adding = null;
+      this.renaming = null;
       cx.notify();
     };
     return h_flex()
-      .mx(8)
-      .mt(2)
-      .mb(6)
+      .mx(6)
+      .my(1)
       .gap(4)
       .items_center()
       .child(
@@ -284,7 +407,7 @@ export default class Herdpad extends View {
           .id("pad-name")
           .flex_1()
           .min_w(0)
-          .h(28)
+          .h(26)
           .px(8)
           .flex()
           .items_center()
@@ -296,26 +419,29 @@ export default class Herdpad extends View {
           .on_key_down((e, cx) => {
             if (e.key === "escape") close(cx);
           })
-          .child(Input.new(this.adding).h_full().w_full().text_size(12.5)),
+          .child(Input.new(field).h_full().w_full().text_size(12.5)),
       )
-      .child(this.button(t, "pad-create", "Create", "Make the note (Enter)", (cx) => cx.spawn(async (cx) => this.create(this.adding?.value(), cx))))
-      .child(this.button(t, "pad-cancel", "×", "Never mind (Escape)", close));
+      .child(this.button(t, "pad-rename-ok", "Rename", "Rename the note (Enter)", (cx) => note && cx.spawn(async (cx) => this.rename(note, field.value(), cx))))
+      .child(this.button(t, "pad-rename-cancel", "×", "Never mind (Escape)", close));
   }
 
-  // A note: its title, its age, and under the pointer @ (copy its path) and × (to the Trash).
+  // A note: its icon (a pin, in `accent`, when pinned), title and age; under the pointer, Send, @,
+// Rename, the pin and × instead of the age.
   row(n, t, now) {
     const sure = this.confirm === n.abs;
     const tools = sure || this.hovered === n.abs;
+    const { s } = this.space();
+    const count = s ? agentsOf(s.id).length : 0;
     return h_flex()
       .id(`pad-${n.file}`)
       .h(26)
       .mx(6)
       .px(8)
-      .gap(6)
+      .gap(4)
       .items_center()
       .rounded(6)
       .cursor_pointer()
-      .hover((s) => s.bg(t.hover))
+      .hover((st) => st.bg(t.hover))
       .tooltip(`${DIR}/${n.file}`)
       .on_hover((hovered, cx) => {
         const next = hovered ? n.abs : this.hovered === n.abs ? null : this.hovered;
@@ -325,15 +451,37 @@ export default class Herdpad extends View {
         cx.notify();
       })
       .on_click(() => this.open(n))
-      .child(svg(ICON("notepad-text")).size(13).flex_none().text_color(t.dim))
+      .child(svg(ICON(n.pin >= 0 ? "pin" : "notepad-text")).size(13).flex_none().mr(2).text_color(n.pin >= 0 ? t.accent : t.dim))
       .child(div().flex_1().min_w(0).truncate().child(n.title))
       .when(tools, (e) =>
         e
-          .child(
-            this.button(t, `pad-copy-${n.file}`, "@", `Copy @${DIR}/${n.file}, to paste in an agent's prompt`, (cx) => {
-              cx.write_to_clipboard(`@${DIR}/${n.file}`);
-              notify({ title: `Copied @${DIR}/${n.file}`, level: "info", timeout: 2000 });
-            }),
+          .when(!sure, (e) =>
+            e
+              .child(
+                this.button(
+                  t,
+                  `pad-send-${n.file}`,
+                  "Send",
+                  count ? `Send this note to the ${count === 1 ? "agent" : `${count} agents`} in this space, as a prompt` : "No agent in this space",
+                  (cx) => cx.spawn(async (cx) => this.send(n, cx)),
+                ),
+              )
+              .child(
+                this.button(t, `pad-copy-${n.file}`, "@", `Copy @${DIR}/${n.file}, to paste in an agent's prompt`, (cx) => {
+                  cx.write_to_clipboard(`@${DIR}/${n.file}`);
+                  notify({ title: `Copied @${DIR}/${n.file}`, level: "info", timeout: 2000 });
+                }),
+              )
+              .child(this.button(t, `pad-ren-${n.file}`, "Rename", "Rename the note: its heading and its file", (cx) => this.startRename(n, cx)))
+              .child(
+                this.button(
+                  t,
+                  `pad-pin-${n.file}`,
+                  svg(ICON("pin")).size(12).text_color(n.pin >= 0 ? t.accent : t.muted),
+                  n.pin >= 0 ? "Unpin" : "Pin it at the top",
+                  (cx) => cx.spawn(async (cx) => this.togglePin(n, cx)),
+                ),
+              ),
           )
           .child(
             this.button(t, `pad-del-${n.file}`, sure ? "Delete?" : "×", sure ? "Move it to the Trash" : "Delete the note", (cx) => {
