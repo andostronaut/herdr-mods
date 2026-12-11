@@ -31,9 +31,9 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
     done, a ring idle). A chevron at the right of a space with rows beneath it folds the space;
     folded, it counts the agents it hides. Folded, the rail: a card per machine, each space a
     lettered square with its PR, needs-you count and spinner, its agents' icons beneath.
-  - The footer (32px, a row with a hairline across the top): the machine picker, its icon alone
-    (herdrail `{view: "machines"}`), then Settings (herdrail `{view: "settings"}`, 36px). Folded,
-    the picker steps aside: the rail has a card per machine.
+  - The footer (32px, a row with a hairline across the top): the machine picker (herdrail `{view:
+    "machines"}`: the machine's icon, its name and a chevron), then Settings (herdrail `{view:
+    "settings"}`, 36px). Folded, the picker steps aside: the rail has a card per machine.
 - **Work**, the rest, top to bottom:
   - The tab bar (46px, better-tabs, without a line under it): the active space's tabs, each with
     its program's icon and a name that follows what runs in it (an agent's title, a shell's
