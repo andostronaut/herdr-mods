@@ -2,17 +2,18 @@
 
 ![Herdpad](../docs/screenshots/herdpad.png)
 
-Notes for a space, shared with the agents working in it. Open **Pad** from the tab bar to see the
-shown space's notes, newest first, and write as many as you like: a plan, a checklist, the test
-cards, the copy to use. Each note is a Markdown file in `.herdpad/` in the space's folder, so the
-agents there read it like any other file, and can add to it.
+Notes for the worktree you're in, shared with the agents working in it. Open **Pad** from the tab
+bar to see its notes, newest first, and write as many as you like: a plan, a checklist, the test
+cards, the copy to use. Each note is a Markdown file in `.herdpad/` at the worktree's top, so the
+agents working there read it like any other file, and can add to it. Another worktree has notes of
+its own, even in the same space; outside git, the notes are the space folder's.
 
 - **+ Note** writes a note named by today's date, day first (`11-12-2026`, then `11-12-2026-2`),
   and opens it in the file editor.
 - A click on a note opens it in the editor. Its title is its first heading. Pinned notes come
   first, the latest pinned on top, then the rest, newest first.
 - Under the pointer, a note offers:
-  - **Send**: the note goes to every agent in the space as a prompt, its text with its path (a
+  - **Send**: the note goes to every agent working in that worktree as a prompt, its text with its path (a
     very long one as its path alone). An agent waiting for you is skipped; one at work gets it
     next.
   - **@**: copies the note's path (`@.herdpad/review-checklist.md`) to paste into an agent's
@@ -20,7 +21,8 @@ agents there read it like any other file, and can add to it.
   - **Rename**: a new name for its heading and its file; the editor follows the file.
   - **The pin**: keeps the note at the top of the list, with a pin for its icon; again to unpin.
   - **×**, then **Delete?**: moves it to the Trash.
-- The list follows the space you're in, and shows what agents write there within a few seconds.
+- The list follows the pane you're in: its worktree's notes, the worktree's name beside **Pad**.
+  It shows what agents write there within a few seconds.
 
 The notes stay out of git: `.herdpad/` holds a `.gitignore` of `*`, so they don't show in commits,
 Changes, Artifacts or Herdcrew's context, and nothing in the repo's own settings changes.
@@ -54,12 +56,14 @@ herdr-powertools' file editor when it's installed, else in your Markdown app.
 - `sh` to list `.herdpad/*.md` with their times, to make the folder, its `.gitignore` and a
   new note, and to rename one (never over an existing file); `hc send` to send one;
   `trash` on macOS, `gio trash` on Linux.
-- Nothing reaches the network. The notes stay in the space's folder.
+- `git rev-parse --show-toplevel` to find the worktree of a folder, once per folder.
+- Nothing reaches the network. The notes stay in the worktree.
 
 ## Limits
 
-- Spaces on this computer only.
-- The notes belong to the space's folder: two spaces on one folder share them, and removing a
+- Folders on this computer only.
+- The notes belong to the worktree: removing a worktree removes its notes with it, and outside git
+  two spaces on one folder share theirs. Also,
   worktree removes its notes with it.
 - Agents find the notes when you send one, point them there (the @ button) or ask them to look
-  in `.herdpad/`. Each Send starts a turn for each agent in the space.
+  in `.herdpad/`. Each Send starts a turn for each agent working there.

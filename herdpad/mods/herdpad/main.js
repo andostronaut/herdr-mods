@@ -1,15 +1,16 @@
-// Herdpad: a space's notes, in the Pad panel. A space keeps its notes as Markdown files in
-// `.herdpad/` in its folder, so the agents working there read and write them like any other file
+// Herdpad: the notes of the worktree you're in, in the Pad panel. A worktree keeps its notes as
+// Markdown files in `.herdpad/` at its top (the git top-level of the focused pane's folder; outside
+// git, the active space's folder), so the agents working there read and write them like any file
 // (in Claude Code, `@.herdpad/plan.md`). A `.gitignore` of `*` in that folder keeps them out of
-// git: out of commits, Changes, Artifacts and Herdcrew's context. The panel lists the shown
-// space's notes, newest first, each by its first heading. + Note writes one named by the date
+// git: out of commits, Changes, Artifacts and Herdcrew's context. The panel lists that
+// worktree's notes, newest first, each by its first heading. + Note writes one named by the date
 // (11-12-2026) and opens it in the file editor. Under the pointer a note offers Send (to the
-// space's agents, as a prompt), @ (copy its path for a prompt), Rename (its file and heading),
+// agents working in that worktree, as a prompt), @ (copy its path for a prompt), Rename (its file and heading),
 // the pin (pinned notes come first, kept in `.herdpad/.pins.json`) and × twice (to the Trash).
 // Spaces on this computer only.
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex, InputState, Input } from "gpui-base";
-import { spaces, panes, agents, terminals, focused, exec, hc, theme, layout, setShared, run, window, readTextFile, writeTextFile, notify, appHome, checking } from "herdr";
+import { spaces, panes, agents, terminals, focused, exec, hc, theme, layout, setShared, run, window, readTextFile, writeTextFile, notify, home, appHome, checking } from "herdr";
 
 const MOD = "herdpad";
 const DIR = ".herdpad";
@@ -74,16 +75,30 @@ function ago(at, now) {
   return `${Math.floor(s / 86400)}d`;
 }
 
-// The agents of a space, without sub-agents (their parent gets the note).
-function agentsOf(space) {
+// The focused pane's folder and machine, as Herdshelf and Herdline find them, and the active space.
+function where() {
+  const f = focused(), space = spaces().find((s) => s.active);
+  const pane = f?.pane ? panes().find((p) => p.pane === f.pane) : null;
+  const on = f?.pane === null ? (f.terminal?.includes("/") ? f.terminal.split("/")[0] : null) : space?.machine ?? null;
+  return { cwd: pane?.cwd ?? f?.cwd ?? space?.folder ?? null, space, on: on ?? null };
+}
+
+const base = (path) => (!path ? "" : path === home() ? "~" : path.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || "/");
+const inside = (dir, root) => typeof dir === "string" && Boolean(root) && (dir === root || dir.startsWith(`${root}/`));
+
+// Agents, without sub-agents (their parent gets the note), with their pane's folder.
+function working() {
   const subs = new Set(terminals().filter((t) => t?.parent).map((t) => t.address));
-  return agents().filter((a) => a.space === space && !subs.has(a.address));
+  const cwd = new Map(panes().map((p) => [p.pane, p.cwd]));
+  return agents().filter((a) => !subs.has(a.address)).map((a) => ({ ...a, cwd: cwd.get(a.pane) ?? null }));
 }
 
 export default class Herdpad extends View {
   init(_props, cx) {
     this.notes = [];
     this.key = null;
+    this.place = { root: null, git: false, space: null, on: null };
+    this.tops = new Map();
     this.titles = new Map();
     this.loading = false;
     this.renaming = null;
@@ -98,19 +113,43 @@ export default class Herdpad extends View {
     cx.timer.every(TICK, (cx) => cx.spawn(async (cx) => this.reload(cx)));
   }
 
-  // The active space, and whether Pad can keep its notes: a folder on this computer.
-  space() {
-    const s = spaces().find((x) => x.active) ?? null;
-    return { s, ok: Boolean(s?.folder && !s.machine) };
+  // A folder's git top-level, or null outside git; asked once per folder.
+  async top(dir) {
+    if (!dir) return null;
+    if (!this.tops.has(dir)) {
+      const r = await exec("git", ["-C", dir, "rev-parse", "--show-toplevel"]).catch(() => null);
+      this.tops.set(dir, r?.code === 0 ? r.stdout.trim() || null : null);
+    }
+    return this.tops.get(dir);
+  }
+
+  // Where the notes are: the worktree of the focused pane's folder, else (outside git) the active
+  // space's folder. None for a pane on another machine.
+  async locate() {
+    const { cwd, space, on } = where();
+    if (on) return { root: null, git: false, space: space?.id ?? null, on };
+    const top = await this.top(cwd);
+    return { root: top ?? space?.folder ?? cwd, git: Boolean(top), space: space?.id ?? null, on: null };
+  }
+
+  // The agents working there: in a worktree, those whose folder is in it (and not in a worktree
+  // nested in it); outside git, those of the active space.
+  async agentsAt(place) {
+    const all = working();
+    if (!place.git) return all.filter((a) => a.space === place.space);
+    const out = [];
+    for (const a of all) if (inside(a.cwd, place.root) && (await this.top(a.cwd)) === place.root) out.push(a);
+    return out;
   }
 
   async reload(cx, force = false) {
     if (this.loading || (!force && !shown())) return;
     this.loading = true;
     try {
-      const { s, ok } = this.space();
-      const key = s ? `${s.id}|${s.folder}|${s.machine ?? ""}` : null;
-      const notes = ok ? await this.list(s.folder) : [];
+      const place = await this.locate();
+      const key = place.on ? `on:${place.on}` : place.root;
+      const notes = place.root ? await this.list(place.root) : [];
+      this.place = place;
       if (key !== this.key) {
         this.renaming = null;
         this.confirm = null;
@@ -199,9 +238,9 @@ export default class Herdpad extends View {
   // + Note: one named by today's date (11-12-2026, then 11-12-2026-2…), in the folder with its
   // .gitignore, never written over, then opened in the editor. Rename names it later.
   async create(cx) {
-    const { s, ok } = this.space();
-    if (!ok) return;
-    const dir = `${s.folder}/${DIR}`, date = today();
+    const place = await this.locate();
+    if (!place.root) return;
+    const dir = `${place.root}/${DIR}`, date = today();
     const r = await exec("sh", [
       "-c",
       `mkdir -p "$1" && set -C && { [ -e "$1/.gitignore" ] || printf '%s\\n' '# Herdpad: the notes stay out of git.' '*' > "$1/.gitignore"; } && ` +
@@ -211,7 +250,7 @@ export default class Herdpad extends View {
       date,
     ]).catch(() => null);
     if (r?.code !== 0 || !r.stdout) {
-      notify({ title: `Couldn't write the note in ${DIR}`, body: r?.stderr?.trim() || s.folder, level: "error", timeout: 5000 });
+      notify({ title: `Couldn't write the note in ${DIR}`, body: r?.stderr?.trim() || place.root, level: "error", timeout: 5000 });
       return;
     }
     await this.reload(cx, true);
@@ -252,21 +291,21 @@ export default class Herdpad extends View {
     await this.reload(cx, true);
   }
 
-  // Send: the note to every agent of the space, as a prompt, through hc send (which waits for a
+  // Send: the note to every agent working in its worktree (`agentsAt`), as a prompt, through hc send (which waits for a
   // draft the person left there). One waiting for the person (blocked) is left alone: never
   // --force, which would answer its dialog. A working one gets it as its next prompt.
   async send(note, cx) {
-    const { s } = this.space();
-    const list = s ? agentsOf(s.id) : [];
-    if (!list.length) return void notify({ title: "No agent in this space to send it to", level: "info", timeout: 3000 });
+    const place = await this.locate();
+    const list = place.root ? await this.agentsAt(place) : [];
+    if (!list.length) return void notify({ title: `No agent works in ${base(place.root) || "this folder"} to send it to`, level: "info", timeout: 3000 });
     const text = await readTextFile(note.abs).catch(() => null);
     if (text === null) return void notify({ title: "Couldn't read the note", body: note.abs, level: "error", timeout: 4000 });
     const path = `${DIR}/${note.file}`;
     const body = text.trim();
     const prompt =
       body.length > INLINE
-        ? `[herdpad] Your person sent you a note for this space, too long to paste: read ${path} ("${note.title}") and take it into account.`
-        : `[herdpad] Your person sent you a note for this space (it lives in ${path}, where you can read it again or add to it):\n\n${body}`;
+        ? `[herdpad] Your person sent you a note, too long to paste: read ${path} ("${note.title}") and take it into account.`
+        : `[herdpad] Your person sent you a note (it lives in ${path}, where you can read it again or add to it):\n\n${body}`;
     const sent = [], skipped = [];
     for (const a of list) {
       const who = a.tab_name || a.space_name || a.address;
@@ -343,7 +382,7 @@ export default class Herdpad extends View {
   render() {
     const t = theme();
     const now = Date.now();
-    const { s, ok } = this.space();
+    const { root, on } = this.place;
     const head = h_flex()
       .id("pad-head")
       .flex_none()
@@ -352,16 +391,16 @@ export default class Herdpad extends View {
       .gap(6)
       .items_center()
       .child(div().font_medium().child("Pad"))
-      .when(Boolean(s), (e) => e.child(div().flex_shrink(1).min_w(0).truncate().text_size(11.5).text_color(t.dim).child(s.name)))
+      .when(Boolean(root), (e) => e.child(div().flex_shrink(1).min_w(0).truncate().text_size(11.5).text_color(t.dim).tooltip(root).child(base(root))))
       .child(div().flex_1())
       .when(this.notes.length > 0, (e) => e.child(div().flex_none().text_size(11.5).text_color(t.dim).child(String(this.notes.length))))
-      .when(ok, (e) =>
+      .when(Boolean(root), (e) =>
         e.child(this.button(t, "pad-new", "+ Note", `A note named by today's date (${today()}); Rename names it`, (cx) => cx.spawn(async (cx) => this.create(cx)))),
       );
-    const body = !s
-      ? this.empty(t, "No space is shown.")
-      : !ok
-        ? this.empty(t, s.machine ? "Pad keeps notes for spaces on this computer." : "This space has no folder for notes.")
+    const body = on
+      ? this.empty(t, "Pad keeps notes for folders on this computer.")
+      : !root
+        ? this.empty(t, "No folder in view.")
         : v_flex()
             .id("pad-list")
             .flex_1()
@@ -369,7 +408,7 @@ export default class Herdpad extends View {
             .overflow_y_scrollbar()
             .pb(8)
             .when(this.notes.length === 0, (e) =>
-              e.child(this.empty(t, `No notes in this space yet. + Note writes one, in ${DIR}/ in its folder, where its agents read it.`)),
+              e.child(this.empty(t, `No notes in ${base(root)} yet. + Note writes one, in ${DIR}/ at its top, where the agents working there read it.`)),
             )
             .children(this.notes.map((n) => (this.renaming?.abs === n.abs ? this.nameField(t) : this.row(n, t, now))))
             .when(this.notes.length > 0, (e) =>
@@ -379,7 +418,7 @@ export default class Herdpad extends View {
                   .pt(8)
                   .text_size(11)
                   .text_color(t.dim)
-                  .child(`This space's agents read these in ${DIR}/. Send gives one to them as a prompt, @ copies its path, the pin keeps it on top.`),
+                  .child(`The agents working in ${base(root)} read these in ${DIR}/. Send gives one to them as a prompt, @ copies its path, the pin keeps it on top.`),
               ),
             );
     return v_flex().id("herdpad").size_full().min_h(0).text_size(12.5).text_color(t.foreground).child(head).child(body);
@@ -430,8 +469,8 @@ export default class Herdpad extends View {
   row(n, t, now) {
     const sure = this.confirm === n.abs;
     const tools = sure || this.hovered === n.abs;
-    const { s } = this.space();
-    const count = s ? agentsOf(s.id).length : 0;
+    const { root, git, space } = this.place;
+    const count = working().filter((a) => (git ? inside(a.cwd, root) : a.space === space)).length;
     return h_flex()
       .id(`pad-${n.file}`)
       .h(26)
@@ -462,7 +501,7 @@ export default class Herdpad extends View {
                   t,
                   `pad-send-${n.file}`,
                   "Send",
-                  count ? `Send this note to the ${count === 1 ? "agent" : `${count} agents`} in this space, as a prompt` : "No agent in this space",
+                  count ? `Send this note to the ${count === 1 ? "agent" : `${count} agents`} working in ${base(root)}, as a prompt` : `No agent works in ${base(root)}`,
                   (cx) => cx.spawn(async (cx) => this.send(n, cx)),
                 ),
               )
