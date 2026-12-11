@@ -22,6 +22,8 @@ theme.
   Auto.
 - **Focus mode** (cmd-.): the sidebar, status row and panel step aside, and the same key brings
   them back.
+- **Herdawake** at the end of the status row: while it's On, the computer stays awake as long
+  as an agent is working, so a long run doesn't stop because the computer fell asleep.
 - **Notifications** on your desktop when an agent needs you, or finishes while you're elsewhere,
   saying what it asked or did; a click opens that agent (munza's Better Alerts).
 - A **status row**: the focused worktree's folder, branch, ↑ ↓, changed, staged and stashes.
@@ -80,6 +82,8 @@ helper that asks Linear's API for the Issues panel. Besides those:
   and in Notification Centre. It reaches no network.
 - Herdcrew types one agent's message into another's terminal (`hc send`), once you pressed
   Send, unless the crew is on Auto. Messages and notes stay in `~/.local/state/herdcrew/`.
+- Herdawake, while On and an agent works, runs `caffeinate -i -s` (macOS) or `systemd-inhibit`
+  (Linux), two minutes at a time.
 
 [RECIPE.md](RECIPE.md) has every mod and program.
 
@@ -93,6 +97,7 @@ Ours, each also listed on its own:
 | [herdline](herdline) | Status chips: the worktree you're in, its branch, ↑ ↓, changed, staged and stashes | [herdr.dev/mods/andostronaut/herdr-mods--herdline](https://herdr.dev/mods/andostronaut/herdr-mods--herdline) |
 | [herdshelf](herdshelf) | The worktree's artifacts in a side panel, newest first: the plans, notes, reviews, screenshots and reports your agents wrote; a click opens one in the file editor | [herdr.dev/mods/andostronaut/herdr-mods--herdshelf](https://herdr.dev/mods/andostronaut/herdr-mods--herdshelf) |
 | [herdcrew](herdcrew) | Crews of agents that share their context (status, branch, changed files, notes, a peek at a mate's screen) and message each other: pick two or more, and Herdcrew introduces them and the `crew` command; messages wait for your OK by default, and a notification tells you when one does | [herdr.dev/mods/andostronaut/herdr-mods--herdcrew](https://herdr.dev/mods/andostronaut/herdr-mods--herdcrew) |
+| [herdawake](herdawake) | Keeps the computer awake while an agent works, with an On/Off control at the end of the status row; two-minute holds, renewed while the work goes on | [herdr.dev/mods/andostronaut/herdr-mods--herdawake](https://herdr.dev/mods/andostronaut/herdr-mods--herdawake) |
 | [herdrail](herdrail) | Your sidebar with a rail of its own: expanded, munza's Better Sidebar, with a chevron that folds a space; folded, a card per machine, each space a colored letter square with its PR, needs-you count and work in progress, and its agents' icons beneath | [herdr.dev/mods/andostronaut/herdr-mods--herdrail](https://herdr.dev/mods/andostronaut/herdr-mods--herdrail) |
 
 The others in [mods/](mods), as their authors published them (changes say `Local:`), from
@@ -133,11 +138,13 @@ The others in [mods/](mods), as their authors published them (changes say `Local
 
 <a href="herdshelf"><img src="docs/screenshots/herdshelf.png" alt="herdshelf beside the file editor" width="480"></a>
 
+[![herdawake](docs/screenshots/herdawake.png)](herdawake)
+
 <a href="herdcrew"><img src="docs/screenshots/herdcrew.png" alt="herdcrew: a crew's members with their status, a reply waiting for Send, its talk and its shared notes" width="640"></a>
 
 All made-up projects: Herdtrees' four modes, the status chips, Herdrail's demo expanded beside
 its rail, Herdshelf beside the editor showing one of its screenshots, and a crew of two whose
-latest reply waits for Send.
+latest reply waits for Send, and Herdawake keeping the computer awake for a working agent.
 
 ## One mod
 

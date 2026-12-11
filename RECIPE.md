@@ -1,14 +1,15 @@
 # Herdgrid
 
-Herdr's main window rebuilt around git work and the agents doing it. The sidebar is Herdrail:
-each space with its branch and pull request, worktrees under their checkout, the space's tabs
-and agents beneath it, folding to a rail of lettered squares. Above the terminals, a tab bar
-whose tabs name themselves and which opens a panel on the right: Files, Changes (a commit graph
-and staging), Artifacts (Herdshelf: what the agents wrote), Crews (Herdcrew: agents that message
-each other), PRs, Issues and Automations. Below them, a status row with the focused worktree's
-git state. Back and forward sit before the sidebar's fold button, and the usage gauge before
-Settings. New worktrees come from one dialog, Herdtrees, four ways. cmd-. folds the sidebar,
-status row and panel away for focus, and the desktop says when an agent needs you.
+Herdr's main window rebuilt around git work and the agents doing it. The sidebar is Herdrail: each
+space with its branch and pull request, worktrees under their checkout, the space's tabs and
+agents beneath it, folding to a rail of lettered squares. Above the terminals, a tab bar whose
+tabs name themselves and which opens a panel on the right: Files, Changes (a commit graph and
+staging), Artifacts (Herdshelf: what the agents wrote), Crews (Herdcrew: agents that message each
+other), PRs, Issues and Automations. Below them, a status row with the focused worktree's git
+state, ending in Herdawake's On/Off: the computer stays awake while an agent works. Back and
+forward sit before the sidebar's fold button, and the usage gauge before Settings. New worktrees
+come from one dialog, Herdtrees, four ways. cmd-. folds the sidebar, status row and panel away for
+focus, and the desktop says when an agent needs you.
 
 ![Herdgrid](preview.png)
 
@@ -51,7 +52,8 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
     like Artifacts: no frame of its own, and a 32px header with no line under it. 8px margin on
     the right.
   - The status row (28px): herdline's chips (the focused checkout's folder, branch, ↑ ↓,
-    changed, staged, conflicts, stashes).
+    changed, staged, conflicts, stashes), and at its end Herdawake's control: a coffee cup, On
+    or Off, and a dot that's green while it keeps the computer awake.
 
 ## How it behaves
 
@@ -98,6 +100,7 @@ mods/                     the other authors' mods it uses, with their licenses, 
 herdtrees/  herdline/  herdrail/       our mods, each also listed on its own
 herdshelf/                our Artifacts panel, also listed on its own
 herdcrew/                 our Crews panel and the `crew` command, also listed on its own
+herdawake/                our keep-awake control, also listed on its own
 helpers/                  Go source for branch-pr's and branch-issue's helpers, and Swift for
                           Better Alerts' notifier
 keys.json                 the keys its mods expect
@@ -119,16 +122,17 @@ column, 368px, whose `panel-body` stack has `files` (`file-explorer` `{bare: tru
 {stack: "panel-body", child: "files"}, bare: true}`), `pull-requests` (`branch-pr` `{bare:
 true}`), `linear-issues` (`branch-issue` `{bare: true}`) and `automations` (`automations` `{bare:
 true}`), then an 8px `sheet-right-margin`),
-`status-row` (row, 28px: `herdline`, weight 1), a 0px `search-keys` (`project-search` `{keys:
-true, show: {panel, stack, child: "search"}}`), a 0px `dock-badge` (`cria-dock-badge`), a 0px
-`focus-keys` (`herdgrid-focus`) and a 0px `alerts` (`better-alerts`) and a 0px `crew-engine`
-(`herdcrew` `{engine: true}`). The root's `link_handlers` is `["editor-links"]`, and its
+`status-row` (row, 28px: `herdline`, weight 1, then `awake`, `herdawake`, 72px), a 0px
+`search-keys` (`project-search` `{keys: true, show: {panel, stack, child: "search"}}`), a 0px
+`dock-badge` (`cria-dock-badge`), a 0px `focus-keys` (`herdgrid-focus`) and a 0px `alerts`
+(`better-alerts`) a 0px `crew-engine` (`herdcrew` `{engine: true}`) and a 0px `awake-engine`
+(`herdawake` `{engine: true}`). The root's `link_handlers` is `["editor-links"]`, and its
 `preview` `layouts/herdgrid.svg`.
 
 Mods, by source:
 
 - Ours: `herdrail` (its `machines` and `settings` views are the footer's ends), `herdline`,
-  `herdtrees`, `herdshelf`, `herdcrew` (this repo; each has its RECIPE.md),
+  `herdtrees`, `herdshelf`, `herdcrew`, `herdawake` (this repo; each has its RECIPE.md),
   and `herdgrid-focus` in `mods/`, which hides the nodes its props name (`hide`, default
   `sidebar`, `status-row`, `panel`) and shows the hidden ones (`show`, default
   `sheet-left-margin`) on `herdgrid-focus.toggle`, keeping what it changed in shared
