@@ -141,9 +141,11 @@ the window's edge. `machines`: a 24px row, 8px in, rounded 6, 12.5px `muted` (`h
 `foreground` under the pointer): `monitor` (or `server` for another machine, 15px), the active
 space's machine or "This computer", `chevron-down` (13px); a click opens Herdr's machines popup
 (`openOverlay({mod: "sheet-side", kind: "popup", width: 220, height: 320, props: {menu:
-"machines"}})`); nothing while the `sidebar` node is under 160px. `settings`: a 24px `settings`
-button (15px, `dim`), 8px in from the right, with a 5px `accent` dot at its top right while an app
-update waits (`updates()`); a click runs `app.settings`.
+"machines"}})`); while the `sidebar` node is under 160px (folded), the icon alone, a 24px button
+8px in, rounded 6, `dim`, the machine in its tooltip, and nothing if the block is under 32px wide
+(the 44px rail off macOS). `settings`: a 24px `settings` button (15px, `dim`), 8px in from the
+right, with a 5px `accent` dot at its top right while an app update waits (`updates()`); a click
+runs `app.settings`.
 
 Changes from Better Sidebar:
 
