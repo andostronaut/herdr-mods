@@ -1,0 +1,12 @@
+{
+  "place": "none",
+  "title": "Herdawake",
+  "palette": [
+    {
+      "title": "Keep the computer awake while agents work",
+      "command": "herdawake.toggle",
+      "group": "View",
+      "words": "awake sleep caffeinate coffee keep power herdawake"
+    }
+  ]
+}

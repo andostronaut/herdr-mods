@@ -585,6 +585,16 @@
               "size": {
                 "weight": 1
               }
+            },
+            {
+              "id": "awake",
+              "type": "block",
+              "content": {
+                "mod": "herdawake"
+              },
+              "size": {
+                "px": 72
+              }
             }
           ]
         },
@@ -647,6 +657,19 @@
           },
           "size": {
             "px": 0
+          }
+        },
+        {
+          "id": "awake-engine",
+          "type": "block",
+          "size": {
+            "px": 0
+          },
+          "content": {
+            "mod": "herdawake",
+            "props": {
+              "engine": true
+            }
           }
         }
       ],
