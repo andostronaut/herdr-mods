@@ -136,9 +136,9 @@ The block, in the sidebar column (`"min": 44` or less, so it can fold):
 `menu` is optional. The other views are Better Sidebar's, by `props.view`: none (the spaces
 list), `agents`, `footer`, `panel-toggle`; and Herdrail's `machines` and `settings`
 (`views/bar.js`), the ends of Herdr's sidebar footer as blocks of their own, each with the
-footer's hairline (`border_t` in `border`) on `chrome`. `machines`: a 26px button 8px in, rounded 7,
-`dim` (`hover`, `foreground` under the pointer), the icon alone: `monitor` (or `server` for
-another machine, 15px), the active space's machine or "This computer" in its tooltip; a click
+footer's hairline (`border_t` in `border`) on `chrome`. `machines`: a 28px row, 8px in, rounded 7,
+12.5px `muted` (`hover`, `foreground` under the pointer): `monitor` (or `server` for another
+machine, 15px), the active space's machine or "This computer", `chevron-down` (13px); a click
 opens Herdr's machines popup (`openOverlay({mod: "sheet-side", kind: "popup", width: 220,
 height: 320, props: {menu: "machines"}})`); nothing while the `sidebar` node is under 160px.
 `settings`: a 26px `settings` button (15px, `dim`), 8px in from the right, with a 5px `accent`

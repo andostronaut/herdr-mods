@@ -62,7 +62,7 @@ edge under 160 px shows the rail too. Add `"menu": "<mod>"` to the props to open
 menu on right-click, a copy of Herdr's own `menu`, say; without it, Herdr's `menu` opens.
 
 Two more views are Herdrail's own: `machines` and `settings`, the two ends of Herdr's sidebar
-footer (the machine picker, as its icon alone, and Settings with its update dot) as blocks of their own, so a
+footer (the machine picker, and Settings with its update dot) as blocks of their own, so a
 footer row can hold something between them, such as a usage gauge before Settings. Folded,
 `machines` draws nothing, since the rail has a card per machine.
 

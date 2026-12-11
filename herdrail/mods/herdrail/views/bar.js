@@ -1,8 +1,7 @@
 // Herdrail: the two ends of Herdr's own sidebar footer (sheet-side's), each a part of its own,
 // so a layout can put another block between them, such as a usage gauge before Settings:
 //
-//   machines   the active space's machine as an icon alone (its name in the tooltip), a click
-//              opens Herdr's machines popup
+//   machines   the active space's machine ("This computer"), a click opens Herdr's machines popup
 //   settings   Settings, with an accent dot while an app update waits
 //
 // They look as Herdr draws them, the footer's hairline across the top of each. Folded (the
@@ -42,23 +41,25 @@ export class Machines {
     if (folded()) return line(t);
     const machine = spaces().find((s) => s.active)?.machine ?? null;
     const open = () => openOverlay({ mod: "sheet-side", kind: "popup", width: 220, height: 320, props: { menu: "machines" } });
-    // The icon alone, as Settings is drawn: the person asked for the room (2026-12-10).
     return line(t)
       .px(8)
       .child(
         h_flex()
           .id("herdrail-machines")
-          .size(26)
-          .flex_none()
+          .h(28)
+          .min_w(0)
+          .px(8)
+          .gap(9)
           .items_center()
-          .justify_center()
           .rounded(7)
-          .text_color(t.dim)
+          .text_size(12.5)
+          .text_color(t.muted)
           .hover((s) => s.bg(t.hover).text_color(t.foreground))
           .cursor_pointer()
-          .tooltip(machine ?? "This computer")
           .on_click(open)
-          .child(Icon(machine ? "server" : "monitor", 15)),
+          .child(Icon(machine ? "server" : "monitor", 15))
+          .child(div().min_w(0).truncate().child(machine ?? "This computer"))
+          .child(Icon("chevron-down", 13)),
       );
   }
 }
