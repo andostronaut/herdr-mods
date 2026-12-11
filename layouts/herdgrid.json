@@ -328,6 +328,13 @@
                   "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "crews" }
                 },
                 {
+                  "id": "pad",
+                  "label": "Pad",
+                  "icon": "mods/herdpad/notepad-text.svg",
+                  "group": "panels",
+                  "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "pad" }
+                },
+                {
                   "id": "prs",
                   "label": "PRs",
                   "icon": "mods/branch-pr/icons/pull-request.svg",
@@ -443,6 +450,13 @@
                           "type": "block",
                           "content": {
                             "mod": "herdcrew"
+                          }
+                        },
+                        {
+                          "id": "pad",
+                          "type": "block",
+                          "content": {
+                            "mod": "herdpad"
                           }
                         },
                         {
