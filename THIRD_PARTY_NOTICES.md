@@ -13,7 +13,6 @@ parts, and the original notices are kept here as the licenses require.
 | `layouts/herdgrid.json` | Herdr's `main` layout, 0.1.21, cloned and changed | Apache-2.0 | the Herdr authors |
 | `mods/herdgrid-new-menu/`, `mods/herdgrid-menu/` | Herdr's shipped `new-menu` and `menu`, 0.1.21 | Apache-2.0 (`LICENSE-herdr.txt` beside each) | the Herdr authors |
 | `mods/file-explorer/`, `git-panel/`, `git-diff/`, `project-search/`, `go-to-file/`, `file-editor/`, `editor-links/` | [herdr-powertools](https://github.com/stefanoginella/herdr-powertools) at `25cb4bc`, unchanged | Apache-2.0 (`mods/herdr-powertools.LICENSE`, `.NOTICE`) | Copyright 2026 Stefano Ginella |
-| `mods/back-and-forward/` | herdr-powertools at `25cb4bc`, changed (below) | MIT (`LICENSE` in its folder) | (c) 2026 PostHog Inc. |
 | `mods/better-tabs/`, `mods/branch-pr/`, `mods/branch-issue/`, `mods/better-alerts/`, `helpers/` (`helpers/better-alerts/` is its `helper/`) | [munza/herdr-mods](https://github.com/munza/herdr-mods) at `35425e6` | Apache-2.0 (`mods/munza-herdr-mods.LICENSE`, `.NOTICE`) | Copyright 2026 Tawsif Aqib |
 | `mods/cria-dock-badge/` | [herdr-cria](https://github.com/gsydler/herdr-cria) at `382ec64`, unchanged | Apache-2.0 (`mods/herdr-cria.LICENSE`, `.NOTICE`) | the herdr-cria authors (gsydler) |
 | `mods/usage-status/` | [herdr-usage-status](https://github.com/werlang/herdr-usage-status) at `f599fa2` | MIT (`mods/herdr-usage-status.LICENSE`) | (c) 2026 Pablo Werlang |
@@ -48,12 +47,11 @@ draws icons alone, `Local:` in `views/menu.js` and `views/arrangement.js`; with 
 false` its bar has no line under it, `Local:` in `views/tab-bar.js`), `branch-pr` and
 `branch-issue` (with `bare: true` they draw flat, `Local:` in `Panel()` and `PanelHeader()` in
 `views/ui.js`), `automations` (the same `bare`, `Local:` in `render()` and `header()`),
-`back-and-forward` (its
-`top` prop places the arrows in a top bar, `Local:` in `render()`), `better-alerts` (it sets no Dock
+`better-alerts` (it sets no Dock
 badge, `Local:` in `updateBadge`; and its helper runs a `{"command": …}` target's command on a
 click, `Local:` in `helpers/better-alerts/main.swift`), `usage-status` (its bar draws only the
 gauge, `Local:` in
-`render()`, with `hairline` and `anchor` props for its place in the footer, and its panel names the
+`render()`, with `hairline` and `anchor` props for a footer, and its panel names the
 signed-in Claude, Codex and Copilot accounts, `Local:` in `usage.py`,
 `codex-usage.py`, `copilot-usage.mjs` and `detailsSection`), and Herdr's `new-menu` and `menu`, copied as
 `herdgrid-new-menu` and `herdgrid-menu` so their New worktree opens `herdtrees`. The rest are

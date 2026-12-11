@@ -26,8 +26,8 @@ theme.
   as an agent is working, so a long run doesn't stop because the computer fell asleep.
 - **Notifications** on your desktop when an agent needs you, or finishes while you're elsewhere,
   saying what it asked or did; a click opens that agent (munza's Better Alerts).
-- A **status row**: the focused worktree's folder, branch, ↑ ↓, changed, staged and stashes.
-  Back and forward sit before the sidebar's fold button, and the usage gauge before Settings.
+- A **status row**: the focused worktree's folder, branch, ↑ ↓, changed, staged and stashes,
+  and at its end the usage gauge, before Herdawake.
 - **Herdtrees**, a new worktree four ways, from cmd-shift-n, the + menu and a space's menu;
   **Go to File** (cmd-o); search and replace across the project (cmd-shift-f); Cmd-click a path
   in a terminal to open it in the tab's editor; the Dock badge counts the agents waiting on you.
@@ -116,12 +116,11 @@ The others in [mods/](mods), as their authors published them (changes say `Local
 | go-to-file | herdr-powertools | A fuzzy file finder; `name:12` opens at a line |
 | file-editor | herdr-powertools | An editor pane beside the terminal: tabs, two sides, previews of Markdown, images, PDF, CSV, SVG and HTML |
 | editor-links | herdr-powertools | Cmd-click on a path in a terminal opens it in file-editor |
-| back-and-forward | herdr-powertools | Back and forward through the spaces and tabs you looked at, before the sidebar's fold button |
 | better-tabs | munza/herdr-mods | The tab bar: draggable tabs that name themselves, and the panel buttons, here as icons (`buttonLabels: false`) over no bottom line (`bottomBorder: false`); its + opens herdgrid-new-menu |
 | branch-pr | munza/herdr-mods | The PRs panel: the branch's and the repo's pull requests, checks, comments, files, merge and close; flat here, like the other panels (`bare: true`) |
 | branch-issue | munza/herdr-mods | The Issues panel: the branch's Linear issues, their state, comments and worktrees; flat here (`bare: true`) |
 | cria-dock-badge | herdr-cria | How many agents wait on you, sub-agents too, on Herdr's Dock icon |
-| usage-status | herdr-usage-status | The usage gauge, before Settings in the sidebar's footer, with a panel on click that names each signed-in account (only the gauge: upstream draws a whole status line) |
+| usage-status | herdr-usage-status | The usage gauge, at the end of the status row before Herdawake, with a panel on click that names each signed-in account (only the gauge: upstream draws a whole status line) |
 | automations | herdr-automations | The Automations panel: scheduled agent prompts, what ran while you were away, run one now, pause them all; flat here (`bare: true`) |
 | herdgrid-new-menu | Herdr | The tab bar's + menu: Herdr's `new-menu`, whose New worktree… opens Herdtrees |
 | herdgrid-menu | Herdr | A space's menu: Herdr's `menu`, whose New worktree opens Herdtrees for that space |
@@ -160,7 +159,7 @@ herdr-app check ~/.config/herdr-app/mods/herdtrees
 
 MIT, see [LICENSE](LICENSE), for what is ours. The mods in [mods/](mods) keep their authors'
 licenses, copied beside them (`<source>.LICENSE`, `.NOTICE`): Apache 2.0 for herdr-powertools,
-munza's (Better Alerts included), herdr-cria's and Herdr's own; MIT for usage-status, automations and back-and-forward.
+munza's (Better Alerts included), herdr-cria's and Herdr's own; MIT for usage-status and automations.
 herdtrees and herdrail adapt Apache 2.0 code (Herdr's `worktree` mod, Better Sidebar),
 herdline adapts cybertron288's session-bar (MIT), and the icons are Lucide's (ISC). See
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

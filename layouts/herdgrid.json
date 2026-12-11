@@ -215,40 +215,17 @@
       "children": [
         {
           "id": "sidebar-top",
-          "type": "row",
-          "resizable": false,
+          "type": "block",
+          "content": {
+            "mod": "sheet-side",
+            "props": {
+              "part": "top"
+            }
+          },
           "size": {
             "px": 46
           },
-          "window_drag": true,
-          "children": [
-            {
-              "id": "back-forward",
-              "type": "block",
-              "content": {
-                "mod": "back-and-forward",
-                "props": {
-                  "top": true
-                }
-              },
-              "size": {
-                "weight": 1
-              }
-            },
-            {
-              "id": "sidebar-toggle",
-              "type": "block",
-              "content": {
-                "mod": "sheet-side",
-                "props": {
-                  "part": "top"
-                }
-              },
-              "size": {
-                "px": 36
-              }
-            }
-          ]
+          "window_drag": true
         },
         {
           "id": "sidebar-lists",
@@ -280,20 +257,6 @@
               },
               "size": {
                 "weight": 1
-              }
-            },
-            {
-              "id": "status",
-              "type": "block",
-              "content": {
-                "mod": "usage-status",
-                "props": {
-                  "hairline": true,
-                  "anchor": "bottom_left"
-                }
-              },
-              "size": {
-                "px": 32
               }
             },
             {
@@ -584,6 +547,16 @@
               },
               "size": {
                 "weight": 1
+              }
+            },
+            {
+              "id": "status",
+              "type": "block",
+              "content": {
+                "mod": "usage-status"
+              },
+              "size": {
+                "px": 34
               }
             },
             {
