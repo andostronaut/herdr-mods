@@ -31,6 +31,8 @@ function folded() {
   return typeof px === "number" && px < 160;
 }
 
+// A footer row. Its buttons are 24px in the 32px row: 4px clear of its line and of the window's
+// edge, which the person found too tight at 28 (2026-12-11).
 const line = (t) => h_flex().size_full().items_center().bg(t.chrome).border_t(1).border_color(t.border);
 
 export class Machines {
@@ -46,12 +48,12 @@ export class Machines {
       .child(
         h_flex()
           .id("herdrail-machines")
-          .h(28)
+          .h(24)
           .min_w(0)
           .px(8)
           .gap(9)
           .items_center()
-          .rounded(7)
+          .rounded(6)
           .text_size(12.5)
           .text_color(t.muted)
           .hover((s) => s.bg(t.hover).text_color(t.foreground))
@@ -78,11 +80,11 @@ export class Settings {
         h_flex()
           .id("herdrail-settings")
           .relative()
-          .size(26)
+          .size(24)
           .flex_none()
           .items_center()
           .justify_center()
-          .rounded(7)
+          .rounded(6)
           .text_color(t.dim)
           .hover((s) => s.bg(t.hover).text_color(t.foreground))
           .cursor_pointer()
