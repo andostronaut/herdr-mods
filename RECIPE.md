@@ -34,7 +34,7 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
     lettered square with its PR, needs-you count and spinner, its agents' icons beneath.
   - The footer (32px, a row with a hairline across the top): the machine picker (herdrail `{view:
     "machines"}`: the machine's icon, its name and a chevron), then Settings (herdrail `{view:
-    "settings"}`, 36px). Folded, the picker steps aside: the rail has a card per machine.
+    "settings"}`, 36px). Folded, the picker is its icon alone, beside the gear.
 - **Work**, the rest, top to bottom:
   - The tab bar (46px, better-tabs, without a line under it): the active space's tabs, each with
     its program's icon and a name that follows what runs in it (an agent's title, a shell's

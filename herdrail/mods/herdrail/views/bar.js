@@ -36,13 +36,42 @@ function folded() {
 const line = (t) => h_flex().size_full().items_center().bg(t.chrome).border_t(1).border_color(t.border);
 
 export class Machines {
-  init() {}
+  init() {
+    this.width = 0;
+  }
 
   render() {
     const t = theme();
-    if (folded()) return line(t);
     const machine = spaces().find((s) => s.active)?.machine ?? null;
     const open = () => openOverlay({ mod: "sheet-side", kind: "popup", width: 220, height: 320, props: { menu: "machines" } });
+    // Folded, the picker is its icon alone, a 24px button like Settings beside it, the machine in its
+    // tooltip (the person missed it, 2026-12-11); nothing in a block too narrow for it (the 44px
+    // rail off macOS).
+    if (folded())
+      return line(t)
+        .pl(8)
+        .on_size_change((size, cx) => {
+          if (size.width === this.width) return;
+          this.width = size.width;
+          cx.notify();
+        })
+        .when(this.width === 0 || this.width >= 32, (el) =>
+          el.child(
+            h_flex()
+              .id("herdrail-machines")
+              .size(24)
+              .flex_none()
+              .items_center()
+              .justify_center()
+              .rounded(6)
+              .text_color(t.dim)
+              .hover((s) => s.bg(t.hover).text_color(t.foreground))
+              .cursor_pointer()
+              .tooltip(machine ?? "This computer")
+              .on_click(open)
+              .child(Icon(machine ? "server" : "monitor", 15)),
+          ),
+        );
     return line(t)
       .px(8)
       .child(
