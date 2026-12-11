@@ -1,17 +1,18 @@
 # Herdpad
 
-Notes for the worktree you're in, shared with the agents working there: Markdown files in
-`.herdpad/` at its top, listed in a side panel. The person asked for a Pad button beside the other
-panels, notes per space that the agents in it can read, and as many as they like; then a Send
-button for the agents, new notes named by the date (`01-01-2026`), to rename later, and pinning;
-then notes per worktree, since one space's worktrees saw each other's notes.
+Notes for a repository, shared by all its worktrees and the agents working in them: Markdown files
+in `.herdpad/` in its main checkout, listed in a side panel. The person asked for a Pad button
+beside the other panels, notes per space that the agents in it can read, and as many as they like;
+then a Send button for the agents, new notes named by the date (`01-01-2026`), to rename later,
+and pinning; then one set of notes for a repository's whole group in the sidebar (its main space
+and every worktree nested under it), where each worktree had kept its own.
 
 ## What you see
 
-- **Header**, 32px, 14px in: `Pad` in medium weight, the worktree's folder name in 11.5px `dim`
-  (its path in the tooltip; `~` for home), the number of notes at the right in 11.5px `dim`, then
-  `+ Note` (a 22px button, 7px in, rounded 6, 11.5px `muted`, `hover` and `foreground` under the
-  pointer; its tooltip names today's date). The panel's text is 12.5px.
+- **Header**, 32px, 14px in: `Pad` in medium weight, the repository's name (its main checkout's
+  folder) in 11.5px `dim` (its path in the tooltip; `~` for home), the number of notes at the
+  right in 11.5px `dim`, then `+ Note` (a 22px button, 7px in, rounded 6, 11.5px `muted`, `hover`
+  and `foreground` under the pointer; its tooltip names today's date). The panel's text is 12.5px.
 - **The rename field**, in the note's place, 6px in: a 26px box, rounded 6, `input` border on
   `surface` (or `background`), holding the title, focused; then `Rename` and `×`.
 - **A row per note**, 26px, 6px in from the panel's sides, 8px padding, rounded 6, `hover` under
@@ -29,15 +30,21 @@ then notes per worktree, since one space's worktrees saw each other's notes.
 
 ## How it behaves
 
-- **The worktree** is that of the focused pane's folder, found as Herdshelf and Herdline find it
-  (the focused pane's `cwd`, else `focused().cwd`, else the active space's folder): `git -C
-  <folder> rev-parse --show-toplevel`, asked once per folder. Outside git, the active space's
-  folder. Its notes are `<top>/.herdpad/*.md`; a pane on another machine has none.
+- **The repository** is that of the focused pane's folder, found as Herdshelf and Herdline find
+  the folder (the focused pane's `cwd`, else `focused().cwd`, else the active space's folder): one
+  `sh` that goes to the folder's `git rev-parse --show-toplevel`, then its `git rev-parse
+  --git-common-dir`, and prints `pwd -P`, every step checked (outside git `cd ""` would succeed
+  and name the folder itself); asked once per folder. When the pane stands outside git, the
+  repository Herdrail maps the active space to (shared `herdrail.space-parents`, `{key: "[machine,
+  common dir]"}`), on this computer. Its notes are `<main checkout>/.herdpad/*.md`, the main
+  checkout being the common dir without its `/.git` (a bare repository keeps them inside). Outside
+  git, the active space's folder; a pane on another machine has none.
 - **Reading**, at once and every 3 s while the panel shows (`shown()`, the layout walk Herdshelf
   uses): `sh -c 'cd "$1" && for f in *.md; do [ -f "$f" ] && printf "%s\t%s\n" "$(stat -f %m "$f")"
   "$f"; done'` (`stat -c %Y` on Linux), then each note's first non-empty line with
   `readTextFile`, read again only when its time changed; `# Title` (any heading level) gives the
-  title, else the file's name without `.md`. Another worktree clears the rename field and a pending
+  title, else the file's name without `.md`. Another repository clears the rename field and a
+  pending
   delete. It redraws only when the list changed.
 - **+ Note**, no question asked: one `sh` that `mkdir -p`s the folder, writes `.gitignore` (`#
   Herdpad: the notes stay out of git.` and `*`) with `set -C` unless there is one, then picks
@@ -52,14 +59,14 @@ then notes per worktree, since one space's worktrees saw each other's notes.
   -n`, unless a note has that name (`A note called … is here already`, its heading changed all the
   same); `file-editor.moved` `{from, to, on: null, at}` lets an open editor follow.
 - **Send**: the agents working there are `agents()` without sub-agents (`terminals()` with a
-  `parent`) whose pane's `cwd` is in the worktree and whose own git top-level is that worktree
-  (not one nested in it); outside git, those of the active space. The prompt is `[herdpad] Your
-  person sent you a note (it lives in .herdpad/<file>, where you can read it again or add to
-  it):`, a blank line and the note's text; over 6000 characters, `[herdpad] Your person sent you a
-  note, too long to paste: read .herdpad/<file> ("<title>") and take it into account.` Each agent
-  gets `hc send <address> <prompt>` (which waits for a draft the person left there) unless it is
-  `blocked`: never `--force`, which would answer its dialog. A toast says who got it, and who
-  didn't.
+  `parent`) whose pane's `cwd` is in the same repository (any of its worktrees); outside git,
+  those of the active space. Their number, worked out with each reload, is in Send's tooltip. The
+  prompt is `[herdpad] Your person sent you a note (it lives in <full path>, where you can read it
+  again or add to it):`, a blank line and the note's text; over 6000 characters, `[herdpad] Your
+  person sent you a note, too long to paste: read <full path> ("<title>") and take it into
+  account.` The full path, since each agent's folder is its own worktree. Each agent gets `hc send
+  <address> <prompt>` (which waits for a draft the person left there) unless it is `blocked`:
+  never `--force`, which would answer its dialog. A toast says who got it, and who didn't.
 - **The pin**: `.herdpad/.pins.json`, the pinned file names as a JSON array, the latest pinned
   first, written with `writeTextFile` only over what was read (read again and tried once more if
   it changed meanwhile). Pinning puts the file first, unpinning takes it out; a rename puts the
@@ -103,21 +110,25 @@ Herdgrid it's `pad` in the `panel-body` stack, after `crews`, behind a better-ta
   and itself, in any repository or worktree, with nothing written to the repo's `info/exclude`.
 - **The Trash, not `rm`.** A note may be the only copy of what someone wrote.
 - **Poll while shown only.** A hidden panel reads nothing.
-- **Key the notes by worktree, not by space.** A space's folder can be home, and its tabs can
-  stand in several worktrees: the focused pane's worktree is the one being worked on.
+- **Key the notes by repository, not by space or worktree.** The sidebar groups a repository's
+  spaces (its main checkout and its worktrees) as one, and that's what the person calls the
+  space; a space's own folder can be home.
+- **Let a forced reload wait its turn.** One asked for while the 3 s reload runs (after + Note)
+  runs right after it, or the new note shows only at the next tick.
 - **Set the text size on the panel's root**, or it takes the app's larger default.
 
 ## Done when
 
 - `herdr-app check ~/.config/herdr-app/mods/herdpad` passes.
-- `Pad` in the tab bar shows the notes of the focused pane's worktree, newest first, titled by
-  their headings, and `No notes in <name> yet…` in one without any. A tab on another worktree,
-  even in the same space, shows that worktree's notes.
-- `+ Note`: `.herdpad/<today>.md` exists with its heading (a second one is `<today>-2.md`),
+- `Pad` in the tab bar shows the notes of the focused pane's repository, pinned first then newest
+  first, titled by their headings, and `No notes in <name> yet…` in one without any. A tab on any
+  other worktree of that repository shows the same notes.
+- `+ Note`, from any worktree: `<main checkout>/.herdpad/<today>.md` exists with its heading (a
+  second one is `<today>-2.md`),
   `.herdpad/.gitignore` with `*`, `git status` shows neither, and the note is open in the editor.
 - Rename `Release checklist`: `release-checklist.md` with that heading, and the editor follows.
-- Send: each agent working in the worktree but a blocked one has the note as a prompt, marked
-  `[herdpad]`; agents in other worktrees don't.
+- Send: each agent working in any worktree of the repository but a blocked one has the note as a
+  prompt, marked `[herdpad]`, with its full path.
 - The pin on two notes: they lead the list, the second on top, with pins; `.pins.json` names
   them.
 - A note an agent writes in `.herdpad/` shows within 3 s. `@` copies its path; `×` then `Delete?`

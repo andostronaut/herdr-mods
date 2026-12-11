@@ -1,16 +1,16 @@
-// Herdpad: the notes of the worktree you're in, in the Pad panel. A worktree keeps its notes as
-// Markdown files in `.herdpad/` at its top (the git top-level of the focused pane's folder; outside
-// git, the active space's folder), so the agents working there read and write them like any file
-// (in Claude Code, `@.herdpad/plan.md`). A `.gitignore` of `*` in that folder keeps them out of
-// git: out of commits, Changes, Artifacts and Herdcrew's context. The panel lists that
-// worktree's notes, newest first, each by its first heading. + Note writes one named by the date
-// (11-12-2026) and opens it in the file editor. Under the pointer a note offers Send (to the
-// agents working in that worktree, as a prompt), @ (copy its path for a prompt), Rename (its file and heading),
-// the pin (pinned notes come first, kept in `.herdpad/.pins.json`) and × twice (to the Trash).
-// Spaces on this computer only.
+// Herdpad: a repository's notes, in the Pad panel, shared by all its worktrees: Markdown files in
+// `.herdpad/` in its main checkout, found from the focused pane's folder (its git common dir),
+// else from Herdrail's space-to-repository map, else (outside git) the active space's folder. The
+// agents working in any of its worktrees read and write them like any file, by their full path.
+// A `.gitignore` of `*` in that folder keeps them out of git: out of commits, Changes, Artifacts
+// and Herdcrew's context. The panel lists the notes, pinned first, then newest first, each by its
+// first heading. + Note writes one named by the date (11-12-2026) and opens it in the file editor.
+// Under the pointer a note offers Send (to every agent working in the repository, as a prompt), @
+// (copy its path for a prompt), Rename (its file and heading), the pin (pinned notes come first,
+// kept in `.herdpad/.pins.json`) and × twice (to the Trash). Folders on this computer only.
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex, InputState, Input } from "gpui-base";
-import { spaces, panes, agents, terminals, focused, exec, hc, theme, layout, setShared, run, window, readTextFile, writeTextFile, notify, home, appHome, checking } from "herdr";
+import { spaces, panes, agents, terminals, focused, exec, hc, theme, layout, setShared, run, window, readTextFile, writeTextFile, notify, shared, home, appHome, checking } from "herdr";
 
 const MOD = "herdpad";
 const DIR = ".herdpad";
@@ -84,7 +84,9 @@ function where() {
 }
 
 const base = (path) => (!path ? "" : path === home() ? "~" : path.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || "/");
-const inside = (dir, root) => typeof dir === "string" && Boolean(root) && (dir === root || dir.startsWith(`${root}/`));
+const tilde = (path) => (path && path.startsWith(`${home()}/`) ? `~${path.slice(home().length)}` : path ?? "");
+// A repository's main checkout from its common git dir (a bare repository keeps its notes inside).
+const mainOf = (common) => common.replace(/\/\.git\/?$/, "");
 
 // Agents, without sub-agents (their parent gets the note), with their pane's folder.
 function working() {
@@ -97,8 +99,9 @@ export default class Herdpad extends View {
   init(_props, cx) {
     this.notes = [];
     this.key = null;
-    this.place = { root: null, git: false, space: null, on: null };
-    this.tops = new Map();
+    this.place = { root: null, repo: null, space: null, on: null };
+    this.repos = new Map();
+    this.reach = 0;
     this.titles = new Map();
     this.loading = false;
     this.renaming = null;
@@ -113,42 +116,67 @@ export default class Herdpad extends View {
     cx.timer.every(TICK, (cx) => cx.spawn(async (cx) => this.reload(cx)));
   }
 
-  // A folder's git top-level, or null outside git; asked once per folder.
-  async top(dir) {
+  // A folder's repository, its common git dir (shared by its worktrees), or null outside git;
+  // asked once per folder, from the checkout's top, where a relative answer is relative to.
+  async repoOf(dir) {
     if (!dir) return null;
-    if (!this.tops.has(dir)) {
-      const r = await exec("git", ["-C", dir, "rev-parse", "--show-toplevel"]).catch(() => null);
-      this.tops.set(dir, r?.code === 0 ? r.stdout.trim() || null : null);
+    if (!this.repos.has(dir)) {
+      const r = await exec("sh", [
+        "-c",
+        // Each step checked: outside git, `cd ""` would succeed and name the folder itself.
+        'cd "$1" 2>/dev/null || exit 1; top=$(git rev-parse --show-toplevel 2>/dev/null) && [ -n "$top" ] && cd "$top" || exit 1; ' +
+          'common=$(git rev-parse --git-common-dir 2>/dev/null) && [ -n "$common" ] && cd "$common" && pwd -P',
+        "sh",
+        dir,
+      ]).catch(() => null);
+      this.repos.set(dir, r?.code === 0 ? r.stdout.trim() || null : null);
     }
-    return this.tops.get(dir);
+    return this.repos.get(dir);
   }
 
-  // Where the notes are: the worktree of the focused pane's folder, else (outside git) the active
-  // space's folder. None for a pane on another machine.
+  // Where the notes are: the repository of the focused pane's folder; else the one Herdrail maps
+  // the active space to (shared `herdrail.space-parents`, for a space whose pane stands elsewhere);
+  // else, outside git, the space's folder. None for a pane on another machine.
   async locate() {
     const { cwd, space, on } = where();
-    if (on) return { root: null, git: false, space: space?.id ?? null, on };
-    const top = await this.top(cwd);
-    return { root: top ?? space?.folder ?? cwd, git: Boolean(top), space: space?.id ?? null, on: null };
+    const id = space?.id ?? null;
+    if (on) return { root: null, repo: null, space: id, on };
+    let repo = await this.repoOf(cwd);
+    if (!repo && id) {
+      try {
+        const [machine, common] = JSON.parse(shared("herdrail.space-parents")?.[id]?.key ?? "null") ?? [];
+        if (!machine && typeof common === "string") repo = await this.repoOf(mainOf(common));
+      } catch {}
+    }
+    if (repo) return { root: mainOf(repo), repo, space: id, on: null };
+    return { root: space?.folder ?? cwd, repo: null, space: id, on: null };
   }
 
-  // The agents working there: in a worktree, those whose folder is in it (and not in a worktree
-  // nested in it); outside git, those of the active space.
+  // The agents working there: in a repository, those whose pane's folder is in any of its
+  // worktrees; outside git, those of the active space.
   async agentsAt(place) {
     const all = working();
-    if (!place.git) return all.filter((a) => a.space === place.space);
+    if (!place.repo) return all.filter((a) => a.space === place.space);
     const out = [];
-    for (const a of all) if (inside(a.cwd, place.root) && (await this.top(a.cwd)) === place.root) out.push(a);
+    for (const a of all) if ((await this.repoOf(a.cwd)) === place.repo) out.push(a);
     return out;
   }
 
+  // A forced reload asked for while one runs (after + Note, say) runs as soon as it ends.
   async reload(cx, force = false) {
-    if (this.loading || (!force && !shown())) return;
+    if (this.loading) {
+      if (force) this.again = true;
+      return;
+    }
+    if (!force && !shown()) return;
     this.loading = true;
     try {
       const place = await this.locate();
       const key = place.on ? `on:${place.on}` : place.root;
       const notes = place.root ? await this.list(place.root) : [];
+      const reach = place.root ? (await this.agentsAt(place)).length : 0;
+      if (reach !== this.reach) cx.notify();
+      this.reach = reach;
       this.place = place;
       if (key !== this.key) {
         this.renaming = null;
@@ -160,6 +188,10 @@ export default class Herdpad extends View {
       if (changed) cx.notify();
     } finally {
       this.loading = false;
+      if (this.again) {
+        this.again = false;
+        cx.spawn(async (cx) => this.reload(cx, true));
+      }
     }
   }
 
@@ -300,7 +332,7 @@ export default class Herdpad extends View {
     if (!list.length) return void notify({ title: `No agent works in ${base(place.root) || "this folder"} to send it to`, level: "info", timeout: 3000 });
     const text = await readTextFile(note.abs).catch(() => null);
     if (text === null) return void notify({ title: "Couldn't read the note", body: note.abs, level: "error", timeout: 4000 });
-    const path = `${DIR}/${note.file}`;
+    const path = note.abs;
     const body = text.trim();
     const prompt =
       body.length > INLINE
@@ -408,7 +440,9 @@ export default class Herdpad extends View {
             .overflow_y_scrollbar()
             .pb(8)
             .when(this.notes.length === 0, (e) =>
-              e.child(this.empty(t, `No notes in ${base(root)} yet. + Note writes one, in ${DIR}/ at its top, where the agents working there read it.`)),
+              e.child(this.empty(t, this.place.repo
+                ? `No notes in ${base(root)} yet. + Note writes one, in ${DIR}/ in its main checkout, shared by all its worktrees and their agents.`
+                : `No notes in ${base(root)} yet. + Note writes one, in ${DIR}/ in this folder, where the agents working there read it.`)),
             )
             .children(this.notes.map((n) => (this.renaming?.abs === n.abs ? this.nameField(t) : this.row(n, t, now))))
             .when(this.notes.length > 0, (e) =>
@@ -418,7 +452,9 @@ export default class Herdpad extends View {
                   .pt(8)
                   .text_size(11)
                   .text_color(t.dim)
-                  .child(`The agents working in ${base(root)} read these in ${DIR}/. Send gives one to them as a prompt, @ copies its path, the pin keeps it on top.`),
+                  .child(this.place.repo
+                    ? `Every worktree of ${base(root)} shares these. Send gives one to the agents working in them as a prompt, @ copies its path, the pin keeps it on top.`
+                    : `The agents working in ${base(root)} read these in ${DIR}/. Send gives one to them as a prompt, @ copies its path, the pin keeps it on top.`),
               ),
             );
     return v_flex().id("herdpad").size_full().min_h(0).text_size(12.5).text_color(t.foreground).child(head).child(body);
@@ -469,8 +505,8 @@ export default class Herdpad extends View {
   row(n, t, now) {
     const sure = this.confirm === n.abs;
     const tools = sure || this.hovered === n.abs;
-    const { root, git, space } = this.place;
-    const count = working().filter((a) => (git ? inside(a.cwd, root) : a.space === space)).length;
+    const { root } = this.place;
+    const count = this.reach;
     return h_flex()
       .id(`pad-${n.file}`)
       .h(26)
@@ -481,7 +517,7 @@ export default class Herdpad extends View {
       .rounded(6)
       .cursor_pointer()
       .hover((st) => st.bg(t.hover))
-      .tooltip(`${DIR}/${n.file}`)
+      .tooltip(tilde(n.abs))
       .on_hover((hovered, cx) => {
         const next = hovered ? n.abs : this.hovered === n.abs ? null : this.hovered;
         if (next === this.hovered) return;
@@ -506,9 +542,9 @@ export default class Herdpad extends View {
                 ),
               )
               .child(
-                this.button(t, `pad-copy-${n.file}`, "@", `Copy @${DIR}/${n.file}, to paste in an agent's prompt`, (cx) => {
-                  cx.write_to_clipboard(`@${DIR}/${n.file}`);
-                  notify({ title: `Copied @${DIR}/${n.file}`, level: "info", timeout: 2000 });
+                this.button(t, `pad-copy-${n.file}`, "@", `Copy its path with an @, to paste in an agent's prompt`, (cx) => {
+                  cx.write_to_clipboard(`@${n.abs}`);
+                  notify({ title: `Copied @${tilde(n.abs)}`, level: "info", timeout: 2500 });
                 }),
               )
               .child(this.button(t, `pad-ren-${n.file}`, "Rename", "Rename the note: its heading and its file", (cx) => this.startRename(n, cx)))
