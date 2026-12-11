@@ -132,33 +132,35 @@ aged 6 NOTES.md
 aged 42 docs/payment-flow.svg
 aged 95 docs/checkout-plan.md
 
-# Herdpad's notes for pollock's space, out of git like the real ones.
-put .herdpad/.gitignore <<'EOF'
+# Herdpad's notes for acme-web, in its main checkout and shared by its worktrees, out of git like
+# the real ones.
+pad=$work/acme-web/.herdpad
+put "$pad"/.gitignore <<'EOF'
 # Herdpad: the notes stay out of git.
 *
 EOF
-put .herdpad/review-checklist.md <<'EOF'
+put "$pad"/review-checklist.md <<'EOF'
 # Review checklist
 
 - Totals match the cart after a coupon
 - The address form keeps what was typed when payment fails
 - Keyboard order: address, then payment, then Pay
 EOF
-put .herdpad/payment-provider.md <<'EOF'
+put "$pad"/payment-provider.md <<'EOF'
 # Payment provider
 
 Test cards only: 4242 4242 4242 4242 succeeds, 4000 0000 0000 0002 is declined. Webhooks reach
 /api/payments/hook through the local tunnel.
 EOF
-put .herdpad/copy.md <<'EOF'
+put "$pad"/copy.md <<'EOF'
 # Copy for the one-page checkout
 
 Pay button: "Pay $total". Error: "Your card was declined. Try another one."
 EOF
-printf '["review-checklist.md"]\n' > .herdpad/.pins.json
-aged 4 .herdpad/review-checklist.md
-aged 33 .herdpad/payment-provider.md
-aged 180 .herdpad/copy.md
+printf '["review-checklist.md"]\n' > "$pad"/.pins.json
+aged 4 "$pad"/review-checklist.md
+aged 33 "$pad"/payment-provider.md
+aged 180 "$pad"/copy.md
 
 # stingray and marlin: branches of their own, pushed.
 cd "$work/acme-web"
