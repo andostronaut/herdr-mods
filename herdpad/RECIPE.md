@@ -2,22 +2,26 @@
 
 Notes for a space, shared with its agents: Markdown files in `.herdpad/` in the space's folder,
 listed in a side panel. The person asked for a Pad button beside the other panels, notes per
-space that the agents in it can read, and as many as they like.
+space that the agents in it can read, and as many as they like; then a Send button for the agents,
+new notes named by the date (`01-01-2026`), to rename later, and pinning.
 
 ## What you see
 
 - **Header**, 32px, 14px in: `Pad` in medium weight, the shown space's name in 11.5px `dim`, the
   number of notes at the right in 11.5px `dim`, then `+ Note` (a 22px button, 7px in, rounded 6,
-  11.5px `muted`, `hover` and `foreground` under the pointer). The panel's text is 12.5px.
-- **The name field** after `+ Note`, 8px in: a 28px box, rounded 6, `input` border on `surface`
-  (or `background`), placeholder `Name the note`, focused; then `Create` and `×`.
-- **A row per note**, newest first, 26px, 6px in from the panel's sides, 8px padding, rounded 6,
-  `hover` under the pointer: Lucide's `notepad-text` at 13px in `dim`, the title (its first
-  heading, else the file's name), and its age in 10.5px `dim` (`now`, `4m`, `3h`, `2d`). Under the
-  pointer the age gives way to `@` and `×`; after `×`, `Delete?` in `ansi1`. The row's tooltip is
-  its path, `.herdpad/<file>`.
-- **Under the list**, 11px `dim`: `This space's agents read these in .herdpad/. @ copies a note's
-  path for a prompt.`
+  11.5px `muted`, `hover` and `foreground` under the pointer; its tooltip names today's date).
+  The panel's text is 12.5px.
+- **The rename field**, in the note's place, 6px in: a 26px box, rounded 6, `input` border on
+  `surface` (or `background`), holding the title, focused; then `Rename` and `×`.
+- **A row per note**, 26px, 6px in from the panel's sides, 8px padding, rounded 6, `hover` under
+  the pointer: Lucide's `notepad-text` at 13px in `dim` (its `pin` in `accent` when pinned), the
+  title (its first heading, else the file's name), and its age in 10.5px `dim` (`now`, `4m`, `3h`,
+  `2d`). Pinned notes come first, the latest pinned on top, then the rest, newest first. Under the
+  pointer the age gives way to `Send`, `@`, `Rename`, the pin (12px, `accent` when pinned) and
+  `×`; after `×`, `Delete?` in `ansi1` alone. The row's tooltip is its path, `.herdpad/<file>`;
+  Send's names how many agents it reaches, or `No agent in this space`.
+- **Under the list**, 11px `dim`: `This space's agents read these in .herdpad/. Send gives one to
+  them as a prompt, @ copies its path, the pin keeps it on top.`
 - **Otherwise**, 12px `dim`: `No notes in this space yet. + Note writes one, in .herdpad/ in its
   folder, where its agents read it.`, `Pad keeps notes for spaces on this computer.` (a space with
   a `machine`), `This space has no folder for notes.` or `No space is shown.`
@@ -31,12 +35,30 @@ space that the agents in it can read, and as many as they like.
   `readTextFile`, read again only when its time changed; `# Title` (any heading level) gives the
   title, else the file's name without `.md`. A new space clears the name field and a pending
   delete. It redraws only when the list changed.
-- **+ Note**: an `InputState`, focused 60 ms after it shows; Enter (`submit`) or `Create` makes the
-  note, Escape or `×` closes it. The name is slugged into the file name (lowercase, accents
-  dropped, runs of anything but `a-z 0-9 . _ -` turned into `-`, trimmed, 60 at most), and one
-  `sh` with `set -C`: `mkdir -p` the folder, write `.gitignore` (`# Herdpad: the notes stay out
-  of git.` and `*`) unless there is one, and the note (`# <name as typed>` and a blank line)
-  unless it exists. Then the list is read again and the note opened.
+- **+ Note**, no question asked: one `sh` that `mkdir -p`s the folder, writes `.gitignore` (`#
+  Herdpad: the notes stay out of git.` and `*`) with `set -C` unless there is one, then picks
+  today's date, day first (`11-12-2026`), adding `-2`, `-3`… while that file exists, and writes
+  the note (`# <name>` and a blank line), printing its path. Then the list is read again and the
+  note opened.
+- **Rename**: an `InputState` holding the title; Enter (`submit`) or `Rename` renames, Escape or
+  `×` leaves it. The first non-empty line becomes `# <name>` if it is a heading (else the heading
+  is added on top), written with `writeTextFile` only over the text it read (else `The note
+  changed meanwhile: rename it again`). Then the file moves to the name's slug (lowercase, accents
+  dropped, runs of anything but `a-z 0-9 . _ -` turned into `-`, trimmed, 60 at most) with `mv
+  -n`, unless a note has that name (`A note called … is here already`, its heading changed all the
+  same); `file-editor.moved` `{from, to, on: null, at}` lets an open editor follow.
+- **Send**: the space's agents are `agents()` whose `space` is its id, without sub-agents
+  (`terminals()` with a `parent`). The prompt is `[herdpad] Your person sent you a note for this
+  space (it lives in .herdpad/<file>, where you can read it again or add to it):`, a blank line
+  and the note's text; over 6000 characters, `[herdpad] Your person sent you a note for this
+  space, too long to paste: read .herdpad/<file> ("<title>") and take it into account.` Each agent
+  gets `hc send <address> <prompt>` (which waits for a draft the person left there) unless it is
+  `blocked`: never `--force`, which would answer its dialog. A toast says who got it, and who
+  didn't.
+- **The pin**: `.herdpad/.pins.json`, the pinned file names as a JSON array, the latest pinned
+  first, written with `writeTextFile` only over what was read (read again and tried once more if
+  it changed meanwhile). Pinning puts the file first, unpinning takes it out; a rename puts the
+  new name in its place, a deletion takes it out; names with no file are skipped.
 - **Opening** is Herdshelf's: the request `{tab, path, on: null, at, temporary: false}` in shared
   `file-editor.open`, then the tab's editor focused, or one split in to the right of the focused
   pane (`pane.split`, `mod: "file-editor"`). Without `mods/file-editor/mod.json`, `open` (macOS) or
@@ -51,7 +73,7 @@ space that the agents in it can read, and as many as they like.
 herdpad/
   RECIPE.md  README.md  preview.png
   mods/herdpad/
-    mod.json  main.js  notepad-text.svg  LICENSE-lucide.txt
+    mod.json  main.js  notepad-text.svg  pin.svg  LICENSE-lucide.txt
 ```
 
 `mod.json`: `{ "place": "none", "title": "Herdpad" }`. One block, `{ "mod": "herdpad" }`. In
@@ -59,15 +81,19 @@ Herdgrid it's `pad` in the `panel-body` stack, after `crews`, behind a better-ta
 "pad", label: "Pad", icon: "mods/herdpad/notepad-text.svg", group: "panels", action: {type:
 "panel", container: "panel", stack: "panel-body", target: "pad"}}`.
 
-- `main.js`: `spaces`, `panes`, `focused`, `exec`, `theme`, `layout`, `setShared`, `run`,
-  `window`, `readTextFile`, `notify`, `appHome`, `checking` from `herdr`; `View`, `div`, `svg`
+- `main.js`: `spaces`, `panes`, `agents`, `terminals`, `focused`, `exec`, `hc`, `theme`, `layout`,
+  `setShared`, `run`, `window`, `readTextFile`, `writeTextFile`, `notify`, `appHome`, `checking`
+  from `herdr`; `View`, `div`, `svg`
   from gpui-kit; `h_flex`, `v_flex`, `InputState`, `Input` from gpui-base.
-- `notepad-text.svg`: Lucide's (ISC, `LICENSE-lucide.txt`), for the row and the tab bar button.
+- `notepad-text.svg` and `pin.svg`: Lucide's (ISC, `LICENSE-lucide.txt`), for the rows, the pin and
+  the tab bar button.
 
 ## Watch out
 
-- **Never write over a note.** Agents write here too; `set -C` and the existence checks make
-  `+ Note` open an existing note rather than replace it.
+- **Never write over a note.** Agents write here too: `+ Note` steps past a taken date, Rename
+  writes the heading only over what it read and moves with `mv -n`.
+- **Each Send is a turn per agent.** It goes only where the person sends it, and never into a
+  dialog.
 - **Keep the notes out of git from inside the folder.** A `.gitignore` of `*` hides the folder
   and itself, in any repository or worktree, with nothing written to the repo's `info/exclude`.
 - **The Trash, not `rm`.** A note may be the only copy of what someone wrote.
@@ -79,7 +105,12 @@ Herdgrid it's `pad` in the `panel-body` stack, after `crews`, behind a better-ta
 - `herdr-app check ~/.config/herdr-app/mods/herdpad` passes.
 - `Pad` in the tab bar shows the space's notes, newest first, titled by their headings, and
   `No notes in this space yet…` in a space without any.
-- `+ Note`, a name, Enter: `.herdpad/<slug>.md` exists with its heading, `.herdpad/.gitignore`
-  with `*`, `git status` shows neither, and the note is open in the editor.
+- `+ Note`: `.herdpad/<today>.md` exists with its heading (a second one is `<today>-2.md`),
+  `.herdpad/.gitignore` with `*`, `git status` shows neither, and the note is open in the editor.
+- Rename `Release checklist`: `release-checklist.md` with that heading, and the editor follows.
+- Send: each agent of the space but a blocked one has the note as a prompt, marked
+  `[herdpad]`.
+- The pin on two notes: they lead the list, the second on top, with pins; `.pins.json` names
+  them.
 - A note an agent writes in `.herdpad/` shows within 3 s. `@` copies its path; `×` then `Delete?`
   moves it to the Trash.
