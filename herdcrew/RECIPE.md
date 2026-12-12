@@ -120,14 +120,15 @@ it), top to bottom:
 herdcrew/
   RECIPE.md  preview.png  README.md
   mods/herdcrew/
-    mod.json  main.js  store.js  crew  users.svg  LICENSE-lucide.txt
+    mod.json  main.js  store.js  crew  users.svg  boxes.svg  LICENSE-lucide.txt
 ```
 
 `mod.json`: `{ "place": "none", "title": "Herdcrew", "palette": [{ "title": "Crews", "command":
-"herdcrew.open", "group": "View" }] }`. Two blocks: the panel `{ "mod":
-"herdcrew" }`, and the engine `{ "mod": "herdcrew", "props": { "engine": true } }` in a 0px block
-that is never hidden. In Herdgrid the panel is `artifacts`'s neighbour in the `panel-body` stack,
-behind a better-tabs button `{id: "crews", label: "Crews", icon: "mods/herdcrew/users.svg"}`.
+"herdcrew.open", "group": "View" }] }`. Two blocks: the panel `{ "mod": "herdcrew" }`, and the
+engine `{ "mod": "herdcrew", "props": { "engine": true } }` in a 0px block that is never hidden.
+In Herdgrid the panel is `artifacts`'s neighbour in the `panel-body` stack, behind a better-tabs
+button `{id: "crews", label: "Crews", icon: "mods/herdcrew/boxes.svg"}` (Lucide's `boxes`; the
+cards keep `users`).
 
 - `store.js`: the files in `~/.local/state/herdcrew/`: `crews.json` (`{crews: [{id, name, hold,
   autoSince?, created, members: [{address, name, space, tab, program}]}]}`), `log-<id>.jsonl`

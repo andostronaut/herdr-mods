@@ -13,16 +13,15 @@ theme.
   itself folds to a rail of lettered squares.
 - A **tab bar** whose tabs name themselves after what runs in them, with icon buttons (named on
   hover) for a panel on the right: **Files**, **Changes** (a commit graph, staging and pushing),
-  **Artifacts**, **Crews**, **Pad**, **PRs**, **Issues** (Linear) and **Automations**.
+  **Artifacts**, **Crews**, **PRs**, **Issues** (Linear), **Automations** and **Pad**.
 - **Herdshelf** behind the Artifacts button: the plans, notes, screenshots and reports your
   agents wrote in the worktree in view, newest first, a click away from the editor.
 - **Herdcrew** behind the Crews button: pair agents, or make a crew of more, so they share their
   context (what each is on, its branch and changed files, the notes, a peek at a mate's screen)
   and message each other; their messages wait for your OK until you switch a crew to
   Auto.
-- **Herdpad** behind the Pad button: notes for the space you're in, as many as you like, kept in
-  `.herdpad/` in its folder, where its agents read them (the @ button copies a note's path for a
-  prompt). They stay out of git.
+- **Herdpad** behind the Pad button: your notes, the same in every space, as many as you like;
+  Send hands one to the agent you pick, as a prompt, and the pin keeps the important ones on top.
 - **Focus mode** (cmd-.): the sidebar, status row and panel step aside, and the same key brings
   them back.
 - **Herdawake** at the end of the status row: while it's On, the computer stays awake as long
@@ -101,7 +100,7 @@ Ours, each also listed on its own:
 | [herdshelf](herdshelf) | The worktree's artifacts in a side panel, newest first: the plans, notes, reviews, screenshots and reports your agents wrote; a click opens one in the file editor | [herdr.dev/mods/andostronaut/herdr-mods--herdshelf](https://herdr.dev/mods/andostronaut/herdr-mods--herdshelf) |
 | [herdcrew](herdcrew) | Crews of agents that share their context (status, branch, changed files, notes, a peek at a mate's screen) and message each other: pick two or more, and Herdcrew introduces them and the `crew` command; messages wait for your OK by default, and a notification tells you when one does | [herdr.dev/mods/andostronaut/herdr-mods--herdcrew](https://herdr.dev/mods/andostronaut/herdr-mods--herdcrew) |
 | [herdawake](herdawake) | Keeps the computer awake while an agent works, with an On/Off control at the end of the status row; two-minute holds, renewed while the work goes on | [herdr.dev/mods/andostronaut/herdr-mods--herdawake](https://herdr.dev/mods/andostronaut/herdr-mods--herdawake) |
-| [herdpad](herdpad) | Notes for a space, shared with its agents: a Pad panel listing the space's notes, Markdown files in `.herdpad/` in its folder, kept out of git; + Note, open in the editor, copy a note's @path for a prompt | [herdr.dev/mods/andostronaut/herdr-mods--herdpad](https://herdr.dev/mods/andostronaut/herdr-mods--herdpad) |
+| [herdpad](herdpad) | Your notes, the same in every space, in a Pad panel: + Note, open in the editor, pin, and Send one to the agent you pick as a prompt | [herdr.dev/mods/andostronaut/herdr-mods--herdpad](https://herdr.dev/mods/andostronaut/herdr-mods--herdpad) |
 | [herdrail](herdrail) | Your sidebar with a rail of its own: expanded, munza's Better Sidebar, with a chevron that folds a space; folded, a card per machine, each space a colored letter square with its PR, needs-you count and work in progress, and its agents' icons beneath | [herdr.dev/mods/andostronaut/herdr-mods--herdrail](https://herdr.dev/mods/andostronaut/herdr-mods--herdrail) |
 
 The others in [mods/](mods), as their authors published them (changes say `Local:`), from
@@ -143,14 +142,14 @@ The others in [mods/](mods), as their authors published them (changes say `Local
 
 [![herdawake](docs/screenshots/herdawake.png)](herdawake)
 
-<a href="herdpad"><img src="docs/screenshots/herdpad.png" alt="herdpad: a space's notes beside the one open in the editor" width="640"></a>
+<a href="herdpad"><img src="docs/screenshots/herdpad.png" alt="herdpad: your notes beside the one open in the editor, its Send list open" width="640"></a>
 
 <a href="herdcrew"><img src="docs/screenshots/herdcrew.png" alt="herdcrew: a crew's members with their status, a reply waiting for Send, its talk and its shared notes" width="640"></a>
 
 All made-up projects: Herdtrees' four modes, the status chips, Herdrail's demo expanded beside its
 rail, Herdshelf beside the editor showing one of its screenshots, and a crew of two whose latest
-reply waits for Send, Herdawake keeping the computer awake for a working agent, and a space's Pad
-notes beside the one being written.
+reply waits for Send, Herdawake keeping the computer awake for a working agent, and Pad's notes
+beside the one being written, its Send list open.
 
 ## One mod
 
