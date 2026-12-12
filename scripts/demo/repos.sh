@@ -132,13 +132,8 @@ aged 6 NOTES.md
 aged 42 docs/payment-flow.svg
 aged 95 docs/checkout-plan.md
 
-# Herdpad's notes for acme-web, in its main checkout and shared by its worktrees, out of git like
-# the real ones.
-pad=$work/acme-web/.herdpad
-put "$pad"/.gitignore <<'EOF'
-# Herdpad: the notes stay out of git.
-*
-EOF
+# Herdpad's notes: the person's own, the same in every space.
+pad=$home/.local/share/herdpad
 put "$pad"/review-checklist.md <<'EOF'
 # Review checklist
 

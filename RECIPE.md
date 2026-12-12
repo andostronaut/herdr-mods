@@ -5,7 +5,7 @@ space with its branch and pull request, worktrees under their checkout, the spac
 agents beneath it, folding to a rail of lettered squares. Above the terminals, a tab bar whose
 tabs name themselves and which opens a panel on the right: Files, Changes (a commit graph and
 staging), Artifacts (Herdshelf: what the agents wrote), Crews (Herdcrew: agents that message each
-other), Pad (Herdpad: a space's notes, which its agents read), PRs, Issues and Automations. Below
+other), PRs, Issues, Automations and Pad (Herdpad: your notes, sent to an agent on demand). Below
 them, a status row with the focused worktree's git state, ending in the usage gauge and
 Herdawake's On/Off: the computer stays awake while an agent works. New worktrees come from one
 dialog, Herdtrees, four ways. cmd-. folds the sidebar, status row and panel away for focus, and
@@ -39,16 +39,16 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
   - The tab bar (46px, better-tabs, without a line under it): the active space's tabs, each with
     its program's icon and a name that follows what runs in it (an agent's title, a shell's
     folder), + for the new menu; at the right, a 26px icon button for each panel, its name in the
-    tooltip (`buttonLabels: false`): Files, Changes, Artifacts, Crews, Pad, PRs, Issues,
-    Automations, the open one lit.
+    tooltip (`buttonLabels: false`): Files, Changes, Artifacts, Crews, PRs, Issues, Automations,
+    Pad, the open one lit.
   - The terminals (Herdr's `main` block), and on the right, hidden until a button opens it, a
     368px panel (280 to 900) holding one of: Files (file-explorer), Changes (git-panel), Artifacts
     (herdshelf: the worktree's notes, images, pages, tables and PDFs, newest first), Crews
     (herdcrew: each crew's members and their status, the messages waiting for your OK, its talk
-    and its latest notes), Pad (herdpad: the space's notes in `.herdpad/`, newest first), Search
-    (project-search), PRs (branch-pr), Issues (branch-issue), Automations, each drawn flat like
-    Artifacts: no frame of its own, and a 32px header with no line under it. 8px margin on the
-    right.
+    and its latest notes), Search (project-search), PRs (branch-pr), Issues (branch-issue),
+    Automations, Pad (herdpad: your notes, the same in every space, pinned first), each drawn flat
+    like Artifacts: no frame of its own, and a 32px header with no line under it. 8px margin on
+    the right.
   - The status row (28px): herdline's chips (the focused checkout's folder, branch, ↑ ↓, changed,
     staged, conflicts, stashes), then the usage gauge (34px, usage-status; a click opens its
     panel), and at its end Herdawake's control: a coffee cup, On or Off, and a dot that's green
@@ -98,7 +98,7 @@ mods/                     the other authors' mods it uses, with their licenses, 
 herdtrees/  herdline/  herdrail/       our mods, each also listed on its own
 herdshelf/                our Artifacts panel, also listed on its own
 herdcrew/                 our Crews panel and the `crew` command, also listed on its own
-herdpad/                  our Pad panel, a space's notes, also listed on its own
+herdpad/                  our Pad panel, your notes, also listed on its own
 herdawake/                our keep-awake control, also listed on its own
 helpers/                  Go source for branch-pr's and branch-issue's helpers, and Swift for
                           Better Alerts' notifier
@@ -112,19 +112,20 @@ menu: "herdgrid-menu"}`) and `sidebar-footer` (a row, 32px: `sidebar-machines` (
 "machines"}`, weight 1) and `sidebar-settings` (`herdrail` `{view: "settings"}`, 36px)). `work`
 (column) holds `tabs` (`better-tabs`, 46px, with `buttonLabels: false`, `bottomBorder: false`,
 `rememberPanels` and eight panel buttons on `panel` / `panel-body`, the Artifacts button's icon
-`mods/herdshelf/shapes.svg` the Crews button's `mods/herdcrew/users.svg` and the Pad button's
-`mods/herdpad/notepad-text.svg`), `work-body` (a row: a hidden 8px `sheet-left-margin`, `sheet`
-with Herdr's `main` and the hidden `panel` column, 368px, whose `panel-body` stack has `files`
-(`file-explorer` `{bare: true}`), `changes` (`git-panel` `{bare: true}`), `artifacts`
-(`herdshelf`), `crews` (`herdcrew`), `pad` (`herdpad`), `search` (`project-search` `{back: {stack:
-"panel-body", child: "files"}, bare: true}`), `pull-requests` (`branch-pr` `{bare: true}`),
-`linear-issues` (`branch-issue` `{bare: true}`) and `automations` (`automations` `{bare: true}`),
-then an 8px `sheet-right-margin`), `status-row` (row, 28px: `herdline`, weight 1, `status`
-(`usage-status`, 34px) and `awake` (`herdawake`, 72px)), a 0px `search-keys` (`project-search`
-`{keys: true, show: {panel, stack, child: "search"}}`), a 0px `dock-badge` (`cria-dock-badge`), a
-0px `focus-keys` (`herdgrid-focus`) and a 0px `alerts` (`better-alerts`) a 0px `crew-engine`
-(`herdcrew` `{engine: true}`) and a 0px `awake-engine` (`herdawake` `{engine: true}`). The root's
-`link_handlers` is `["editor-links"]`, and its `preview` `layouts/herdgrid.svg`.
+`mods/herdshelf/shapes.svg` the Crews button's `mods/herdcrew/boxes.svg` and the Pad button's,
+last, `mods/herdpad/square-text.svg`), `work-body` (a row: a hidden 8px `sheet-left-margin`,
+`sheet` with Herdr's `main` and the hidden `panel` column, 368px, whose `panel-body` stack has
+`files` (`file-explorer` `{bare: true}`), `changes` (`git-panel` `{bare: true}`), `artifacts`
+(`herdshelf`), `crews` (`herdcrew`), `search` (`project-search` `{back: {stack: "panel-body",
+child: "files"}, bare: true}`), `pull-requests` (`branch-pr` `{bare: true}`), `linear-issues`
+(`branch-issue` `{bare: true}`) and `automations` (`automations` `{bare: true}`) and `pad`
+(`herdpad`), then an 8px `sheet-right-margin`), `status-row` (row, 28px: `herdline`, weight 1,
+`status` (`usage-status`, 34px) and `awake` (`herdawake`, 72px)), a 0px `search-keys`
+(`project-search` `{keys: true, show: {panel, stack, child: "search"}}`), a 0px `dock-badge`
+(`cria-dock-badge`), a 0px `focus-keys` (`herdgrid-focus`) and a 0px `alerts` (`better-alerts`) a
+0px `crew-engine` (`herdcrew` `{engine: true}`) and a 0px `awake-engine` (`herdawake` `{engine:
+true}`). The root's `link_handlers` is `["editor-links"]`, and its `preview`
+`layouts/herdgrid.svg`.
 
 Mods, by source:
 

@@ -323,16 +323,9 @@
                 {
                   "id": "crews",
                   "label": "Crews",
-                  "icon": "mods/herdcrew/users.svg",
+                  "icon": "mods/herdcrew/boxes.svg",
                   "group": "panels",
                   "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "crews" }
-                },
-                {
-                  "id": "pad",
-                  "label": "Pad",
-                  "icon": "mods/herdpad/notepad-text.svg",
-                  "group": "panels",
-                  "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "pad" }
                 },
                 {
                   "id": "prs",
@@ -354,6 +347,13 @@
                   "icon": "mods/automations/automations.svg",
                   "group": "panels",
                   "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "automations" }
+                },
+                {
+                  "id": "pad",
+                  "label": "Pad",
+                  "icon": "mods/herdpad/square-text.svg",
+                  "group": "panels",
+                  "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "pad" }
                 }
               ]
             }
@@ -453,13 +453,6 @@
                           }
                         },
                         {
-                          "id": "pad",
-                          "type": "block",
-                          "content": {
-                            "mod": "herdpad"
-                          }
-                        },
-                        {
                           "id": "search",
                           "type": "block",
                           "content": {
@@ -501,6 +494,13 @@
                             "props": {
                               "bare": true
                             }
+                          }
+                        },
+                        {
+                          "id": "pad",
+                          "type": "block",
+                          "content": {
+                            "mod": "herdpad"
                           }
                         }
                       ],
