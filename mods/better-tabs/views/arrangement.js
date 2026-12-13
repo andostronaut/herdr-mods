@@ -22,9 +22,20 @@ export const arrangementMethods = {
     });
   },
 
+  // Local: whether the toolbar draws its buttons as icons alone (views/menu.js): always with
+  // `buttonLabels: false`; with `buttonLabels: "auto"`, only when the labelled buttons, about
+  // 100px each, don't all fit beside the tabs' 350px.
+  iconsOnly() {
+    const mode = props()?.buttonLabels;
+    if (mode === false) return true;
+    if (mode !== "auto") return false;
+    const n = toolbarPartition(this.entries(), this.preferences(), Infinity).visible.length;
+    return (this.width ?? 1200) - 350 < n * 100;
+  },
+
   toolbar() {
-    // Local: icon-only buttons (`buttonLabels: false`, views/menu.js) take about 36px, not 100.
-    const each = props()?.buttonLabels === false ? 36 : 100;
+    // Local: icon-only buttons (`iconsOnly()`) take about 36px, not 100.
+    const each = this.iconsOnly() ? 36 : 100;
     const limit = Math.max(0, Math.floor(((this.width ?? 1200) - 350) / each));
     return toolbarPartition(this.entries(), this.preferences(), limit);
   },

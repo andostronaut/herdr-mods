@@ -42,18 +42,19 @@ repository's own (MIT).
 
 The mods in [`mods/`](mods) are copies of their authors' published mods, at the commits above, with
 their licenses and notices beside them. Changed: `better-tabs` (its `+` opens `herdgrid-new-menu`,
-one `Local:` line in `views/tab-bar.js`; with `buttonLabels: false` its toolbar draws icons alone,
-`Local:` in `views/menu.js` and `views/arrangement.js`; with `bottomBorder: false` its bar has no
-line under it, `Local:` in `views/tab-bar.js`), `branch-pr` (with `bare: true` it draws flat,
-`Local:` in `Panel()` and `PanelHeader()` in `views/ui.js`), `automations` (the same `bare`,
-`Local:` in `render()` and `header()`), `better-alerts` (it sets no Dock badge, `Local:` in
-`updateBadge`; and its helper runs a `{"command": …}` target's command on a click, `Local:` in
-`helpers/better-alerts/main.swift`), `usage-status` (its bar draws only the gauge, `Local:` in
-`render()`, with `hairline` and `anchor` props for a footer, and its panel names the signed-in
-Claude, Codex and Copilot accounts, `Local:` in `usage.py`, `codex-usage.py`, `copilot-usage.mjs`
-and `detailsSection`), and Herdr's `new-menu` and `menu`, copied as `herdgrid-new-menu` and
-`herdgrid-menu` so their New worktree opens `herdtrees`. The rest are unchanged.
-`layouts/herdgrid.json` is a changed clone of Herdr's `main` layout (Apache 2.0).
+one `Local:` line in `views/tab-bar.js`; with `buttonLabels: false` its toolbar draws icons alone
+(`"auto"`: only while its named buttons don't all fit), `Local:` in `views/menu.js` and
+`views/arrangement.js`; with `bottomBorder: false` its bar has no line under it, `Local:` in
+`views/tab-bar.js`), `branch-pr` (with `bare: true` it draws flat, `Local:` in `Panel()` and
+`PanelHeader()` in `views/ui.js`), `automations` (the same `bare`, `Local:` in `render()` and
+`header()`), `better-alerts` (it sets no Dock badge, `Local:` in `updateBadge`; and its helper runs
+a `{"command": …}` target's command on a click, `Local:` in `helpers/better-alerts/main.swift`),
+`usage-status` (its bar draws only the gauge, `Local:` in `render()`, with `hairline` and `anchor`
+props for a footer, and its panel names the signed-in Claude, Codex and Copilot accounts, `Local:`
+in `usage.py`, `codex-usage.py`, `copilot-usage.mjs` and `detailsSection`), and Herdr's `new-menu`
+and `menu`, copied as `herdgrid-new-menu` and `herdgrid-menu` so their New worktree opens
+`herdtrees`. The rest are unchanged. `layouts/herdgrid.json` is a changed clone of Herdr's `main`
+layout (Apache 2.0).
 
 ## MIT license text (session-bar)
 

@@ -11,9 +11,10 @@ theme.
 - **Herdrail** for a sidebar: each space with its branch and pull request, worktrees under
   their checkout, its tabs and agents beneath it, a chevron to fold it away; the sidebar
   itself folds to a rail of lettered squares.
-- A **tab bar** whose tabs name themselves after what runs in them, with icon buttons (named on
-  hover) for a panel on the right: **Files**, **Changes** (a commit graph, staging and pushing),
-  **Artifacts**, **Crews**, **PRs**, **Automations** and **Pad**.
+- A **tab bar** whose tabs name themselves after what runs in them, with a button for each panel
+  on the right, named while they all fit and icons alone (named on hover) in a narrow window:
+  **Files**, **Changes** (a commit graph, staging and pushing), **Artifacts**, **Crews**, **PRs**,
+  **Automations** and **Pad**.
 - **Herdshelf** behind the Artifacts button: the plans, notes, screenshots and reports your
   agents wrote in the worktree in view, newest first, a click away from the editor.
 - **Herdcrew** behind the Crews button: pair agents, or make a crew of more, so they share their
@@ -118,7 +119,7 @@ The others in [mods/](mods), as their authors published them (changes say `Local
 | go-to-file | herdr-powertools | A fuzzy file finder; `name:12` opens at a line |
 | file-editor | herdr-powertools | An editor pane beside the terminal: tabs, two sides, previews of Markdown, images, PDF, CSV, SVG and HTML |
 | editor-links | herdr-powertools | Cmd-click on a path in a terminal opens it in file-editor |
-| better-tabs | munza/herdr-mods | The tab bar: draggable tabs that name themselves, and the panel buttons, here as icons (`buttonLabels: false`) over no bottom line (`bottomBorder: false`); its + opens herdgrid-new-menu |
+| better-tabs | munza/herdr-mods | The tab bar: draggable tabs that name themselves, and the panel buttons, named while they fit, else icons (`buttonLabels: "auto"`), over no bottom line (`bottomBorder: false`); its + opens herdgrid-new-menu |
 | branch-pr | munza/herdr-mods | The PRs panel: the branch's and the repo's pull requests, checks, comments, files, merge and close; flat here, like the other panels (`bare: true`) |
 | cria-dock-badge | herdr-cria | How many agents wait on you, sub-agents too, on Herdr's Dock icon |
 | usage-status | herdr-usage-status | The usage gauge, at the end of the status row before Herdawake, with a panel on click that names each signed-in account (only the gauge: upstream draws a whole status line) |
