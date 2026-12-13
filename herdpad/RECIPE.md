@@ -5,11 +5,12 @@ demand: Markdown files in `~/.local/share/herdpad/`. The person asked for a Pad 
 other panels, notes an agent can get, as many as they like; then a Send button, new notes named by
 the date (`01-01-2026`) to rename later, and pinning. Notes kept per space, then per worktree, then
 per repository each confused which notes showed where; with Send, a note needn't live where an
-agent works, so they became one global set, sent to the agent picked.
+agent works, so they became one global set, sent to the agent picked. On 2026-12-13 they asked for
+the plural: the button and the header say Pads.
 
 ## What you see
 
-- **Header**, 32px, 14px in: `Pad` in medium weight, the number of notes at the right in 11.5px
+- **Header**, 32px, 14px in: `Pads` in medium weight, the number of notes at the right in 11.5px
   `dim`, then `+ Note` (a 22px button, 7px in, rounded 6, 11.5px `muted`, `hover` and
   `foreground` under the pointer; its tooltip names today's date). The panel's text is 12.5px.
 - **A row per note**, 26px, 6px in from the panel's sides, 8px padding, rounded 6, `hover` under
@@ -82,7 +83,7 @@ herdpad/
 
 `mod.json`: `{ "place": "none", "title": "Herdpad" }`. One block, `{ "mod": "herdpad" }`. In
 Herdgrid it's `pad`, last in the `panel-body` stack, behind the tab bar's last button `{id: "pad",
-label: "Pad", icon: "mods/herdpad/square-text.svg", group: "panels", action: {type: "panel",
+label: "Pads", icon: "mods/herdpad/square-text.svg", group: "panels", action: {type: "panel",
 container: "panel", stack: "panel-body", target: "pad"}}`, after Automations.
 
 - `main.js`: `panes`, `agents`, `terminals`, `focused`, `exec`, `hc`, `theme`, `layout`,
@@ -108,7 +109,7 @@ container: "panel", stack: "panel-body", target: "pad"}}`, after Automations.
 ## Done when
 
 - `herdr-app check ~/.config/herdr-app/mods/herdpad` passes.
-- `Pad` in the tab bar shows the same notes in every space, pinned first then newest first, titled
+- `Pads` in the tab bar shows the same notes in every space, pinned first then newest first, titled
   by their headings, and `No notes yet…` without any.
 - `+ Note`: `~/.local/share/herdpad/<today>.md` exists with its heading (a second one is
   `<today>-2.md`), and the note is open in the editor.

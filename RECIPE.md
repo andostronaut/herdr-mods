@@ -5,7 +5,7 @@ space with its branch and pull request, worktrees under their checkout, the spac
 agents beneath it, folding to a rail of lettered squares. Above the terminals, a tab bar whose
 tabs name themselves and which opens a panel on the right: Files, Changes (a commit graph and
 staging), Artifacts (Herdshelf: what the agents wrote), Crews (Herdcrew: agents that message each
-other), PRs, Automations and Pad (Herdpad: your notes, sent to an agent on demand). Below them, a
+other), PRs, Automations and Pads (Herdpad: your notes, sent to an agent on demand). Below them, a
 status row with the focused worktree's git state, ending in the usage gauge and Herdawake's
 On/Off: the computer stays awake while an agent works. New worktrees come from one dialog,
 Herdtrees, four ways. cmd-. folds the sidebar, status row and panel away for focus, and the
@@ -41,12 +41,12 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
     folder), + for the new menu; at the right, a 26px button for each panel, its icon and name, or
     its icon alone, named in its tooltip, while the named buttons (about 100px each) don't all fit
     beside the tabs (`buttonLabels: "auto"`): Files, Changes, Artifacts, Crews, PRs, Automations,
-    Pad, the open one lit.
+    Pads, the open one lit.
   - The terminals (Herdr's `main` block), and on the right, hidden until a button opens it, a
     368px panel (280 to 900) holding one of: Files (file-explorer), Changes (git-panel), Artifacts
     (herdshelf: the worktree's notes, images, pages, tables and PDFs, newest first), Crews
     (herdcrew: each crew's members and their status, the messages waiting for your OK, its talk
-    and its latest notes), Search (project-search), PRs (branch-pr), Automations, Pad (herdpad:
+    and its latest notes), Search (project-search), PRs (branch-pr), Automations, Pads (herdpad:
     your notes, the same in every space, pinned first), each drawn flat like Artifacts: no frame
     of its own, and a 32px header with no line under it. 8px margin on the right.
   - The status row (28px): herdline's chips (the focused checkout's folder, branch, ↑ ↓, changed,
@@ -98,7 +98,7 @@ mods/                     the other authors' mods it uses, with their licenses, 
 herdtrees/  herdline/  herdrail/       our mods, each also listed on its own
 herdshelf/                our Artifacts panel, also listed on its own
 herdcrew/                 our Crews panel and the `crew` command, also listed on its own
-herdpad/                  our Pad panel, your notes, also listed on its own
+herdpad/                  our Pads panel, your notes, also listed on its own
 herdawake/                our keep-awake control, also listed on its own
 helpers/                  Go source for branch-pr's helper, and Swift for
                           Better Alerts' notifier
@@ -112,7 +112,7 @@ menu: "herdgrid-menu"}`) and `sidebar-footer` (a row, 32px: `sidebar-machines` (
 "machines"}`, weight 1) and `sidebar-settings` (`herdrail` `{view: "settings"}`, 36px)). `work`
 (column) holds `tabs` (`better-tabs`, 46px, with `buttonLabels: "auto"`, `bottomBorder: false`,
 `rememberPanels` and seven panel buttons on `panel` / `panel-body`, the Artifacts button's icon
-`mods/herdshelf/shapes.svg` the Crews button's `mods/herdcrew/boxes.svg` and the Pad button's,
+`mods/herdshelf/shapes.svg` the Crews button's `mods/herdcrew/boxes.svg` and the Pads button's,
 last, `mods/herdpad/square-text.svg`), `work-body` (a row: a hidden 8px `sheet-left-margin`,
 `sheet` with Herdr's `main` and the hidden `panel` column, 368px, whose `panel-body` stack has
 `files` (`file-explorer` `{bare: true}`), `changes` (`git-panel` `{bare: true}`), `artifacts`

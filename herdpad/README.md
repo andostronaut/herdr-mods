@@ -2,7 +2,7 @@
 
 ![Herdpad](../docs/screenshots/herdpad.png)
 
-Your notes, the same in every space, ready to hand to an agent. Open **Pad** from the tab bar to
+Your notes, the same in every space, ready to hand to an agent. Open **Pads** from the tab bar to
 see them, pinned first, then newest first, and write as many as you like: a plan, a checklist, the
 test cards, the copy to use. Each note is a Markdown file in `~/.local/share/herdpad/`.
 
@@ -41,7 +41,7 @@ Then give it a block in your layout, a panel for example:
 { "id": "pad", "type": "block", "content": { "mod": "herdpad" } }
 ```
 
-In [Herdgrid](../README.md#herdgrid) it's behind the tab bar's last button, **Pad**, a pen. Notes
+In [Herdgrid](../README.md#herdgrid) it's behind the tab bar's last button, **Pads**. Notes
 open in herdr-powertools' file editor when it's installed, else in your Markdown app.
 
 ## What it runs

@@ -343,7 +343,7 @@
                 },
                 {
                   "id": "pad",
-                  "label": "Pad",
+                  "label": "Pads",
                   "icon": "mods/herdpad/square-text.svg",
                   "group": "panels",
                   "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "pad" }
