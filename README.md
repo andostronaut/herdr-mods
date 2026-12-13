@@ -13,7 +13,7 @@ theme.
   itself folds to a rail of lettered squares.
 - A **tab bar** whose tabs name themselves after what runs in them, with icon buttons (named on
   hover) for a panel on the right: **Files**, **Changes** (a commit graph, staging and pushing),
-  **Artifacts**, **Crews**, **PRs**, **Issues** (Linear), **Automations** and **Pad**.
+  **Artifacts**, **Crews**, **PRs**, **Automations** and **Pad**.
 - **Herdshelf** behind the Artifacts button: the plans, notes, screenshots and reports your
   agents wrote in the worktree in view, newest first, a click away from the editor.
 - **Herdcrew** behind the Crews button: pair agents, or make a crew of more, so they share their
@@ -58,9 +58,8 @@ and add the keys from [keys.json](keys.json) to `~/.config/herdr-app/keys.json`.
 ### What it needs
 
 - `git`, `gh` signed in (pull requests), `rg` (search, Go to File).
-- Go 1.23 to build the PRs and Issues panels' helpers (`install.sh` does it).
-- For Issues, a Linear key, `LINEAR_API_KEY`; for Automations, the
-  [herdr-automations](https://github.com/DnzzL/herdr-automations) scheduler.
+- Go 1.23 to build the PRs panel's helper (`install.sh` does it).
+- For Automations, the [herdr-automations](https://github.com/DnzzL/herdr-automations) scheduler.
 - For the file editor's previews, Poppler (PDF) and Chrome or another Chromium browser (HTML).
 - For notifications with Herdr's icon and a click that opens the agent, Xcode's Command Line
   Tools (`swiftc`), which `install.sh` uses to build Better Alerts' notifier; without them they
@@ -69,8 +68,8 @@ and add the keys from [keys.json](keys.json) to `~/.config/herdr-app/keys.json`.
 
 ### What it runs
 
-It runs `git` (fetch, pull and push when you click them), `rg`, `gh` for pull requests, and a
-helper that asks Linear's API for the Issues panel. Besides those:
+It runs `git` (fetch, pull and push when you click them), `rg`, and `gh` for pull requests.
+Besides those:
 
 - On its own, the usage gauge polls each agent's quota: Claude Code's login from the Keychain to
   Anthropic's usage endpoint every 5 minutes, Codex's `~/.codex/auth.json` to ChatGPT's
@@ -121,7 +120,6 @@ The others in [mods/](mods), as their authors published them (changes say `Local
 | editor-links | herdr-powertools | Cmd-click on a path in a terminal opens it in file-editor |
 | better-tabs | munza/herdr-mods | The tab bar: draggable tabs that name themselves, and the panel buttons, here as icons (`buttonLabels: false`) over no bottom line (`bottomBorder: false`); its + opens herdgrid-new-menu |
 | branch-pr | munza/herdr-mods | The PRs panel: the branch's and the repo's pull requests, checks, comments, files, merge and close; flat here, like the other panels (`bare: true`) |
-| branch-issue | munza/herdr-mods | The Issues panel: the branch's Linear issues, their state, comments and worktrees; flat here (`bare: true`) |
 | cria-dock-badge | herdr-cria | How many agents wait on you, sub-agents too, on Herdr's Dock icon |
 | usage-status | herdr-usage-status | The usage gauge, at the end of the status row before Herdawake, with a panel on click that names each signed-in account (only the gauge: upstream draws a whole status line) |
 | automations | herdr-automations | The Automations panel: scheduled agent prompts, what ran while you were away, run one now, pause them all; flat here (`bare: true`) |
