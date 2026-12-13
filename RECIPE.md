@@ -38,9 +38,10 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
 - **Work**, the rest, top to bottom:
   - The tab bar (46px, better-tabs, without a line under it): the active space's tabs, each with
     its program's icon and a name that follows what runs in it (an agent's title, a shell's
-    folder), + for the new menu; at the right, a 26px icon button for each panel, its name in the
-    tooltip (`buttonLabels: false`): Files, Changes, Artifacts, Crews, PRs, Automations, Pad, the
-    open one lit.
+    folder), + for the new menu; at the right, a 26px button for each panel, its icon and name, or
+    its icon alone, named in its tooltip, while the named buttons (about 100px each) don't all fit
+    beside the tabs (`buttonLabels: "auto"`): Files, Changes, Artifacts, Crews, PRs, Automations,
+    Pad, the open one lit.
   - The terminals (Herdr's `main` block), and on the right, hidden until a button opens it, a
     368px panel (280 to 900) holding one of: Files (file-explorer), Changes (git-panel), Artifacts
     (herdshelf: the worktree's notes, images, pages, tables and PDFs, newest first), Crews
@@ -109,7 +110,7 @@ The tree (`root`, a row): `sidebar` (column, 268px, min 44, max 480) holds `side
 (`sheet-side` `{part: "top"}`, 46px, `window_drag`), `sidebar-lists` (`herdrail` `{view: "lists",
 menu: "herdgrid-menu"}`) and `sidebar-footer` (a row, 32px: `sidebar-machines` (`herdrail` `{view:
 "machines"}`, weight 1) and `sidebar-settings` (`herdrail` `{view: "settings"}`, 36px)). `work`
-(column) holds `tabs` (`better-tabs`, 46px, with `buttonLabels: false`, `bottomBorder: false`,
+(column) holds `tabs` (`better-tabs`, 46px, with `buttonLabels: "auto"`, `bottomBorder: false`,
 `rememberPanels` and seven panel buttons on `panel` / `panel-body`, the Artifacts button's icon
 `mods/herdshelf/shapes.svg` the Crews button's `mods/herdcrew/boxes.svg` and the Pad button's,
 last, `mods/herdpad/square-text.svg`), `work-body` (a row: a hidden 8px `sheet-left-margin`,
@@ -138,12 +139,13 @@ Mods, by source:
   `editor-links`.
 - [munza/herdr-mods](https://github.com/munza/herdr-mods) at `35425e6` (Apache 2.0): `better-tabs`
   (its `+` opens `herdgrid-new-menu`, one `Local:` line in `views/tab-bar.js`; and with
-  `buttonLabels: false` its toolbar draws icons alone and fits one per 36px, not 100, `Local:` in
-  `views/menu.js` and `views/arrangement.js`; with `bottomBorder: false` its bar has no line under
-  it, `Local:` in `views/tab-bar.js`), `branch-pr` (with `bare: true` drawn flat, without its
-  frame and with a 32px header, `Local:` in `Panel()` and `PanelHeader()` in `views/ui.js`), and
-  `better-alerts`, whose Dock badge is turned off (`Local:` in `updateBadge`), since
-  cria-dock-badge already sets it and the last call wins.
+  `buttonLabels: false` its toolbar draws icons alone and fits one per 36px, not 100, and with
+  `"auto"` only while its named buttons don't all fit (`iconsOnly()`), `Local:` in `views/menu.js`
+  and `views/arrangement.js`; with `bottomBorder: false` its bar has no line under it, `Local:` in
+  `views/tab-bar.js`), `branch-pr` (with `bare: true` drawn flat, without its frame and with a
+  32px header, `Local:` in `Panel()` and `PanelHeader()` in `views/ui.js`), and `better-alerts`,
+  whose Dock badge is turned off (`Local:` in `updateBadge`), since cria-dock-badge already sets
+  it and the last call wins.
 - [herdr-cria](https://github.com/gsydler/herdr-cria) at `382ec64` (Apache 2.0):
   `cria-dock-badge`.
 - [herdr-usage-status](https://github.com/werlang/herdr-usage-status) at `f599fa2` (MIT):

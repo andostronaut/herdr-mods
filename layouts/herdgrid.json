@@ -292,7 +292,7 @@
           "content": {
             "mod": "better-tabs",
             "props": {
-              "buttonLabels": false,
+              "buttonLabels": "auto",
               "bottomBorder": false,
               "rememberPanels": {
                 "container": "panel",

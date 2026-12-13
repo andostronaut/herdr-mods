@@ -17,8 +17,9 @@ export const menuMethods = {
     const dropHere =
       !menu && drag?.active && drag.target?.kind === "toolbar" && drag.target.id === entry.id;
     // Local: `buttonLabels: false` in the block's props draws a toolbar button as its icon alone,
-    // its label in the tooltip, to leave the tabs more room; the ⋮ menu keeps the labels.
-    const iconOnly = !menu && props()?.buttonLabels === false && Boolean(entry.icon);
+    // its label in the tooltip, to leave the tabs more room, and `"auto"` only while the labels
+    // don't all fit (`iconsOnly()` in views/arrangement.js); the ⋮ menu keeps the labels.
+    const iconOnly = !menu && this.iconsOnly() && Boolean(entry.icon);
     const button = h_flex()
       .id(`action-${entry.id}`)
       .relative()
