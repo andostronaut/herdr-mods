@@ -1,4 +1,4 @@
-// Herdpad: your notes, in the Pad panel, the same in every space: Markdown files in
+// Herdpad: your notes, in the Pads panel, the same in every space: Markdown files in
 // ~/.local/share/herdpad/. The panel lists them, pinned first (the latest pinned on top), then
 // newest first, each by its first heading. + Note writes one named by the date (12-12-2026) and
 // opens it in the file editor. Under the pointer a note offers Send (pick an agent: it gets the
@@ -337,7 +337,7 @@ export default class Herdpad extends View {
       .px(14)
       .gap(6)
       .items_center()
-      .child(div().font_medium().child("Pad"))
+      .child(div().font_medium().child("Pads"))
       .child(div().flex_1())
       .when(this.notes.length > 0, (e) => e.child(div().flex_none().text_size(11.5).text_color(t.dim).child(String(this.notes.length))))
       .child(this.button(t, "pad-new", "+ Note", `A note named by today's date (${today()}); Rename names it`, (cx) => cx.spawn(async (cx) => this.create(cx))));
