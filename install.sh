@@ -9,7 +9,7 @@
 #                          folder changes, so through a link they arrive late.
 #   ./install.sh --force   replace mods and the layout of the same names
 #
-# With Go, it first builds branch-pr's and branch-issue's helpers from helpers/, and on macOS
+# With Go, it first builds branch-pr's helper from helpers/, and on macOS
 # with swiftc, Better Alerts' notifier. HERDR_APP_HOME picks another app home (default
 # ~/.config/herdr-app). Keys aren't merged: keys.json lists the ones the layout's mods expect.
 set -eu
@@ -36,10 +36,8 @@ mkdir -p "$home_dir/mods" "$home_dir/layouts"
 if command -v go >/dev/null 2>&1; then
   (cd "$here/helpers/branch-pr" && go build -trimpath -o ../../mods/branch-pr/bin/herdr-pr .) \
     && echo "built  mods/branch-pr/bin/herdr-pr"
-  (cd "$here/helpers/branch-issue" && go build -trimpath -o ../../mods/branch-issue/bin/herdr-linear .) \
-    && echo "built  mods/branch-issue/bin/herdr-linear"
 else
-  echo "no Go: the PRs and Issues panels need their helpers built (README, What it needs)"
+  echo "no Go: the PRs panel needs its helper built (README, What it needs)"
 fi
 # Better Alerts' notifier, so its notifications carry Herdr's icon and a click opens the agent.
 if [ "$(uname -s)" = Darwin ]; then

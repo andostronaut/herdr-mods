@@ -335,13 +335,6 @@
                   "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "pull-requests" }
                 },
                 {
-                  "id": "issues",
-                  "label": "Issues",
-                  "icon": "mods/branch-issue/icons/issue.svg",
-                  "group": "panels",
-                  "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "linear-issues" }
-                },
-                {
                   "id": "automations",
                   "label": "Automations",
                   "icon": "mods/automations/automations.svg",
@@ -471,16 +464,6 @@
                           "type": "block",
                           "content": {
                             "mod": "branch-pr",
-                            "props": {
-                              "bare": true
-                            }
-                          }
-                        },
-                        {
-                          "id": "linear-issues",
-                          "type": "block",
-                          "content": {
-                            "mod": "branch-issue",
                             "props": {
                               "bare": true
                             }
