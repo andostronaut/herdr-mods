@@ -4,8 +4,8 @@ Herdr's main window rebuilt around git work and the agents doing it. The sidebar
 space with its branch and pull request, worktrees under their checkout, the space's tabs and
 agents beneath it, folding to a rail of lettered squares. Above the terminals, a tab bar whose
 tabs name themselves and which opens a panel on the right: Files, Changes (a commit graph and
-staging), Artifacts (Herdshelf: what the agents wrote), Crews (Herdcrew: agents that message each
-other), PRs, Automations and Pads (Herdpad: your notes, sent to an agent on demand). Below them, a
+staging), PRs, Artifacts (Herdshelf: what the agents wrote), Crews (Herdcrew: agents that message
+each other), Automations and Pads (Herdpad: your notes, sent to an agent on demand). Below them, a
 status row with the focused worktree's git state, ending in the usage gauge and Herdawake's
 On/Off: the computer stays awake while an agent works. New worktrees come from one dialog,
 Herdtrees, four ways. cmd-. folds the sidebar, status row and panel away for focus, and the
@@ -40,7 +40,7 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
     its program's icon and a name that follows what runs in it (an agent's title, a shell's
     folder), + for the new menu; at the right, a 26px button for each panel, its icon and name, or
     its icon alone, named in its tooltip, while the named buttons (about 100px each) don't all fit
-    beside the tabs (`buttonLabels: "auto"`): Files, Changes, Artifacts, Crews, PRs, Automations,
+    beside the tabs (`buttonLabels: "auto"`): Files, Changes, PRs, Artifacts, Crews, Automations,
     Pads, the open one lit.
   - The terminals (Herdr's `main` block), and on the right, hidden until a button opens it, a
     368px panel (280 to 900) holding one of: Files (file-explorer), Changes (git-panel), Artifacts

@@ -314,6 +314,13 @@
                   "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "changes" }
                 },
                 {
+                  "id": "prs",
+                  "label": "PRs",
+                  "icon": "mods/branch-pr/icons/pull-request.svg",
+                  "group": "panels",
+                  "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "pull-requests" }
+                },
+                {
                   "id": "artifacts",
                   "label": "Artifacts",
                   "icon": "mods/herdshelf/shapes.svg",
@@ -326,13 +333,6 @@
                   "icon": "mods/herdcrew/boxes.svg",
                   "group": "panels",
                   "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "crews" }
-                },
-                {
-                  "id": "prs",
-                  "label": "PRs",
-                  "icon": "mods/branch-pr/icons/pull-request.svg",
-                  "group": "panels",
-                  "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "pull-requests" }
                 },
                 {
                   "id": "automations",

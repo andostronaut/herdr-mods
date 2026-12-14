@@ -13,7 +13,7 @@ theme.
   itself folds to a rail of lettered squares.
 - A **tab bar** whose tabs name themselves after what runs in them, with a button for each panel
   on the right, named while they all fit and icons alone (named on hover) in a narrow window:
-  **Files**, **Changes** (a commit graph, staging and pushing), **Artifacts**, **Crews**, **PRs**,
+  **Files**, **Changes** (a commit graph, staging and pushing), **PRs**, **Artifacts**, **Crews**,
   **Automations** and **Pads**.
 - **Herdshelf** behind the Artifacts button: the plans, notes, screenshots and reports your
   agents wrote in the worktree in view, newest first, a click away from the editor.
