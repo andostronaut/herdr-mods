@@ -279,7 +279,7 @@ export default class Herdpad extends View {
     await this.reload(cx, true);
   }
 
-  // As Herdshelf opens a file: the request in shared `file-editor.open`, then the tab's editor
+  // As the Files panel opens a file: the request in shared `file-editor.open`, then the tab's editor
   // focused, or one split in beside the focused pane. Kept, not a preview: a note is for writing.
   open(note) {
     if (!this.editor) {

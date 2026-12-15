@@ -4,12 +4,11 @@ Herdr's main window rebuilt around git work and the agents doing it. The sidebar
 space with its branch and pull request, worktrees under their checkout, the space's tabs and
 agents beneath it, folding to a rail of lettered squares. Above the terminals, a tab bar whose
 tabs name themselves and which opens a panel on the right: Files, Changes (a commit graph and
-staging), PRs, Artifacts (Herdshelf: what the agents wrote), Crews (Herdcrew: agents that message
-each other), Automations and Pads (Herdpad: your notes, sent to an agent on demand). Below them, a
-status row with the focused worktree's git state, ending in the usage gauge and Herdawake's
-On/Off: the computer stays awake while an agent works. New worktrees come from one dialog,
-Herdtrees, four ways. cmd-. folds the sidebar, status row and panel away for focus, and the
-desktop says when an agent needs you.
+staging), PRs, Crews (Herdcrew: agents that message each other), Automations and Pads (Herdpad:
+your notes, sent to an agent on demand). Below them, a status row with the focused worktree's git
+state, ending in the usage gauge and Herdawake's On/Off: the computer stays awake while an agent
+works. New worktrees come from one dialog, Herdtrees, four ways. cmd-. folds the sidebar, status
+row and panel away for focus, and the desktop says when an agent needs you.
 
 ![Herdgrid](preview.png)
 
@@ -40,15 +39,14 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
     its program's icon and a name that follows what runs in it (an agent's title, a shell's
     folder), + for the new menu; at the right, a 26px button for each panel, its icon and name, or
     its icon alone, named in its tooltip, while the named buttons (about 100px each) don't all fit
-    beside the tabs (`buttonLabels: "auto"`): Files, Changes, PRs, Artifacts, Crews, Automations,
-    Pads, the open one lit.
+    beside the tabs (`buttonLabels: "auto"`): Files, Changes, PRs, Crews, Automations, Pads, the
+    open one lit.
   - The terminals (Herdr's `main` block), and on the right, hidden until a button opens it, a
-    368px panel (280 to 900) holding one of: Files (file-explorer), Changes (git-panel), Artifacts
-    (herdshelf: the worktree's notes, images, pages, tables and PDFs, newest first), Crews
+    368px panel (280 to 900) holding one of: Files (file-explorer), Changes (git-panel), Crews
     (herdcrew: each crew's members and their status, the messages waiting for your OK, its talk
     and its latest notes), Search (project-search), PRs (branch-pr), Automations, Pads (herdpad:
-    your notes, the same in every space, pinned first), each drawn flat like Artifacts: no frame
-    of its own, and a 32px header with no line under it. 8px margin on the right.
+    your notes, the same in every space, pinned first), each drawn flat: no frame of its own, and
+    a 32px header with no line under it. 8px margin on the right.
   - The status row (28px): herdline's chips (the focused checkout's folder, branch, ↑ ↓, changed,
     staged, conflicts, stashes), then the usage gauge (34px, usage-status; a click opens its
     panel), and at its end Herdawake's control: a coffee cup, On or Off, and a dot that's green
@@ -75,8 +73,6 @@ On the theme's `chrome`, no title bar (macOS traffic lights at 12, 16), terminal
   the 8px left margin, so the tab bar and the panes are left; again, it puts back what it
   changed. The tab bar stays: macOS's window buttons sit in its corner, and better-tabs leaves
   them room once the sidebar is gone.
-- In Artifacts, a click opens the file in the tab's editor (once in a passing tab, twice to
-  keep it, Alt for the other side), and the file the editor shows is lit.
 - In Crews, `+ Crew` pairs the agents you pick (or makes a crew of more) and introduces them;
   they share their context and talk with the `crew` command (`context`, `status`, `peek`, `tell`,
   `reply`, `post`). An agent's message waits for `Send` while the crew is on
@@ -96,7 +92,6 @@ layouts/herdgrid.svg      its card in Settings, drawn like the shipped ones
 mods/                     the other authors' mods it uses, with their licenses, and two copies
                           of Herdr's menus
 herdtrees/  herdline/  herdrail/       our mods, each also listed on its own
-herdshelf/                our Artifacts panel, also listed on its own
 herdcrew/                 our Crews panel and the `crew` command, also listed on its own
 herdpad/                  our Pads panel, your notes, also listed on its own
 herdawake/                our keep-awake control, also listed on its own
@@ -111,29 +106,28 @@ The tree (`root`, a row): `sidebar` (column, 268px, min 44, max 480) holds `side
 menu: "herdgrid-menu"}`) and `sidebar-footer` (a row, 32px: `sidebar-machines` (`herdrail` `{view:
 "machines"}`, weight 1) and `sidebar-settings` (`herdrail` `{view: "settings"}`, 36px)). `work`
 (column) holds `tabs` (`better-tabs`, 46px, with `buttonLabels: "auto"`, `bottomBorder: false`,
-`rememberPanels` and seven panel buttons on `panel` / `panel-body`, the Artifacts button's icon
-`mods/herdshelf/shapes.svg` the Crews button's `mods/herdcrew/boxes.svg` and the Pads button's,
-last, `mods/herdpad/square-text.svg`), `work-body` (a row: a hidden 8px `sheet-left-margin`,
-`sheet` with Herdr's `main` and the hidden `panel` column, 368px, whose `panel-body` stack has
-`files` (`file-explorer` `{bare: true}`), `changes` (`git-panel` `{bare: true}`), `artifacts`
-(`herdshelf`), `crews` (`herdcrew`), `search` (`project-search` `{back: {stack: "panel-body",
-child: "files"}, bare: true}`), `pull-requests` (`branch-pr` `{bare: true}`), `automations`
-(`automations` `{bare: true}`) and `pad` (`herdpad`), then an 8px `sheet-right-margin`),
-`status-row` (row, 28px: `herdline`, weight 1, `status` (`usage-status`, 34px) and `awake`
-(`herdawake`, 72px)), a 0px `search-keys` (`project-search` `{keys: true, show: {panel, stack,
-child: "search"}}`), a 0px `dock-badge` (`cria-dock-badge`), a 0px `focus-keys` (`herdgrid-focus`)
-and a 0px `alerts` (`better-alerts`) a 0px `crew-engine` (`herdcrew` `{engine: true}`) and a 0px
-`awake-engine` (`herdawake` `{engine: true}`). The root's `link_handlers` is `["editor-links"]`,
-and its `preview` `layouts/herdgrid.svg`.
+`rememberPanels` and six panel buttons on `panel` / `panel-body`, the Crews button's icon
+`mods/herdcrew/boxes.svg` and the Pads button's, last, `mods/herdpad/square-text.svg`),
+`work-body` (a row: a hidden 8px `sheet-left-margin`, `sheet` with Herdr's `main` and the hidden
+`panel` column, 368px, whose `panel-body` stack has `files` (`file-explorer` `{bare: true}`),
+`changes` (`git-panel` `{bare: true}`), `crews` (`herdcrew`), `search` (`project-search` `{back:
+{stack: "panel-body", child: "files"}, bare: true}`), `pull-requests` (`branch-pr` `{bare:
+true}`), `automations` (`automations` `{bare: true}`) and `pad` (`herdpad`), then an 8px
+`sheet-right-margin`), `status-row` (row, 28px: `herdline`, weight 1, `status` (`usage-status`,
+34px) and `awake` (`herdawake`, 72px)), a 0px `search-keys` (`project-search` `{keys: true, show:
+{panel, stack, child: "search"}}`), a 0px `dock-badge` (`cria-dock-badge`), a 0px `focus-keys`
+(`herdgrid-focus`) and a 0px `alerts` (`better-alerts`) a 0px `crew-engine` (`herdcrew` `{engine:
+true}`) and a 0px `awake-engine` (`herdawake` `{engine: true}`). The root's `link_handlers` is
+`["editor-links"]`, and its `preview` `layouts/herdgrid.svg`.
 
 Mods, by source:
 
 - Ours: `herdrail` (its `machines` and `settings` views are the footer's ends), `herdline`,
-  `herdtrees`, `herdshelf`, `herdcrew`, `herdpad`, `herdawake` (this repo; each has its RECIPE.md),
-  and `herdgrid-focus` in `mods/`, which hides the nodes its props name (`hide`, default
-  `sidebar`, `status-row`, `panel`) and shows the hidden ones (`show`, default
-  `sheet-left-margin`) on `herdgrid-focus.toggle`, keeping what it changed in shared
-  `herdgrid-focus` to undo exactly that.
+  `herdtrees`, `herdcrew`, `herdpad`, `herdawake` (this repo; each has its RECIPE.md), and
+  `herdgrid-focus` in `mods/`, which hides the nodes its props name (`hide`, default `sidebar`,
+  `status-row`, `panel`) and shows the hidden ones (`show`, default `sheet-left-margin`) on
+  `herdgrid-focus.toggle`, keeping what it changed in shared `herdgrid-focus` to undo exactly
+  that.
 - [herdr-powertools](https://github.com/stefanoginella/herdr-powertools) at `25cb4bc` (Apache
   2.0): `file-explorer`, `git-panel`, `git-diff`, `project-search`, `go-to-file`, `file-editor`,
   `editor-links`.
@@ -170,9 +164,8 @@ button is pressed; `pdftoppm` (Poppler) for the file editor's PDF previews, and 
 `/usr/bin/trash`, `open` and `osascript` for Files and Search; for the gauge, `python3`, `node`
 and whichever of `opencode`, `copilot` and Antigravity's CLI are installed; for the alerts, `hc
 read` (the agent's screen), `open` and `HerdrAlerts.app` (built with `swiftc` and `codesign` from
-Xcode's Command Line Tools) or `osascript`, and on a click `herdr-app do agent.focus`; for
-Artifacts, read-only `git` and `sh` with `date -r`; for Crews, `hc send`, `hc label` and `python3`
-(3.9 or newer) for the agents' `crew`.
+Xcode's Command Line Tools) or `osascript`, and on a click `herdr-app do agent.focus`; for Crews,
+`hc send`, `hc label` and `python3` (3.9 or newer) for the agents' `crew`.
 
 ## Watch out
 
@@ -208,9 +201,9 @@ Artifacts, read-only `git` and `sh` with `date -r`; for Crews, `hc send`, `hc la
 
 ## Done when
 
-- `herdr-app check` passes for every folder in `mods/` and our seven, and `layout.switch {name:
+- `herdr-app check` passes for every folder in `mods/` and our six, and `layout.switch {name:
   "herdgrid"}` shows the sidebar (its fold button, and its footer's machine picker and Settings),
-  the tab bar with its seven panel icons, and the status row with the chips, the gauge and
+  the tab bar with its six panel icons, and the status row with the chips, the gauge and
   Herdawake.
 - Each panel button shows its panel and lights; again hides it. cmd-shift-f shows Search.
 - cmd-shift-n, the + menu's New worktree… and a space's menu's New worktree open Herdtrees.
@@ -221,8 +214,6 @@ Artifacts, read-only `git` and `sh` with `date -r`; for Crews, `hc send`, `hc la
 - cmd-o opens Go to File; Cmd-click on `src/main.tsx:12` in a terminal opens it at line 12.
 - An agent that needs you raises the Dock badge, and, with Herdr behind another window, posts
   a notification whose click shows that agent.
-- Artifacts lists a worktree's untracked `NOTES.md` and its branch's committed `.svg`, newest
-  first; clicking one opens it in the editor beside the terminal.
 - cmd-. hides the sidebar, status row and panel, and cmd-. again brings back exactly those.
 - In Crews, pairing two agents introduces them; one's `crew tell <mate> "…"` waits in the panel,
   and after Send arrives in the mate's terminal once it's free.

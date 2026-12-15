@@ -10,7 +10,7 @@ now=$(date +%s)
 # A commit `minutes` ago, so the history reads like a few days of work.
 commit() { GIT_AUTHOR_DATE="$((now - $1 * 60)) +0000" GIT_COMMITTER_DATE="$((now - $1 * 60)) +0000" git commit -q -m "$2"; }
 put() { mkdir -p "$(dirname "$1")"; cat > "$1"; }
-# A file last changed `minutes` ago, for Herdshelf's newest-first list (macOS date).
+# A file last changed `minutes` ago (macOS date).
 aged() { touch -t "$(date -r $((now - $1 * 60)) +%Y%m%d%H%M.%S)" "$2"; }
 
 git init -q -b main "$work/acme-web"

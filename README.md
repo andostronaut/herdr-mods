@@ -13,10 +13,8 @@ theme.
   itself folds to a rail of lettered squares.
 - A **tab bar** whose tabs name themselves after what runs in them, with a button for each panel
   on the right, named while they all fit and icons alone (named on hover) in a narrow window:
-  **Files**, **Changes** (a commit graph, staging and pushing), **PRs**, **Artifacts**, **Crews**,
+  **Files**, **Changes** (a commit graph, staging and pushing), **PRs**, **Crews**,
   **Automations** and **Pads**.
-- **Herdshelf** behind the Artifacts button: the plans, notes, screenshots and reports your
-  agents wrote in the worktree in view, newest first, a click away from the editor.
 - **Herdcrew** behind the Crews button: pair agents, or make a crew of more, so they share their
   context (what each is on, its branch and changed files, the notes, a peek at a mate's screen)
   and message each other; their messages wait for your OK until you switch a crew to
@@ -97,7 +95,6 @@ Ours, each also listed on its own:
 |---|---|---|
 | [herdtrees](herdtrees) | New worktree four ways: Random (a sea creature, as Orca does: `pollock`, `stingray`…), Prefixed (`you/<name>`), Manual (like Herdr's dialog), or Branch, picked from the repo's local and remote branches | [herdr.dev/mods/andostronaut/herdr-mods--herdtrees](https://herdr.dev/mods/andostronaut/herdr-mods--herdtrees) |
 | [herdline](herdline) | Status chips: the worktree you're in, its branch, ↑ ↓, changed, staged and stashes | [herdr.dev/mods/andostronaut/herdr-mods--herdline](https://herdr.dev/mods/andostronaut/herdr-mods--herdline) |
-| [herdshelf](herdshelf) | The worktree's artifacts in a side panel, newest first: the plans, notes, reviews, screenshots and reports your agents wrote; a click opens one in the file editor | [herdr.dev/mods/andostronaut/herdr-mods--herdshelf](https://herdr.dev/mods/andostronaut/herdr-mods--herdshelf) |
 | [herdcrew](herdcrew) | Crews of agents that share their context (status, branch, changed files, notes, a peek at a mate's screen) and message each other: pick two or more, and Herdcrew introduces them and the `crew` command; messages wait for your OK by default, and a notification tells you when one does | [herdr.dev/mods/andostronaut/herdr-mods--herdcrew](https://herdr.dev/mods/andostronaut/herdr-mods--herdcrew) |
 | [herdawake](herdawake) | Keeps the computer awake while an agent works, with an On/Off control at the end of the status row; two-minute holds, renewed while the work goes on | [herdr.dev/mods/andostronaut/herdr-mods--herdawake](https://herdr.dev/mods/andostronaut/herdr-mods--herdawake) |
 | [herdpad](herdpad) | Your notes, the same in every space, in a Pads panel: + Note, open in the editor, pin, and Send one to the agent you pick as a prompt | [herdr.dev/mods/andostronaut/herdr-mods--herdpad](https://herdr.dev/mods/andostronaut/herdr-mods--herdpad) |
@@ -137,8 +134,6 @@ The others in [mods/](mods), as their authors published them (changes say `Local
 
 <a href="herdrail"><img src="docs/screenshots/herdrail.png" alt="herdrail, expanded and folded" width="416"></a>
 
-<a href="herdshelf"><img src="docs/screenshots/herdshelf.png" alt="herdshelf beside the file editor" width="480"></a>
-
 [![herdawake](docs/screenshots/herdawake.png)](herdawake)
 
 <a href="herdpad"><img src="docs/screenshots/herdpad.png" alt="herdpad: your notes beside the one open in the editor, its Send list open" width="640"></a>
@@ -146,9 +141,8 @@ The others in [mods/](mods), as their authors published them (changes say `Local
 <a href="herdcrew"><img src="docs/screenshots/herdcrew.png" alt="herdcrew: a crew's members with their status, a reply waiting for Send, its talk and its shared notes" width="640"></a>
 
 All made-up projects: Herdtrees' four modes, the status chips, Herdrail's demo expanded beside its
-rail, Herdshelf beside the editor showing one of its screenshots, and a crew of two whose latest
-reply waits for Send, Herdawake keeping the computer awake for a working agent, and the Pads
-panel's notes beside the one being written, its Send list open.
+rail, Herdawake keeping the computer awake for a working agent, the Pads panel's notes beside the
+one being written, its Send list open, and a crew of two whose latest reply waits for Send.
 
 ## One mod
 
