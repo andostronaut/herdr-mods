@@ -126,9 +126,8 @@ herdcrew/
 `mod.json`: `{ "place": "none", "title": "Herdcrew", "palette": [{ "title": "Crews", "command":
 "herdcrew.open", "group": "View" }] }`. Two blocks: the panel `{ "mod": "herdcrew" }`, and the
 engine `{ "mod": "herdcrew", "props": { "engine": true } }` in a 0px block that is never hidden.
-In Herdgrid the panel is `artifacts`'s neighbour in the `panel-body` stack, behind a better-tabs
-button `{id: "crews", label: "Crews", icon: "mods/herdcrew/boxes.svg"}` (Lucide's `boxes`; the
-cards keep `users`).
+In Herdgrid the panel is in the `panel-body` stack, behind a better-tabs button `{id: "crews",
+label: "Crews", icon: "mods/herdcrew/boxes.svg"}` (Lucide's `boxes`; the cards keep `users`).
 
 - `store.js`: the files in `~/.local/state/herdcrew/`: `crews.json` (`{crews: [{id, name, hold,
   autoSince?, created, members: [{address, name, space, tab, program}]}]}`), `log-<id>.jsonl`

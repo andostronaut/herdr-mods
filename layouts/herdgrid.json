@@ -321,13 +321,6 @@
                   "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "pull-requests" }
                 },
                 {
-                  "id": "artifacts",
-                  "label": "Artifacts",
-                  "icon": "mods/herdshelf/shapes.svg",
-                  "group": "panels",
-                  "action": { "type": "panel", "container": "panel", "stack": "panel-body", "target": "artifacts" }
-                },
-                {
                   "id": "crews",
                   "label": "Crews",
                   "icon": "mods/herdcrew/boxes.svg",
@@ -429,13 +422,6 @@
                             "props": {
                               "bare": true
                             }
-                          }
-                        },
-                        {
-                          "id": "artifacts",
-                          "type": "block",
-                          "content": {
-                            "mod": "herdshelf"
                           }
                         },
                         {

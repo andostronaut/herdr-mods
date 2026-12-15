@@ -35,8 +35,8 @@ the plural: the button and the header say Pads.
 ## How it behaves
 
 - **The notes** are `~/.local/share/herdpad/*.md`, read at once and every 3 s while the panel
-  shows (`shown()`, the layout walk Herdshelf uses): `sh -c 'cd "$1" && for f in *.md; do [ -f "$f"
-  ] && printf "%s\t%s\n" "$(stat -f %m "$f")" "$f"; done'` (`stat -c %Y` on Linux), then each
+  shows (`shown()`, a walk of `layout()` to its block): `sh -c 'cd "$1" && for f in *.md; do [ -f
+  "$f" ] && printf "%s\t%s\n" "$(stat -f %m "$f")" "$f"; done'` (`stat -c %Y` on Linux), then each
   note's first non-empty line with `readTextFile`, read again only when its time changed; `#
   Title` (any heading level) gives the title, else the file's name without `.md`. It redraws when
   the list changed, and every time while a Send list is open (the agents' states). A forced reload
@@ -45,10 +45,10 @@ the plural: the button and the header say Pads.
   first (`12-12-2026`), adding `-2`, `-3`… while that file exists, and writes the note with `set
   -C` (`# <name>` and a blank line), printing its path. Then the list is read again and the note
   opened.
-- **Opening** is Herdshelf's: the request `{tab, path, on: null, at, temporary: false}` in shared
-  `file-editor.open`, then the tab's editor focused, or one split in to the right of the focused
-  pane (`pane.split`, `mod: "file-editor"`). Without `mods/file-editor/mod.json`, `open` (macOS) or
-  `xdg-open`.
+- **Opening** is the Files panel's way: the request `{tab, path, on: null, at, temporary: false}`
+  in shared `file-editor.open`, then the tab's editor focused, or one split in to the right of the
+  focused pane (`pane.split`, `mod: "file-editor"`). Without `mods/file-editor/mod.json`, `open`
+  (macOS) or `xdg-open`.
 - **Send** opens the list; a click on an agent sends: the agents are `agents()` without sub-agents
   (`terminals()` with a `parent`), the focused terminal's first. The prompt is `[herdpad] Your
   person sent you a note (it lives in <full path>, where you can read it again or add to it):`, a
